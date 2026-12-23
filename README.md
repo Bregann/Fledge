@@ -39,7 +39,7 @@ Each has its key in [GBIF](https://www.gbif.org)'s taxonomy. A bird marked `sens
 August, to keep its nests safe.
 
 Each reserve's list is made from ten years of GBIF records. In release the API makes them all in the background, which takes about
-three quarters of an hour the first time, then remakes each one monthly. In debug a list is made the first time its reserve is opened,
+half an hour the first time, then remakes each one monthly. In debug a list is made the first time its reserve is opened,
 which takes about half a minute.
 
 To add a bird's photo, put a square `<code>.webp` in `fledge.app/assets/birds` and a line in `fledge.app/constants/birdPhotos.ts`.
