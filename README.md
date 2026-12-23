@@ -3,10 +3,47 @@
 A birdwatching app for the UK, on the web and Android: find a reserve, tick off what you see there, and get help working out
 what you're looking at. Each reserve is a collection to fill.
 
-It's early days. The map, the reserves and their bird lists work, and you can take it on a walk: start a trip, tick off what you
-see and hear, add your photos, and watch your collection fill. When you don't know what you're looking at, it narrows it down by what you
-noticed, by listening, or from a photo. The plan is in
-[docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
+The plan is in [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
+
+![The map on desktop, with Sculthorpe Moor open](docs/screenshots/desktop-map.webp)
+
+<p align="center">
+  <img src="docs/screenshots/phone-map-reserve.webp" alt="A reserve on the map, on a phone" width="190" />
+  <img src="docs/screenshots/phone-trip.webp" alt="Ticking off birds on a trip" width="190" />
+  <img src="docs/screenshots/phone-collection.webp" alt="Every bird you've found" width="190" />
+  <img src="docs/screenshots/phone-sets.webp" alt="Seasonal sets" width="190" />
+</p>
+
+## Features
+
+### Out at a reserve
+
+- **Map:** 139 UK reserves, with your progress on each pin. Filter by the ones you've started, not visited, or can reach within 25 miles.
+- **Likely now:** what people find at each reserve in any month, made from ten years of records.
+- **Trips:** start one, then tick off what you see and hear. It works without signal and sends everything later.
+- **Photos:** add your own to a bird you've found.
+
+### Working out what it was
+
+- **By what you noticed:** where it was, how big, its colours and what it was doing.
+- **By its song or call:** listens on the device itself, and the sound never leaves it.
+- **From a photo:** suggestions from Gemini, if you turn it on.
+- **Easily mixed up:** 166 pairs of similar birds, with the difference to check first.
+
+| What did you see? | Easily mixed up |
+|---|---|
+| ![What did you see? on desktop](docs/screenshots/desktop-identify.webp) | ![Marsh tit or willow tit? on desktop](docs/screenshots/desktop-compare.webp) |
+
+### Filling your collection
+
+- **A collection for each reserve,** with bronze, silver and gold badges.
+- **Three kinds of find:** heard, seen and photographed. A photo is a bonus, never needed.
+- **Seasonal sets,** such as winter wildfowl and spring arrivals, at any reserve.
+- **Nesting birds are kept safe:** sensitive ones are left off the lists from March to August.
+
+| After a trip | Your photos |
+|---|---|
+| ![A trip's summary on desktop](docs/screenshots/desktop-summary.webp) | ![Your photos on desktop](docs/screenshots/desktop-photos.webp) |
 
 ## Run it
 
