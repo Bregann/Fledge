@@ -3,7 +3,7 @@
 A birdwatching app for the UK, on the web and Android: find a reserve, tick off what you see there, and get help working out
 what you're looking at. Each reserve is a collection to fill.
 
-It's early days. Accounts, themes and navigation work; the map and reserves are next. The plan is in
+It's early days. Accounts, the map and the reserve pages work; each reserve's bird list is next. The plan is in
 [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
@@ -21,7 +21,16 @@ cd fledge.app && npm install && npm run web
 ```
 
 Open http://localhost:8081 and create an account. The first one is the admin. For Android, use `npm run android` with a phone or
-emulator connected.
+emulator connected. The map and location are native modules, so a build from before they were added needs making again.
+
+The reserves fill in a few seconds after the API starts, from OpenStreetMap's Overpass server. It refuses some networks: point
+the `OverpassUrl` setting at another Overpass server if yours is one.
+
+## Reserves
+
+[Fledge.Domain/Data/reserves.json](Fledge.Domain/Data/reserves.json) is the hand-picked list. To add one, find it on
+[openstreetmap.org](https://www.openstreetmap.org), and add its `way/…` or `relation/…` number with the name and county to show.
+New ones are imported when the API next starts, and every boundary is refreshed once a month.
 
 ## Check it
 
@@ -34,6 +43,11 @@ cd fledge.app && npm run lint && npx tsc --noEmit && npm test
 ```
 
 `npm run storybook` shows every component on its own.
+
+## Map credits
+
+Map data and reserve boundaries are © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the ODbL.
+The map is served by [OpenFreeMap](https://openfreemap.org) in the [OpenMapTiles](https://openmaptiles.org) schema.
 
 ## Photo credits
 
