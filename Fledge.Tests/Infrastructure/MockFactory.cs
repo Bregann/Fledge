@@ -64,6 +64,13 @@ namespace Fledge.Tests.Infrastructure
             return mock;
         }
 
+        public static Mock<ISeasonalSetListHelper> CreateSeasonalSetListHelper(params SeasonalSetDto[] sets)
+        {
+            var mock = new Mock<ISeasonalSetListHelper>();
+            mock.Setup(x => x.GetSeasonalSets()).Returns(sets);
+            return mock;
+        }
+
         /// <summary>Gives every month the same species counts, and the dataset enough records unless told otherwise</summary>
         public static Mock<IGbifClient> CreateGbifClient(Dictionary<string, int> speciesCounts, Guid datasetKey, int records = 50_000)
         {

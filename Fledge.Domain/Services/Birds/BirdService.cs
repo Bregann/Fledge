@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Fledge.Domain.Services.Birds
 {
-    public class BirdService(AppDbContext context, ILookalikeListHelper lookalikeListHelper, IBackgroundJobClient backgroundJobClient) : IBirdService
+    public class BirdService(AppDbContext context, ILookalikeListHelper lookalikeListHelper, ISeasonalSetListHelper seasonalSetListHelper, IBackgroundJobClient backgroundJobClient) : IBirdService
     {
         /// <summary>By then the last try has either worked or been given up on</summary>
         private const int AskAgainAfterMinutes = 10;
@@ -71,7 +71,7 @@ namespace Fledge.Domain.Services.Birds
                 })
                 .ToListAsync();
 
-            return new GetBirdsDto { Birds = birds, Lookalikes = lookalikeListHelper.GetListedLookalikes() };
+            return new GetBirdsDto { Birds = birds, Lookalikes = lookalikeListHelper.GetListedLookalikes(), Sets = seasonalSetListHelper.GetSeasonalSets() };
         }
 
         public async Task<GetBirdDatasetsDto> GetBirdDatasets()

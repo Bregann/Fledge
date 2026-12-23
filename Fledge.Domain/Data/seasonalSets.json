@@ -1,0 +1,44 @@
+[
+  {
+    "code": "winter-wildfowl",
+    "name": "Winter wildfowl",
+    "hint": "Ducks, geese and swans that come here to get away from colder places. Look on open water and wet fields.",
+    "months": [10, 11, 12, 1, 2, 3],
+    "birds": ["wigeon", "teal", "pintail", "shoveler", "pochard", "goldeneye", "goosander", "smew", "whooper-swan", "pink-footed-goose", "brent-goose"]
+  },
+  {
+    "code": "winter-flocks",
+    "name": "Winter flocks",
+    "hint": "Birds that spend the cold months in flocks. Look in hedges with berries, alder trees and stubble fields.",
+    "months": [10, 11, 12, 1, 2, 3],
+    "birds": ["redwing", "fieldfare", "brambling", "siskin", "redpoll", "golden-plover", "lapwing", "linnet"]
+  },
+  {
+    "code": "spring-arrivals",
+    "name": "Spring arrivals",
+    "hint": "Back from Africa and the Mediterranean. Chiffchaffs and wheatears are first, and swifts are nearly last.",
+    "months": [3, 4, 5],
+    "birds": ["chiffchaff", "wheatear", "sand-martin", "blackcap", "willow-warbler", "swallow", "house-martin", "sedge-warbler", "reed-warbler", "cuckoo", "whitethroat", "swift"]
+  },
+  {
+    "code": "spring-song",
+    "name": "Spring song",
+    "hint": "Birds that sing loudest in spring, best from first light. Hearing one is enough.",
+    "months": [3, 4, 5, 6],
+    "birds": ["blackbird", "robin", "song-thrush", "wren", "great-tit", "chaffinch", "dunnock", "mistle-thrush", "skylark", "chiffchaff"]
+  },
+  {
+    "code": "summer-seabirds",
+    "name": "Summer seabirds",
+    "hint": "They come to land for only a few months. Watch from the clifftop path or the hide, where they won't mind you.",
+    "months": [4, 5, 6, 7],
+    "birds": ["puffin", "guillemot", "razorbill", "kittiwake", "gannet", "fulmar", "shag", "common-tern", "sandwich-tern"]
+  },
+  {
+    "code": "autumn-waders",
+    "name": "Autumn waders",
+    "hint": "Waders stopping to feed on their way south, starting in July. Look on muddy edges and lagoons.",
+    "months": [7, 8, 9, 10],
+    "birds": ["green-sandpiper", "common-sandpiper", "greenshank", "ruff", "dunlin", "black-tailed-godwit", "whimbrel", "ringed-plover", "spotted-redshank", "curlew-sandpiper"]
+  }
+]

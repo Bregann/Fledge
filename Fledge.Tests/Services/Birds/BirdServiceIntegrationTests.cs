@@ -21,7 +21,8 @@ namespace Fledge.Tests.Services.Birds
         {
             _jobClient = new Mock<IBackgroundJobClient>();
             var lookalikes = new ListedLookalikesDto { First = "robin", Second = "redstart", Checks = [] };
-            _birdService = new BirdService(DbContext, MockFactory.CreateLookalikeListHelper(lookalikes).Object, _jobClient.Object);
+            var set = new SeasonalSetDto { Code = "winter-wildfowl", Name = "Winter wildfowl", Hint = "", Months = [12], Birds = ["smew"] };
+            _birdService = new BirdService(DbContext, MockFactory.CreateLookalikeListHelper(lookalikes).Object, MockFactory.CreateSeasonalSetListHelper(set).Object, _jobClient.Object);
             return Task.CompletedTask;
         }
 
@@ -97,6 +98,7 @@ namespace Fledge.Tests.Services.Birds
             Assert.That(birds[0].Tip, Is.EqualTo("Orange-red face and breast"));
             Assert.That(birds[0].ScientificName, Is.EqualTo("Erithacus rubecula"));
             Assert.That(result.Lookalikes.Single().Second, Is.EqualTo("redstart"));
+            Assert.That(result.Sets.Single().Birds, Is.EqualTo(new[] { "smew" }));
         }
 
         [Test]

@@ -40,6 +40,8 @@
   <ItemGroup>
     <!-- Birds that are easily mixed up (see LookalikeListHelper) -->
     <EmbeddedResource Include="Data\lookalikes.json" />
+    <!-- Birds to find at one time of year (see SeasonalSetListHelper) -->
+    <EmbeddedResource Include="Data\seasonalSets.json" />
     <!-- The hand-picked reserves (see ReserveListHelper) -->
     <EmbeddedResource Include="Data\reserves.json" />
     <!-- The birds the app knows (see SpeciesListHelper) -->
