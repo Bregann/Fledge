@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import StateView from '@/components/common/StateView'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 import { worldActions } from '../../.storybook/world/world'
 import Page from './Page'
 
@@ -24,7 +24,8 @@ export const PhoneTab: Story = {
 /** The rail has the account button instead */
 export const DesktopTab: Story = {
   play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('button', { name: 'Your account' })).toBeNull()
+    // The page can still be at the last story's size when this starts
+    await waitFor(() => expect(canvas.queryByRole('button', { name: 'Your account' })).toBeNull())
   },
 }
 
