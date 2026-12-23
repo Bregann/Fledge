@@ -33,9 +33,9 @@ Fledge.sln
     ├── app/           Routes: (auth), (tabs), (stack). They fetch and arrange; components render
     ├── components/<feature>/    each with <Component>.stories.tsx beside it
     ├── constants/theme.ts       the only file with colours in it
-    ├── context/                 auth, theme
-    ├── helpers/api | auth | geo | storage | ui
-    ├── hooks/ui/
+    ├── context/                 auth, theme, trips
+    ├── helpers/api | auth | geo | storage | trips | ui
+    ├── hooks/trips | ui
     ├── interfaces/api/<feature>/   mirror the API's DTOs
     └── styles/<feature>Styles.ts   StyleSheet factories
 ```
@@ -65,6 +65,8 @@ Fledge.sln
   counts per species and month; `BirdListHelper` holds the rules (regulars, monthly frequency, what's hidden while breeding).
   Only CC0 and CC BY records. The numbers are how often a bird is reported compared with that month's most reported one: say
   "likely", never "% of visits".
+- **Trips are saved whole.** The device makes a trip's id and `SaveTrip` takes all of it, so sending one twice does no harm. The
+  latest `ChangedAt` wins, and the answer is the trip as it's now stored.
 - Logs: `Log.Information($"[Area] What happened")`. Never log a password, email address or token.
 
 ### Sign-in
@@ -90,6 +92,13 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   in screens or components.
 - **API calls** go through `helpers/api/apiClient`, which refreshes the session once on a 401. Queries are defined in
   `helpers/api/queryHelper.ts` with keys from the `QueryKeys` enum.
+- **Trips work with no signal.** Every change goes through `useTrips` (`context/tripContext`), which saves it on the device before
+  sending it. The rules are plain functions in `helpers/trips`, with unit tests: `tripChanges` makes a changed trip, `deviceTrips` is
+  what's waiting, `tripSender` sends it. A new kind of change needs no new endpoint. Never write to the trips query from a screen.
+- **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too.
+- **Queries a trip needs are kept on the device** (`queryPersistence`). Add a key there only if it's useful on a reserve, and change
+  the `buster` when a kept answer's shape changes. Show an error only when there's no data: old data is still useful.
+- **Pages aren't split up** (`asyncRoutes` is off), because a page that hasn't loaded yet can't be opened with no signal.
 - **The map** is MapLibre: `components/map/MapCanvas` and `MapMarker` each have a `.web.tsx`, a `.native.tsx` and a `.d.ts` with the
   shared props. Everything above them is the same on both. Its colours are in `theme.ts` and its layers in `helpers/ui/mapStyle.ts`.
 - **Bird photos** ship with the app: `assets/birds/<code>.webp` and its credit in `constants/birdPhotos.ts`. CC0 or CC BY only, and the

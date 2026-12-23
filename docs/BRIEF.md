@@ -1,6 +1,6 @@
 # Fledge: brief (v0 draft)
 
-"Fledge" is a working title. Nothing is built yet. Data sources were checked on 23 December 2026; see Data.
+"Fledge" is a working title. Slices 1 to 4 of the build order are built. Data sources were checked on 23 December 2026; see Data.
 
 ---
 
@@ -28,7 +28,7 @@ month, and tick them off as you find them. It helps you work out what you're loo
 | Map | MapLibre + OpenFreeMap, from GeoSlayer. GeoSlayer's is native only, so the web needs `maplibre-gl` behind a `.web.ts` file |
 | Geometry | PostGIS + NetTopologySuite, from GeoSlayer |
 | Accounts | Own register and sign-in (GeoSlayer has both screens); tokens as in Rabbithole |
-| Offline | Needed early: reserves often have poor signal. Sightings queue on the device and send later |
+| Offline | Needed early: reserves often have poor signal. Trips are saved on the device first and send later. The latest change to a trip wins |
 
 ---
 
@@ -47,6 +47,13 @@ A photo upgrades a card; it is never needed to complete a collection.
 | Rarity | Set per reserve from how often it's recorded there, so a bird can be common at one and scarce at another |
 | Reserve badges | Bronze / silver / gold by share of the collection found (mockups assume 25%, 50% and 75%) |
 | Trips | A dated visit to a reserve: birds, counts, photos, notes, and a summary at the end |
+
+How trips work:
+- One trip is open at a time. Tapping a bird's plus counts it as seen; one more tap says it was only heard.
+- The list to tick is what's usual there that month, likeliest first. Any other bird can be added by name.
+- A finished trip can still be changed or deleted, and everything in the collection is worked out from the trips.
+- A bird is "new" the first time it's found at that reserve. The best way it's been found is what its card shows.
+- A trip left running for over a day ends when its last bird was ticked.
 
 Rules:
 - **Honesty-based.** No location checks on ticks. It's your own list.
@@ -138,7 +145,8 @@ birds' legs: it shows progress on the map and reserve pages, and each bird's sta
 | Not found | `#9DB1B9`, dashed ring | With the photo in grey |
 
 No solid colour bands across the top of pages: headers sit on the pale ground, and colour comes from the rings, the photos and the main
-action. The "new bird found" screen is the one full-blue page, so it feels like an event. In progress rings, heard is `#3F8FAE`.
+action. The "new bird found" screen is the one full-blue page, so it feels like an event. In progress rings, heard is `#3F8FAE`. As small text, orange is
+`#B34000`, which is dark enough to read on the pale ground.
 
 Type: Familjen Grotesk (headings, numbers), Figtree (everything else). States always differ by ring style and icon as well as colour.
 Every main screen is drawn, plus a dark theme for the most-used ones. Dark uses ground `#0A181F`, surface `#13272F`, text `#E6F0F3`,

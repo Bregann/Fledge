@@ -3,7 +3,8 @@
 A birdwatching app for the UK, on the web and Android: find a reserve, tick off what you see there, and get help working out
 what you're looking at. Each reserve is a collection to fill.
 
-It's early days. Accounts, the map, the reserves and their bird lists work; recording what you see is next. The plan is in
+It's early days. The map, the reserves and their bird lists work, and you can take it on a walk: start a trip, tick off what you
+see and hear, and watch your collection fill. Adding your own photos is next. The plan is in
 [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
@@ -21,7 +22,7 @@ cd fledge.app && npm install && npm run web
 ```
 
 Open http://localhost:8081 and create an account. The first one is the admin. For Android, use `npm run android` with a phone or
-emulator connected. The map and location are native modules, so a build from before they were added needs making again.
+emulator connected. The map, location and trip storage are native modules, so a build from before they were added needs making again.
 
 The reserves fill in a few seconds after the API starts, from OpenStreetMap's Overpass server. It refuses some networks: point
 the `OverpassUrl` setting at another Overpass server if yours is one.
@@ -44,6 +45,15 @@ which takes about half a minute.
 
 To add a bird's photo, put a square `<code>.webp` in `fledge.app/assets/birds` and a line in `fledge.app/constants/birdPhotos.ts`.
 Only use a photo that's CC0 or CC BY, and pick it by eye.
+
+## Trips without signal
+
+Reserves often have none, so every tick is saved on the device first and sent when it can be. The app also keeps a copy of the
+reserves, every bird's description, your trips, and the bird list of each reserve you've opened. **Open the reserve before you
+lose signal**, or you'll have to add birds by name.
+
+That covers Android, and a browser tab that's already open. A web page can't be opened from scratch without a connection, and only shows
+the photos it had already loaded. The map itself needs a connection on both.
 
 ## Check it
 
