@@ -9,18 +9,26 @@ namespace Fledge.Tests.Infrastructure
     /// </summary>
     public abstract class DatabaseIntegrationTestBase
     {
+        // One for every context in the tests, so they share a connection pool. With two pools, dropping the database for the
+        // next test would break the other one's connections
+        private static readonly Lazy<DbContextOptions> Options = new(() => new DbContextOptionsBuilder<AppDbContext>()
+            .UseNpgsql(TestContainerSetup.ConnectionString, o => o.UseNetTopologySuite())
+            .UseLazyLoadingProxies()
+            .EnableSensitiveDataLogging()
+            .Options);
+
         protected AppDbContext DbContext { get; private set; } = null!;
+
+        /// <summary>Another context on the test's database, for code that opens its own</summary>
+        protected static AppDbContext CreateDbContext()
+        {
+            return new AppDbContext(Options.Value);
+        }
 
         [SetUp]
         public async Task SetUp()
         {
-            var options = new DbContextOptionsBuilder<AppDbContext>()
-                .UseNpgsql(TestContainerSetup.ConnectionString)
-                .UseLazyLoadingProxies()
-                .EnableSensitiveDataLogging()
-                .Options;
-
-            DbContext = new AppDbContext(options);
+            DbContext = CreateDbContext();
 
             // Ensure database is created fresh for each test
             await DbContext.Database.EnsureDeletedAsync();

@@ -4,12 +4,19 @@ using Fledge.Domain.Database.Context;
 using Fledge.Domain.Enums;
 using Fledge.Domain.Helpers.Auth;
 using Fledge.Domain.Helpers.Http;
+using Fledge.Domain.Helpers.OpenStreetMap;
+using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Helpers.Settings;
+using Fledge.Domain.Helpers.Startup;
 using Fledge.Domain.Interfaces.Api.Auth;
+using Fledge.Domain.Interfaces.Api.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Interfaces.Helpers.Http;
+using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
+using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Services.Auth;
+using Fledge.Domain.Services.Reserves;
 using Hangfire;
 using Hangfire.Dashboard.BasicAuthorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -22,7 +29,6 @@ using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 #if DEBUG
-using Fledge.Domain.Helpers.Startup;
 using Hangfire.MemoryStorage;
 using Testcontainers.PostgreSql;
 #else
@@ -71,6 +77,18 @@ builder.Services.AddScoped<IUserContextHelper, UserContextHelper>();
 
 // Auth
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+// Reserves, imported from OpenStreetMap. Overpass asks callers to say what they are; a big query can take a minute
+builder.Services.AddSingleton<IReserveListHelper, ReserveListHelper>();
+builder.Services.AddSingleton<IOsmGeometryHelper, OsmGeometryHelper>();
+builder.Services.AddHttpClient<IOverpassClient, OverpassClient>((services, c) =>
+{
+    c.BaseAddress = new Uri(services.GetRequiredService<IEnvironmentalSettingHelper>().GetEnvironmentalSettingValue(EnvironmentalSettingEnum.OverpassUrl));
+    c.Timeout = TimeSpan.FromMinutes(3);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("BirdReserveImport/1.0");
+});
+builder.Services.AddScoped<IReserveImportService, ReserveImportService>();
+builder.Services.AddScoped<IReserveService, ReserveService>();
 
 // Add in the auth
 builder.Services.AddAuthorization();
@@ -139,7 +157,7 @@ builder.Services.AddCors();
 #if DEBUG
 GlobalConfiguration.Configuration.UseMemoryStorage();
 
-var postgresContainer = new PostgreSqlBuilder("postgres:16")
+var postgresContainer = new PostgreSqlBuilder("postgis/postgis:16-3.4")
     .WithDatabase("fledgecontainer")
     .WithUsername("testuser")
     .WithPassword("testpass")
@@ -152,7 +170,7 @@ var connectionString = postgresContainer.GetConnectionString();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseLazyLoadingProxies()
-           .UseNpgsql(connectionString));
+           .UseNpgsql(connectionString, o => o.UseNetTopologySuite()));
 
 builder.Services.AddHangfire(configuration => configuration
         .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
@@ -164,7 +182,7 @@ builder.Services.AddHangfire(configuration => configuration
 #else
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseLazyLoadingProxies()
-           .UseNpgsql(Environment.GetEnvironmentVariable("FledgeConnString")));
+           .UseNpgsql(Environment.GetEnvironmentVariable("FledgeConnString"), o => o.UseNetTopologySuite()));
 
 GlobalConfiguration.Configuration.UsePostgreSqlStorage(c => c.UseNpgsqlConnection(Environment.GetEnvironmentVariable("FledgeConnString")));
 
@@ -262,5 +280,12 @@ app.MapHangfireDashboard("/hangfire", new DashboardOptions
 {
     Authorization = auth
 }, JobStorage.Current);
+
+#if !DEBUG
+HangfireJobSetup.SetupRecurringJobs();
+#endif
+
+// Fills an empty database, and picks up reserves added to the list by a new version (quick when there are none)
+BackgroundJob.Enqueue<IReserveImportService>(service => service.ImportNewReserves());
 
 app.Run();

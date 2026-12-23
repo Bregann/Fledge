@@ -8,5 +8,11 @@ namespace Fledge.Domain.Database.Context
         public DbSet<EnvironmentalSetting> EnvironmentalSettings { get; set; } = null!;
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<UserRefreshToken> UserRefreshTokens { get; set; } = null!;
+        public DbSet<Reserve> Reserves { get; set; } = null!;
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.HasPostgresExtension("postgis");
+        }
     }
 }

@@ -4,6 +4,7 @@ using Fledge.Domain.Database.Context;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using NetTopologySuite.Geometries;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
@@ -16,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223134809_InitialCreate";
+    public override string LastMigrationId => "20261223140728_AddReserves";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,6 +29,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Proxies:LazyLoading", true)
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
+        NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.EnvironmentalSetting", b =>
@@ -49,6 +51,59 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("EnvironmentalSettings");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Reserve", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<double>("AreaHectares")
+                    .HasColumnType("double precision");
+
+                b.Property<MultiPolygon>("Boundary")
+                    .IsRequired()
+                    .HasColumnType("geometry(MultiPolygon, 4326)");
+
+                b.Property<string>("County")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<DateTime>("ImportedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Point>("Location")
+                    .IsRequired()
+                    .HasColumnType("geometry(Point, 4326)");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Operator")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("OsmReference")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Website")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("OsmReference")
+                    .IsUnique();
+
+                b.ToTable("Reserves");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.User", b =>

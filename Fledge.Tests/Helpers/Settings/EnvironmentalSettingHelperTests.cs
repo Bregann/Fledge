@@ -19,9 +19,7 @@ namespace Fledge.Tests.Helpers.Settings
 
             // The helper is a singleton that opens its own scope, so it gets a provider pointing at the test database
             _serviceProvider = new ServiceCollection()
-                .AddDbContext<AppDbContext>(options => options
-                    .UseNpgsql(TestContainerSetup.ConnectionString)
-                    .UseLazyLoadingProxies())
+                .AddScoped(_ => CreateDbContext())
                 .BuildServiceProvider();
 
             _environmentalSettingHelper = new EnvironmentalSettingHelper(_serviceProvider);

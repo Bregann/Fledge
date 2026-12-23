@@ -2,6 +2,7 @@ using Fledge.Domain.Database.Context;
 using Fledge.Domain.Database.Models;
 using Fledge.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
+using NetTopologySuite.Geometries;
 
 namespace Fledge.Tests.Infrastructure
 {
@@ -52,6 +53,31 @@ namespace Fledge.Tests.Infrastructure
             });
 
             await context.SaveChangesAsync();
+        }
+
+        /// <summary>A square reserve, about 1.1 km from top to bottom, with its bottom left corner at the given place</summary>
+        public static async Task<Reserve> SeedReserve(
+            AppDbContext context, string name = "Test Marsh", string osmReference = "way/1", double longitude = 0, double latitude = 52)
+        {
+            var factory = new GeometryFactory(new PrecisionModel(), 4326);
+            var boundary = factory.CreateMultiPolygon([(Polygon)factory.ToGeometry(new Envelope(longitude, longitude + 0.01, latitude, latitude + 0.01))]);
+
+            var reserve = new Reserve
+            {
+                OsmReference = osmReference,
+                Name = name,
+                County = "Norfolk",
+                Operator = "RSPB",
+                Website = "https://example.com/marsh",
+                Location = boundary.InteriorPoint,
+                Boundary = boundary,
+                AreaHectares = 76,
+                ImportedAt = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc)
+            };
+
+            await context.Reserves.AddAsync(reserve);
+            await context.SaveChangesAsync();
+            return reserve;
         }
     }
 }

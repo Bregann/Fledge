@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Hangfire.Core" Version="1.8.25" />
     <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.15" />
     <!-- Another package brings in 10.0.2, which has a known vulnerability -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
@@ -29,8 +30,14 @@
     <!-- Not used here: Hangfire brings in 11.0.1, which has a known vulnerability -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite" Version="11.0.0" />
     <PackageReference Include="Serilog" Version="4.4.2" />
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The hand-picked reserves (see ReserveListHelper) -->
+    <EmbeddedResource Include="Data\reserves.json" />
   </ItemGroup>
 
 </Project>

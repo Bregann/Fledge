@@ -17,6 +17,8 @@ namespace Fledge.Domain.Helpers.Startup
             // The Expo web dev server
             await AddSetting(context, EnvironmentalSettingEnum.WebAppUrl, "http://localhost:8081");
 
+            await AddSetting(context, EnvironmentalSettingEnum.OverpassUrl, "https://overpass-api.de/");
+
             await context.SaveChangesAsync();
         }
 
