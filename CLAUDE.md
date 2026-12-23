@@ -1,0 +1,101 @@
+# Fledge: project conventions
+
+Fledge is a gamified birdwatching app for the UK: a map of reserves, a collection to fill at each one, and help identifying
+what's out there. One API and one Expo codebase for the web and Android.
+
+**`docs/BRIEF.md` is the product plan** (scope, game rules, design, data sources, build order). This file is how the code is
+written.
+
+It follows the same architecture as Ben's Rabbithole. The repo is **public**: no secrets, private addresses or personal details
+in code, docs or commits.
+
+Core principles:
+- **Small components.** One responsibility per class, component or file.
+- **Everything through DI.** Every service and helper has an interface and is injected. No statics with state.
+- **Tests for every service**, against a real database.
+- **Vertical slices.** Build one feature end to end (API, then app on web and Android) and get it running before the next.
+
+## Layout
+
+```
+Fledge.sln
+├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (ResultExtensions), Program.cs. Thin
+├── Fledge.Domain/     Everything else
+│   ├── Database/      Context, Models, Migrations
+│   ├── DTOs/<Feature>/Requests | Responses
+│   ├── Enums/
+│   ├── Helpers/<Area>/          with Interfaces/Helpers/<Area>/
+│   ├── Results/Result.cs
+│   └── Services/<Feature>/      with Interfaces/Api/<Feature>/
+├── Fledge.Tests/      Infrastructure, Helpers/<Area>, Services/<Feature>
+└── fledge.app/        Expo Router app
+    ├── app/           Routes: (auth), (tabs), (stack). They fetch and arrange; components render
+    ├── components/<feature>/    each with <Component>.stories.tsx beside it
+    ├── constants/theme.ts       the only file with colours in it
+    ├── context/                 auth, theme
+    ├── helpers/api | auth | storage | ui
+    ├── hooks/ui/
+    ├── interfaces/api/<feature>/   mirror the API's DTOs
+    └── styles/<feature>Styles.ts   StyleSheet factories
+```
+
+## Backend
+
+- Block-scoped namespaces matching the folder, primary constructors, one public type per file, `using`s sorted alphabetically
+  with System last. `dotnet format` decides the rest.
+- Controllers: `[Route("api/[controller]/[action]")] [ApiController] [Authorize]`, one line into the service, then
+  `result.ToActionResult()`. No logic.
+- **Expected failures are `Result`s, not exceptions** (`Result.Fail`, `NotFoundFail`, `ConflictFail`, `UnauthorizedFail`). The
+  error text is always safe to show. Broken invariants still throw and become a plain 500.
+- EF Core on Postgres with lazy-loading proxies (`virtual` navigations) and data annotations. Read into DTOs with `Select`; use
+  `ExecuteUpdateAsync` / `ExecuteDeleteAsync` for bulk changes. Times are UTC.
+- **Never hand-write a migration.** Make them with `dotnet ef`; it runs `Program.cs`, so use Release with placeholder settings:
+
+  ```bash
+  FledgeConnString="Host=x;Database=x" JwtKey=design-time-only-0123456789abcdef dotnet ef migrations add <Name> --project Fledge.Domain --startup-project Fledge.Core --configuration Release -o Database/Migrations
+  ```
+- Settings: only the connection string, the JWT values and `SeqUrl` are environment variables. Everything else is a row in
+  `EnvironmentalSettings`, named in `EnvironmentalSettingEnum` and read through `IEnvironmentalSettingHelper`.
+- Logs: `Log.Information($"[Area] What happened")`. Never log a password, email address or token.
+
+### Sign-in
+
+A one-hour JWT and a 30-day refresh token that's replaced each time it's used. The web gets both as HttpOnly cookies
+(`RefreshToken`); Android gets them in the body when `isMobile` is true, keeps them in secure storage and sends a bearer token
+(`RefreshAppToken`). The first account created is the admin.
+
+### Tests
+
+NUnit, Moq and Testcontainers. Service tests extend `DatabaseIntegrationTestBase`, which gives each test a freshly migrated
+database. Never mock the database. Mocks come from `MockFactory`, rows from `TestDatabaseSeedHelper`. Name them
+`Method_Scenario_ExpectedResult`, and cover the failures as well as the happy path.
+
+## App
+
+- Strict TypeScript, single quotes, no semicolons, braces on every `if`. Props are `<Component>Props`; parameters in a callback's
+  type start with `_`.
+- **Styles:** `makeXStyles(theme)` factories in `styles/`, used through `useThemedStyles`. No colours outside
+  `constants/theme.ts`, and no UI kit.
+- **Layout** follows window width through `useResponsive`, never the platform. A narrow browser gets the phone layout.
+- **Platform code** goes behind a helper with `.native.ts` and `.web.ts` files (or `native/` and `web/` folders). No `Platform.OS`
+  in screens or components.
+- **API calls** go through `helpers/api/apiClient`, which refreshes the session once on a 401. Queries are defined in
+  `helpers/api/queryHelper.ts` with keys from a `QueryKeys` enum, as in Rabbithole. Both arrive with the first query.
+- **Accessibility:** use `role` and `aria-*`. A state never differs by colour alone. Text is 13 px at the smallest, and anything
+  you tap is at least 44 px.
+- **Every component has stories**, including dark where the colours change. Each story runs in Chromium as a test, with
+  accessibility checks. `components/storyCoverage.test.ts` fails if one is missing.
+- Expo packages move together: `npx expo install --fix`, not one at a time.
+
+### Design
+
+The tokens and rules are in the brief. The ring is the motif (solid for seen, dotted for heard, orange for photographed, dashed
+for not found). Page titles sit straight on the pale background: **no solid colour bands across the top of pages**.
+
+## Done means
+
+1. `dotnet format Fledge.sln --verify-no-changes`, `dotnet build` with no warnings, `dotnet test`
+2. In `fledge.app`: `npx expo lint -- --max-warnings 0`, `npx tsc --noEmit`, `npm test`, `npx expo export -p web`
+3. The feature tried in a browser at phone and desktop widths, in light and dark, and on Android
+
+Commits are authored by Ben, with Claude as co-author.

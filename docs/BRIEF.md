@@ -1,0 +1,170 @@
+# Fledge: brief (v0 draft)
+
+"Fledge" is a working title. Nothing is built yet. Data sources were checked on 23 December 2026; see Data.
+
+---
+
+Design canvas (mockups): https://claude.ai/artifact/2YMHo7eCrPJ2yR9GmthGKD
+
+---
+
+## What it is
+
+A birdwatching app that turns reserves into collections. Open the map, pick a reserve, see which birds are likely there this
+month, and tick them off as you find them. It helps you work out what you're looking at, because that's the hard part.
+
+**The idea that ties it together:** the reserve's list is both the collection *and* the identification aid. A field guide asks
+"which of several hundred birds is this?". Standing at one reserve in one month, the real question is "which of these 50 or so?".
+
+---
+
+## Decisions
+
+| Area | Proposal |
+|---|---|
+| Area covered | UK first |
+| Stack | Rabbithole's: ASP.NET Core API, Postgres, one Expo app for web + Android |
+| Conventions | Rabbithole's `CLAUDE.md`, copied and trimmed. `Result` not exceptions, stories for every component, no hex outside `theme.ts` |
+| Map | MapLibre + OpenFreeMap, from GeoSlayer. GeoSlayer's is native only, so the web needs `maplibre-gl` behind a `.web.ts` file |
+| Geometry | PostGIS + NetTopologySuite, from GeoSlayer |
+| Accounts | Own register and sign-in (GeoSlayer has both screens); tokens as in Rabbithole |
+| Offline | Needed early: reserves often have poor signal. Sightings queue on the device and send later |
+
+---
+
+## The game
+
+**Each bird at each reserve has a card with four states:** not found (grey photo) → heard → seen → photographed.
+Grey photos, not silhouettes: you need to see what a bird looks like in order to go and find it.
+A photo upgrades a card; it is never needed to complete a collection.
+
+| Mechanic | How it works |
+|---|---|
+| Reserve collection | The regulars: the most-recorded birds that together make up 90% of its records. About 55 to 90 birds. This is the 100% target |
+| Bonus birds | Rarities sit outside the 100%, so a collection can be finished without luck |
+| Seasonal sets | Winter wildfowl, spring arrivals and so on: a reason to go back |
+| Life list | Every species, once, with where and when you first saw it |
+| Rarity | Set per reserve from how often it's recorded there, so a bird can be common at one and scarce at another |
+| Reserve badges | Bronze / silver / gold by share of the collection found (mockups assume 25%, 50% and 75%) |
+| Trips | A dated visit to a reserve: birds, counts, photos, notes, and a summary at the end |
+
+Rules:
+- **Honesty-based.** No location checks on ticks. It's your own list.
+- **No daily streaks.** They reward opening the app, not going birding.
+- **Nothing rewards getting close.** No points for nests, chicks or distance. Disturbing some nesting birds is illegal.
+- **Sensitive species** have no location or reserve shown while breeding.
+
+---
+
+## Identification
+
+In build order. Each step is useful without the next.
+
+1. **What's likely here now.** The reserve's birds for this month, most often recorded first. Needs only the data below.
+2. **Narrow it down.** Size against a known bird, main colours, where it was (water, reeds, tree, sky), what it was doing.
+   Filters the list from step 1, and shows lookalikes side by side with the one difference to check.
+3. **Listen.** BirdNET recognises birds by sound on the device. The BirdNET Live README gives MIT for its code and Apache 2.0 for
+   its model weights (audio about 69 MB, location model about 8 MB, both ONNX). That app is Flutter, so we'd reuse the models, not
+   the code. Its acceptable-use policy allows this, but the app can't use
+   the BirdNET name as branding. Older BirdNET models are non-commercial.
+4. **Photo.** Send the photo with the reserve's shortlist to a vision model and get up to three suggestions with reasons.
+   ShutterStream already has a Gemini image helper. Accuracy needs testing on real, distant, blurry photos.
+
+The app always suggests and you always confirm. "Not sure" is a valid sighting and can be settled later.
+
+---
+
+## Data
+
+### Birds per reserve: works
+
+GBIF bird records since 2015, inside a rough rectangle around each reserve (not its true boundary):
+
+| Reserve | Records | Species ever | Regulars (90% of records) | Regulars, December | Regulars, May |
+|---|---|---|---|---|---|
+| Minsmere | 422,363 | 298 | 89 | 68 | 81 |
+| Fairburn Ings | 78,020 | 189 | 70 | 56 | 58 |
+| Sandwell Valley | 59,926 | 158 | 56 | 48 | 49 |
+| Rye Meads | 56,429 | 166 | 56 | 47 | 50 |
+
+All four are well-watched. Small, little-visited reserves haven't been tested; the fallback is the surrounding area's list,
+labelled as such.
+
+### Sources
+
+| Need | Use | Notes |
+|---|---|---|
+| Birds per reserve and month | GBIF | About 98% of the records above are CC BY or CC0; leave out the CC BY-NC ones. Import with GBIF's bulk downloads, not the search API, and credit the datasets |
+| Reserve boundaries | OpenStreetMap | Credit required (ODbL). Has many places that aren't birding sites, so start from a hand-picked list |
+| Species photos | iNaturalist, CC0 and CC BY only | Over 20,000 such robin observations. Default species photos are often all rights reserved, so always filter by licence and store the credit. Pick each photo by hand: the top results include hybrids and unclear birds |
+| Bird names | A British names list | GBIF returns American names ("Gray Wagtail") and merged entries ("Great Cormorant/European Shag"), so species need a mapping table |
+
+### Not using
+
+- **RSPB boundary data.** Its licence is non-commercial, and needs the RSPB's written permission before use in a public internet map.
+  Worth asking for (dataunit@rspb.org.uk) if OpenStreetMap's boundaries aren't good enough.
+- **NBN Atlas.** Around Minsmere, 94% of its bird records are CC BY-NC.
+- **eBird API.** Non-commercial without written permission. Possible later for recent sightings.
+
+Reserve lists are imported by a scheduled job and stored. The app never calls these services directly.
+
+---
+
+## Screens
+
+Bottom tabs on Android, icon rail on the web, as in Rabbithole.
+
+- **Map:** reserves as pins with a progress ring; filter by distance and completion.
+- **Reserve:** progress, "Likely now", the full collection, your past trips.
+- **Trip** (middle tab): start a trip, tick birds quickly, "Help me identify", and a summary at the end.
+- **Collection:** life list, badges, photos.
+- **Bird:** photos, how to know it, your sightings, lookalikes, where to look, and how often it's reported there each month.
+
+### Look
+
+Kingfisher colours on a pale ground, light by default so it can be read in daylight. The ring is the motif, after the rings put on
+birds' legs: it shows progress on the map and reserve pages, and each bird's state in the collection.
+
+| Token | Value | Used for |
+|---|---|---|
+| Ground / surface | `#E9F0F2` / `#FFFFFF` | Pages / cards and sheets |
+| Text / muted | `#0E1F26` / `#465D66` | |
+| River blue | `#00587A` | Main actions, seen (solid ring), heard (dotted ring) |
+| Breast orange | `#C24500` | Photographed, new birds, "What's that bird?" |
+| Not found | `#9DB1B9`, dashed ring | With the photo in grey |
+
+No solid colour bands across the top of pages: headers sit on the pale ground, and colour comes from the rings, the photos and the main
+action. The "new bird found" screen is the one full-blue page, so it feels like an event. In progress rings, heard is `#3F8FAE`.
+
+Type: Familjen Grotesk (headings, numbers), Figtree (everything else). States always differ by ring style and icon as well as colour.
+Every main screen is drawn, plus a dark theme for the most-used ones. Dark uses ground `#0A181F`, surface `#13272F`, text `#E6F0F3`,
+muted `#A3B8C0`, links `#7CC7E3`, seen `#4FB0D6`, photographed `#F2743A`. Not drawn: settings, empty and error states, and web versions of everything but the map.
+
+---
+
+## Build order
+
+Each slice runs on web and Android before the next starts.
+
+1. **Skeleton:** solution, app, auth, CI, theme, common components.
+2. **Reserves:** import job, map, reserve page.
+3. **Bird lists:** species, per-reserve monthly lists, "Likely now".
+4. **Sightings:** trips, ticking, card states, life list, offline queue. *First version worth taking on a walk.*
+5. **Photos:** upload, attach to a sighting, card upgrade.
+6. **Narrow it down:** filters and lookalikes.
+7. **Game layer:** badges, seasonal sets, trip summary.
+8. **Listen**, then **photo ID**.
+
+---
+
+## Prior art
+
+Birda already does gamified challenges and has run RSPB reserve challenges; Birdex does Pokémon-style collecting; Merlin is the one
+to beat for identification. The gap this aims at is a persistent collection per reserve that doubles as the identification shortlist.
+
+---
+
+## Open questions
+
+- Just for you, or for other people too? It changes sign-up and photo moderation. The data plan above works for both.
+- The name.
