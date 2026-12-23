@@ -1,3 +1,4 @@
+import './realAnimationFrames'
 import { ThemeName } from '@/constants/theme'
 import addonA11y from '@storybook/addon-a11y'
 import addonDocs from '@storybook/addon-docs'

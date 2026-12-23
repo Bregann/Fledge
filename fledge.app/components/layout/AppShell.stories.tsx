@@ -22,7 +22,8 @@ export const Phone: Story = {
   globals: { viewport: { value: 'phone' } },
   parameters: { world: { route: { pathname: '/trip' } } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('tab', { name: 'Trip' })).toHaveAttribute('aria-selected', 'true')
+    // The window can take a moment to shrink to a phone's
+    await expect(await canvas.findByRole('tab', { name: 'Trip' })).toHaveAttribute('aria-selected', 'true')
     await expect(canvas.queryByRole('navigation')).toBeNull()
   },
 }
