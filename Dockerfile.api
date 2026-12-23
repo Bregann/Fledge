@@ -14,9 +14,9 @@ RUN dotnet publish "Fledge.Core/Fledge.Core.csproj" -c $BUILD_CONFIGURATION -o /
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
-# The log folder must exist and belong to the app user before it becomes a volume
-RUN mkdir -p /app/Logs && chown $APP_UID /app/Logs
+# The log and photo folders must exist and belong to the app user before they become volumes
+RUN mkdir -p /app/Logs /app/Photos && chown $APP_UID /app/Logs /app/Photos
 USER $APP_UID
 EXPOSE 8080
-VOLUME ["/app/Logs"]
+VOLUME ["/app/Logs", "/app/Photos"]
 ENTRYPOINT ["dotnet", "Fledge.Core.dll"]

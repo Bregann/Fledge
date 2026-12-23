@@ -1,4 +1,5 @@
 using Fledge.Domain.Interfaces.Api.Birds;
+using Fledge.Domain.Interfaces.Api.Photos;
 using Fledge.Domain.Interfaces.Api.Reserves;
 using Hangfire;
 
@@ -13,6 +14,8 @@ namespace Fledge.Domain.Helpers.Startup
 
             // Only makes the lists that are missing or over a month old, so most days there's nothing to do
             RecurringJob.AddOrUpdate<IBirdListImportService>("ImportBirdLists", service => service.ImportBirdLists(), Cron.Daily(3));
+
+            RecurringJob.AddOrUpdate<IPhotoService>("DeleteUnusedPhotoFiles", service => service.DeleteUnusedFiles(), Cron.Daily(2));
         }
     }
 }

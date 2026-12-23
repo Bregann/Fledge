@@ -35,5 +35,7 @@ namespace Fledge.Domain.Database.Models
         /// <summary>When the first one was ticked</summary>
         [Required]
         public DateTime FoundAt { get; set; }
+
+        public virtual ICollection<Photo> Photos { get; set; } = [];
     }
 }

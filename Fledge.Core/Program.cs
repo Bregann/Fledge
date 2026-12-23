@@ -7,11 +7,13 @@ using Fledge.Domain.Helpers.Birds;
 using Fledge.Domain.Helpers.Gbif;
 using Fledge.Domain.Helpers.Http;
 using Fledge.Domain.Helpers.OpenStreetMap;
+using Fledge.Domain.Helpers.Photos;
 using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Helpers.Settings;
 using Fledge.Domain.Helpers.Startup;
 using Fledge.Domain.Interfaces.Api.Auth;
 using Fledge.Domain.Interfaces.Api.Birds;
+using Fledge.Domain.Interfaces.Api.Photos;
 using Fledge.Domain.Interfaces.Api.Reserves;
 using Fledge.Domain.Interfaces.Api.Trips;
 using Fledge.Domain.Interfaces.Helpers.Auth;
@@ -19,10 +21,12 @@ using Fledge.Domain.Interfaces.Helpers.Birds;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Fledge.Domain.Interfaces.Helpers.Http;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
+using Fledge.Domain.Interfaces.Helpers.Photos;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Services.Auth;
 using Fledge.Domain.Services.Birds;
+using Fledge.Domain.Services.Photos;
 using Fledge.Domain.Services.Reserves;
 using Fledge.Domain.Services.Trips;
 using Hangfire;
@@ -119,6 +123,11 @@ builder.Services.AddScoped<IBirdService, BirdService>();
 
 // Trips and what was found on them
 builder.Services.AddScoped<ITripService, TripService>();
+
+// People's own photos. The folder is a volume, as the logs are
+builder.Services.AddSingleton<IPhotoFileHelper>(new PhotoFileHelper(Path.Combine(AppContext.BaseDirectory, "Photos")));
+builder.Services.AddSingleton<IPhotoResizeHelper, PhotoResizeHelper>();
+builder.Services.AddScoped<IPhotoService, PhotoService>();
 
 // Add in the auth
 builder.Services.AddAuthorization();

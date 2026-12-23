@@ -5,6 +5,7 @@ using Fledge.Domain.DTOs.Trips.Responses;
 using Fledge.Domain.Interfaces.Api.Trips;
 using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Results;
+using Fledge.Domain.Services.Photos;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -45,6 +46,13 @@ namespace Fledge.Domain.Services.Trips
                 .Select(ToDto)
                 .ToListAsync();
 
+            var photos = await context.Photos
+                .Where(photo => photo.Sighting.Trip.UserId == userId)
+                .OrderBy(photo => photo.AddedAt)
+                .ThenBy(photo => photo.Id)
+                .Select(PhotoService.ToDto)
+                .ToListAsync();
+
             var reserves = await context.Reserves
                 .Where(reserve => context.Trips.Any(trip => trip.UserId == userId && trip.ReserveId == reserve.Id))
                 .OrderBy(reserve => reserve.Id)
@@ -55,7 +63,7 @@ namespace Fledge.Domain.Services.Trips
                 })
                 .ToListAsync();
 
-            return new GetTripsDto { Trips = trips, Reserves = reserves };
+            return new GetTripsDto { Trips = trips, Photos = photos, Reserves = reserves };
         }
 
         public async Task<Result<TripDto>> SaveTrip(SaveTripRequest request)

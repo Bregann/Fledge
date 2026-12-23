@@ -21,6 +21,8 @@ services:
       # SeqUrl: "http://seq:5341"
     volumes:
       - ./logs:/app/Logs
+      # People's own photos: back this up with the database
+      - ./photos:/app/Photos
     depends_on:
       - postgres
 

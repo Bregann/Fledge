@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223153134_AddTrips";
+    public override string LastMigrationId => "20261223160653_AddPhotos";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -66,6 +66,30 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("EnvironmentalSettings");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Photo", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("AddedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("Key")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("SightingId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Key")
+                    .IsUnique();
+
+                b.HasIndex("SightingId");
+
+                b.ToTable("Photos");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.Reserve", b =>
@@ -346,6 +370,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserRefreshTokens");
             });
 
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Photo", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.Sighting", "Sighting")
+                    .WithMany("Photos")
+                    .HasForeignKey("SightingId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Sighting");
+            });
+
         modelBuilder.Entity("Fledge.Domain.Database.Models.ReserveSpecies", b =>
             {
                 b.HasOne("Fledge.Domain.Database.Models.Reserve", "Reserve")
@@ -417,6 +452,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Fledge.Domain.Database.Models.Reserve", b =>
             {
                 b.Navigation("Species");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Sighting", b =>
+            {
+                b.Navigation("Photos");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.Trip", b =>
