@@ -10,7 +10,8 @@
     "backgroundColor": "#E9F0F2",
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E9F0F2",
+        "backgroundColor": "#C9EEEC",
+        "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },

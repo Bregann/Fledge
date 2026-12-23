@@ -1,7 +1,15 @@
-# Fledge
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/banner-dark.png" />
+    <img src="docs/images/banner-light.png" alt="Fledge" width="300" />
+  </picture>
+</p>
 
-A birdwatching app for the UK, on the web and Android: find a reserve, tick off what you see there, and get help working out
-what you're looking at. Each reserve is a collection to fill.
+<p align="center">
+  A birdwatching app for the UK, on the web and Android.
+</p>
+
+Find a reserve, tick off what you see there, and get help working out what you're looking at. Each reserve is a collection to fill.
 
 The plan is in [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
 
