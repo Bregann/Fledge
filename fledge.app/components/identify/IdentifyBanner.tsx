@@ -18,7 +18,7 @@ export default function IdentifyBanner({ onPress }: IdentifyBannerProps) {
       <Icon name="trip" size={34} colour={theme.colours.onPhotographed} />
       <View style={styles.bannerText}>
         <Text style={styles.bannerTitle}>What&apos;s that bird?</Text>
-        <Text style={styles.bannerHint}>Narrow it down by what you noticed</Text>
+        <Text style={styles.bannerHint}>Work it out by sight, photo or sound</Text>
       </View>
     </Pressable>
   )

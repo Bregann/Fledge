@@ -5,7 +5,7 @@ import { BirdDto } from '@/interfaces/api/birds/BirdDto'
 import { describe, expect, it } from 'vitest'
 
 const coot: BirdDto = {
-  code: 'coot', name: 'Coot', scientificName: 'Fulica atra', tip: '', description: '', isSensitive: false,
+  code: 'coot', name: 'Coot', scientificName: 'Fulica atra', tip: '', description: '', sound: '', isSensitive: false,
   sizes: ['Pigeon'], colours: ['Black', 'White'], places: ['Water', 'WatersEdge'], actions: ['Swimming', 'Diving'],
 }
 

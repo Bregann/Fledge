@@ -8,5 +8,6 @@ export enum QueryKeys {
   ReserveBirds = 'reserveBirds',
   Birds = 'birds',
   BirdDatasets = 'birdDatasets',
+  SoundModel = 'soundModel',
   Trips = 'trips',
 }

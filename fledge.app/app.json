@@ -62,7 +62,14 @@
         "expo-image-picker",
         {
           "cameraPermission": "Fledge uses the camera when you take a photo of a bird.",
-          "microphonePermission": false
+          "microphonePermission": "Fledge listens while you're on the Listen page, to tell you which birds it hears. The sound stays on your phone and isn't kept."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Fledge listens while you're on the Listen page, to tell you which birds it hears. The sound stays on your phone and isn't kept.",
+          "enableBackgroundPlayback": false
         }
       ]
     ],

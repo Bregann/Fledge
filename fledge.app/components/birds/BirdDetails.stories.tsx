@@ -12,6 +12,7 @@ export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: 'How to know it' })).toBeVisible()
     await expect(canvas.getByText('A blue streak, low over the water')).toBeVisible()
+    await expect(canvas.getByText(/High, piercing whistle/)).toBeVisible()
     await expect(await canvas.findByAltText('Kingfisher')).toBeInTheDocument()
     await expect(canvas.getByRole('link', { name: /^Photo: / })).toBeVisible()
   },

@@ -1,9 +1,11 @@
 import Button from '@/components/common/Button'
 import StateView from '@/components/common/StateView'
+import IdentifyTools from '@/components/identify/IdentifyTools'
 import LookalikeList from '@/components/identify/LookalikeList'
 import MatchList from '@/components/identify/MatchList'
 import Questions from '@/components/identify/Questions'
 import Page from '@/components/layout/Page'
+import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { birdsQuery, reserveBirdsQuery } from '@/helpers/api/queryHelper'
 import { fits, isAnythingNoticed, listChoices, nothingNoticed } from '@/helpers/ui/identifyHelper'
@@ -25,6 +27,7 @@ export default function IdentifyScreen() {
   const router = useRouter()
   const { birdName, reserveName } = useNames()
   const { trip, unsure, saveForLater, forget } = useIdentifying(tripId, unsureId)
+  const { openTrip } = useTrips()
   const reserveId = Number(reserve)
   const { found } = useReserveVisit(reserveId)
   const { data, error, refetch } = useQuery(birdsQuery())
@@ -61,6 +64,11 @@ export default function IdentifyScreen() {
 
   return (
     <Page title="What did you see?" subtitle="Answer what you can and skip the rest" kind="stack">
+      <IdentifyTools
+        onPhoto={() => router.push({ pathname: '/photo/which', params })}
+        // What's calling now can't have been on an earlier trip
+        onListen={trip === null || trip.id === openTrip?.id ? () => router.push({ pathname: '/listen', params: { reserve, trip: tripId } }) : undefined}
+      />
       <Questions choices={choices} noticed={noticed} onChange={setAnswers} />
       <MatchList
         matches={matches}

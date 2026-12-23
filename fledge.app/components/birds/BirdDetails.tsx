@@ -31,6 +31,10 @@ export default function BirdDetails({ bird }: BirdDetailsProps) {
         <View style={[styles.card, styles.description]}>
           <Text style={styles.descriptionTip}>{bird.tip}</Text>
           <Text style={styles.descriptionText}>{bird.description}</Text>
+          <Text style={styles.descriptionText}>
+            <Text style={styles.descriptionLabel}>Sounds like: </Text>
+            {bird.sound}
+          </Text>
         </View>
       </View>
     </View>

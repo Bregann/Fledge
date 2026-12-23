@@ -3,7 +3,7 @@ import CreditSection from '@/components/credits/CreditSection'
 import Page from '@/components/layout/Page'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { birdDatasetsQuery } from '@/helpers/api/queryHelper'
-import { mapCredits, photoCredits } from '@/helpers/ui/creditsHelper'
+import { listeningCredits, mapCredits, photoCredits } from '@/helpers/ui/creditsHelper'
 import { useQuery } from '@tanstack/react-query'
 
 export default function CreditsScreen() {
@@ -21,6 +21,7 @@ export default function CreditsScreen() {
           credits={data.datasets.map(({ title, url }) => ({ title, url }))}
         />
       )}
+      <CreditSection title="Listening" intro="What Fledge uses to know birds by their sound." credits={listeningCredits} />
       <CreditSection title="Photos" intro="Shared on iNaturalist. They've been cropped to fit." credits={photoCredits()} />
     </Page>
   )

@@ -4,6 +4,8 @@ import { makePhotoStyles } from '@/styles/photoStyles'
 import { Text, View } from 'react-native'
 
 interface ChoosePhotoProps {
+  /** What happens to the photo */
+  hint?: string
   /** Whether there's a camera to open from here */
   canTake: boolean
   /** One's being opened, which takes a moment for a big one */
@@ -12,12 +14,14 @@ interface ChoosePhotoProps {
   onChoose: () => void
 }
 
-export default function ChoosePhoto({ canTake, isOpening, onTake, onChoose }: ChoosePhotoProps) {
+const OWN_PHOTO = "Only you see your photos. Fledge doesn't keep where they were taken."
+
+export default function ChoosePhoto({ hint = OWN_PHOTO, canTake, isOpening, onTake, onChoose }: ChoosePhotoProps) {
   const styles = useThemedStyles(makePhotoStyles)
 
   return (
     <View style={styles.choices}>
-      <Text style={styles.hint}>Only you see your photos. Fledge doesn&apos;t keep where they were taken.</Text>
+      <Text style={styles.hint}>{hint}</Text>
       {canTake && <Button label="Take a photo" icon="camera" variant="primary" size="large" disabled={isOpening} onPress={onTake} />}
       <Button label="Choose a photo" variant={canTake ? 'soft' : 'primary'} size="large" loading={isOpening} onPress={onChoose} />
     </View>

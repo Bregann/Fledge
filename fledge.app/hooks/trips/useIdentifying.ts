@@ -1,6 +1,6 @@
 import { useTrips } from '@/context/tripContext'
 import { measureFind } from '@/helpers/game/findHelper'
-import { addToCount, forgetUnsure, saveUnsure, settleUnsure } from '@/helpers/trips/tripChanges'
+import { addToCount, countOf, forgetUnsure, saveUnsure, settleUnsure } from '@/helpers/trips/tripChanges'
 import { notificationHelper } from '@/helpers/ui/notificationHelper'
 import { useCollected } from '@/hooks/game/useCollected'
 import { useChangeTrip } from '@/hooks/trips/useChangeTrip'
@@ -14,7 +14,7 @@ import { useRouter } from 'expo-router'
  */
 export function useIdentifying(tripId: string | undefined, unsureId: string | undefined) {
   const router = useRouter()
-  const { trips } = useTrips()
+  const { trips, addPhoto } = useTrips()
   const { birdName } = useNames()
   const trip = trips.find((existing) => existing.id === tripId) ?? null
   const unsure = trip?.unsure.find((existing) => existing.id === unsureId) ?? null
@@ -29,20 +29,34 @@ export function useIdentifying(tripId: string | undefined, unsureId: string | un
     }
   }
 
-  const pick = (code: string) => {
+  /** `photo` is the address of one made by preparePhoto, to keep with it */
+  const pick = async (code: string, photo?: string) => {
     if (trip === null) {
       return
     }
 
     const add = (current: typeof trip) => unsure ? settleUnsure(current, unsure.id, code) : addToCount(current, code, 1)
-    change(add)
+
+    // A photo of a bird that's been counted isn't one more of them
+    if (photo === undefined || unsure !== null || countOf(trip, code) === 0) {
+      change(add)
+    }
+
+    if (photo !== undefined) {
+      try {
+        await addPhoto(trip, code, photo)
+      } catch {
+        notificationHelper.error("This device couldn't keep the photo. It may be full")
+      }
+    }
+
     backToTrip()
 
-    // Working out a new bird is worth stopping for
-    if (measureFind(add(trip), code, collected).isNewHere) {
+    // Working out a new bird is worth stopping for, once
+    if (countOf(trip, code) === 0 && measureFind(add(trip), code, collected).isNewHere) {
       router.push({ pathname: '/found', params: { trip: trip.id, bird: code } })
     } else {
-      notificationHelper.success(`${birdName(code)} added`)
+      notificationHelper.success(`${photo === undefined ? birdName(code) : `Photo of ${birdName(code)}`} added`)
     }
   }
 
@@ -50,6 +64,7 @@ export function useIdentifying(tripId: string | undefined, unsureId: string | un
     trip,
     unsure,
     pick,
+    backToTrip,
     saveForLater: (noticed: Noticed, candidates: string[]) => {
       change((current) => saveUnsure(current, noticed, candidates, unsure?.id))
       backToTrip()

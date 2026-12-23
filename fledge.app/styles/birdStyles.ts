@@ -281,6 +281,9 @@ export const makeBirdStyles = (theme: Theme) => StyleSheet.create({
     lineHeight: 23,
     color: theme.colours.text,
   },
+  descriptionLabel: {
+    fontFamily: theme.fonts.bodySemiBold,
+  },
   descriptionText: {
     fontFamily: theme.fonts.body,
     fontSize: 16,

@@ -18,6 +18,8 @@ describe('activeDestination', () => {
   it('is the trip while working out a bird', () => {
     expect(activeDestination('/identify')).toBe('trip')
     expect(activeDestination('/compare')).toBe('trip')
+    expect(activeDestination('/listen')).toBe('trip')
+    expect(activeDestination('/photo/which')).toBe('trip')
   })
 })
 

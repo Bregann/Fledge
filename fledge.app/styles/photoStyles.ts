@@ -56,6 +56,53 @@ export const makePhotoStyles = (theme: Theme) => StyleSheet.create({
     gap: 10,
   },
 
+  // What it could be
+  suggestions: {
+    gap: 10,
+  },
+  suggestion: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    padding: 13,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderColor: theme.colours.surface,
+    backgroundColor: theme.colours.surface,
+  },
+  suggestionChosen: {
+    borderColor: theme.colours.primary,
+  },
+  suggestionText: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  suggestionHeading: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    columnGap: 10,
+  },
+  suggestionName: {
+    fontFamily: theme.fonts.heading,
+    fontSize: 20,
+    color: theme.colours.text,
+  },
+  suggestionMatch: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 14,
+    color: theme.colours.link,
+  },
+  looking: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingVertical: 12,
+  },
+
   // Saying which bird it is
   card: {
     borderRadius: 16,

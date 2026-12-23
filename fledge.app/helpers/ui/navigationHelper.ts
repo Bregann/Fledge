@@ -11,7 +11,7 @@ export const navDestinations: { id: NavDestination, label: string, icon: IconNam
 /** The pages that belong to a tab without being on it: reserves and their birds are found on the map, and trips have the rest */
 const pagesOf: Partial<Record<NavDestination, RegExp>> = {
   map: /^\/(reserve|bird)\//,
-  trip: /^\/(identify|compare|found)$/,
+  trip: /^\/(identify|compare|found|listen|photo\/which)$/,
   collection: /^\/set\//,
 }
 

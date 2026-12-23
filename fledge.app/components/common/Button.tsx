@@ -7,6 +7,8 @@ import { ActivityIndicator, Pressable, StyleProp, Text, ViewStyle } from 'react-
 
 interface ButtonProps {
   label: string
+  /** For screen readers, when the label needs the rest of the row to make sense. It has to have the label in it */
+  accessibleName?: string
   onPress: () => void
   /** 'primary' is the page's one main action, 'soft' everything else. The last two are for the full blue page */
   variant?: 'primary' | 'soft' | 'event' | 'eventPlain'
@@ -17,7 +19,7 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>
 }
 
-export default function Button({ label, onPress, variant = 'soft', size = 'medium', icon, disabled, loading, style }: ButtonProps) {
+export default function Button({ label, accessibleName, onPress, variant = 'soft', size = 'medium', icon, disabled, loading, style }: ButtonProps) {
   const styles = useThemedStyles(makeCommonStyles)
   const { theme } = useTheme()
   const looks = {
@@ -33,6 +35,7 @@ export default function Button({ label, onPress, variant = 'soft', size = 'mediu
       onPress={onPress}
       disabled={disabled || loading}
       role="button"
+      aria-label={accessibleName}
       style={({ pressed }) => [
         styles.button,
         size === 'large' && styles.buttonLarge,

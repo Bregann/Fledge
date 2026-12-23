@@ -24,6 +24,15 @@ export const NoCamera: Story = {
   },
 }
 
+/** When the photo's going somewhere else as well */
+export const OtherHint: Story = {
+  args: { hint: 'Fledge sends it to be looked at.' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Fledge sends it to be looked at.')).toBeVisible()
+    await expect(canvas.queryByText(/Only you see/)).toBeNull()
+  },
+}
+
 export const Opening: Story = { args: { isOpening: true } }
 
 export const Dark: Story = { globals: { theme: 'dark' } }

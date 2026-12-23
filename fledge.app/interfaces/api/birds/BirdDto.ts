@@ -6,6 +6,8 @@ export interface BirdDto {
   scientificName: string
   tip: string
   description: string
+  /** What it sounds like */
+  sound: string
   /** Left out of the lists from March to August, to keep its nests safe */
   isSensitive: boolean
   sizes: BirdSize[]

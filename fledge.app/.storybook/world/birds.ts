@@ -34,6 +34,7 @@ export const storyBird: BirdDto = {
   scientificName: 'Alcedo atthis',
   tip: 'A blue streak, low over the water',
   description: 'Bright blue above and orange below, barely bigger than a sparrow, with a long dagger bill.',
+  sound: 'High, piercing whistle, often before you see it',
   isSensitive: false,
   sizes: ['Robin'],
   colours: ['White', 'Orange', 'Blue'],
@@ -42,7 +43,7 @@ export const storyBird: BirdDto = {
 }
 
 const looks = (code: string, sizes: BirdSize[], colours: BirdColour[], places: BirdPlace[], actions: BirdAction[]): BirdDto => ({
-  code, name: nameFromCode(code), scientificName: '', tip: `How to know a ${code}`, description: '', isSensitive: false, sizes, colours, places, actions,
+  code, name: nameFromCode(code), scientificName: '', tip: `How to know a ${code}`, description: '', sound: '', isSensitive: false, sizes, colours, places, actions,
 })
 
 /** The same birds and a goldeneye, with what someone might notice about them */

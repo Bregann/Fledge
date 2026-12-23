@@ -47,6 +47,10 @@ export const setMethod = (trip: TripDto, code: string, method: SightingMethod, n
   sightings: trip.sightings.map((sighting) => sighting.code === code ? { ...sighting, method } : sighting),
 }, now)
 
+/** Ticks a bird that was only heard. One that's on the trip already stays as it is */
+export const tickHeard = (trip: TripDto, code: string, now = new Date()): TripDto =>
+  countOf(trip, code) > 0 ? trip : setMethod(setCount(trip, code, 1, now), code, 'Heard', now)
+
 /** A bird that's been photographed was seen, whether or not it's been ticked. The same trip comes back if it says so already */
 export const markPhotographed = (trip: TripDto, code: string, now = new Date()): TripDto => {
   const sighting = trip.sightings.find((existing) => existing.code === code)

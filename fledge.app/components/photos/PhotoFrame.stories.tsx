@@ -21,4 +21,12 @@ export const Default: Story = {
 /** Still being found on the device */
 export const NotFoundYet: Story = { args: { uri: undefined } }
 
+/** Next to something it's compared with */
+export const Short: Story = {
+  args: { tallest: 200 },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(Math.round(canvas.getByRole('img').getBoundingClientRect().height)).toBe(200))
+  },
+}
+
 export const Dark: Story = { args: { uri: undefined }, globals: { theme: 'dark' } }

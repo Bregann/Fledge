@@ -7,6 +7,7 @@ import { GetReserveBirdsDto } from '@/interfaces/api/birds/GetReserveBirdsDto'
 import { GetReserveDto } from '@/interfaces/api/reserves/GetReserveDto'
 import { GetReservesDto } from '@/interfaces/api/reserves/GetReservesDto'
 import { GetTripsDto } from '@/interfaces/api/trips/GetTripsDto'
+import { SoundModelDto } from '@/interfaces/api/sounds/SoundModelDto'
 import { queryOptions } from '@tanstack/react-query'
 
 /** Quiet, because a screen with nothing to show says so itself, and one with a copy from earlier is still useful */
@@ -58,6 +59,15 @@ export const birdsQuery = () => queryOptions({
 export const birdDatasetsQuery = () => queryOptions({
   queryKey: [QueryKeys.BirdDatasets],
   queryFn: () => getData<GetBirdDatasetsDto>('/api/Birds/GetBirdDatasets'),
+  staleTime: BIRDS_STALE_TIME,
+})
+
+// ── Sounds ──
+
+/** Which listening model the server has. It only changes with a new version of Fledge */
+export const soundModelQuery = () => queryOptions({
+  queryKey: [QueryKeys.SoundModel],
+  queryFn: () => getData<SoundModelDto>('/api/Sounds/GetSoundModel'),
   staleTime: BIRDS_STALE_TIME,
 })
 
