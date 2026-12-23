@@ -13,6 +13,7 @@ using Fledge.Domain.Helpers.Startup;
 using Fledge.Domain.Interfaces.Api.Auth;
 using Fledge.Domain.Interfaces.Api.Birds;
 using Fledge.Domain.Interfaces.Api.Reserves;
+using Fledge.Domain.Interfaces.Api.Trips;
 using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Interfaces.Helpers.Birds;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
@@ -23,6 +24,7 @@ using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Services.Auth;
 using Fledge.Domain.Services.Birds;
 using Fledge.Domain.Services.Reserves;
+using Fledge.Domain.Services.Trips;
 using Hangfire;
 using Hangfire.Dashboard.BasicAuthorization;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -114,6 +116,9 @@ builder.Services.AddHttpClient<IGbifClient, GbifClient>(c =>
 builder.Services.AddScoped<ISpeciesImportService, SpeciesImportService>();
 builder.Services.AddScoped<IBirdListImportService, BirdListImportService>();
 builder.Services.AddScoped<IBirdService, BirdService>();
+
+// Trips and what was found on them
+builder.Services.AddScoped<ITripService, TripService>();
 
 // Add in the auth
 builder.Services.AddAuthorization();

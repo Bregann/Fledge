@@ -84,6 +84,11 @@ namespace Fledge.Domain.Results
 
         public static Result<T> Ok(T value) => new(true, "", value, ResultErrorType.None);
 
+        /// <summary>Passes on the failure of a step that had no value to return.</summary>
+        public static Result<T> From(Result failed) => failed.Success
+            ? throw new InvalidOperationException("From is only for failed results.")
+            : new(false, failed.Error, default, failed.ErrorType);
+
         /// <summary>A failure caused by invalid input or a rule that forbids the change. Maps to HTTP 400.</summary>
         public static new Result<T> Fail(string error) => new(false, error, default, ResultErrorType.BadRequest);
 

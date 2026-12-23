@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223144837_AddBirds";
+    public override string LastMigrationId => "20261223153134_AddTrips";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -161,6 +161,39 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("ReserveSpecies");
             });
 
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Sighting", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Count")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("FoundAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("Method")
+                    .HasColumnType("integer");
+
+                b.Property<int>("SpeciesId")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("TripId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SpeciesId");
+
+                b.HasIndex("TripId", "SpeciesId")
+                    .IsUnique();
+
+                b.ToTable("Sightings");
+            });
+
         modelBuilder.Entity("Fledge.Domain.Database.Models.Species", b =>
             {
                 var id = b.Property<int>("Id")
@@ -203,6 +236,41 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Species");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Trip", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("ChangedAt")
+                    .IsConcurrencyToken()
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("EndedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Notes")
+                    .IsRequired()
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<int>("ReserveId")
+                    .HasColumnType("integer");
+
+                b.Property<DateTime>("StartedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<int>("UserId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ReserveId");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("Trips");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.User", b =>
@@ -297,6 +365,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Species");
             });
 
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Sighting", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.Species", "Species")
+                    .WithMany()
+                    .HasForeignKey("SpeciesId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Fledge.Domain.Database.Models.Trip", "Trip")
+                    .WithMany("Sightings")
+                    .HasForeignKey("TripId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Species");
+
+                b.Navigation("Trip");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Trip", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.Reserve", "Reserve")
+                    .WithMany()
+                    .HasForeignKey("ReserveId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Fledge.Domain.Database.Models.User", "User")
+                    .WithMany()
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Reserve");
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Fledge.Domain.Database.Models.UserRefreshToken", b =>
             {
                 b.HasOne("Fledge.Domain.Database.Models.User", "User")
@@ -311,6 +417,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Fledge.Domain.Database.Models.Reserve", b =>
             {
                 b.Navigation("Species");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Trip", b =>
+            {
+                b.Navigation("Sightings");
             });
 #pragma warning restore 612, 618
     }
