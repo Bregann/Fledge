@@ -2,7 +2,7 @@ import { BadgeLevel } from '@/interfaces/BadgeLevel'
 import { BirdColour } from '@/interfaces/api/birds/BirdTraits'
 
 /**
- * Every colour in the app lives in this file. They come from the design canvas and the tokens in docs/BRIEF.md.
+ * Every colour in the app lives in this file. They come from the kingfisher logo, and the main ones are in docs/BRIEF.md.
  * Light is the default, so it can be read outdoors in daylight.
  */
 
@@ -20,7 +20,7 @@ interface ThemeColours {
   border: string
   /** Text field outlines, which need more contrast than a card's edge */
   fieldBorder: string
-  /** River blue: main buttons */
+  /** Wing blue: main buttons */
   primary: string
   onPrimary: string
   /** Links, the selected tab and anything else coloured on the page rather than filled */
@@ -63,70 +63,70 @@ interface ThemeColours {
 
 export const themeColours: Record<ThemeName, ThemeColours> = {
   light: {
-    background: '#E9F0F2',
+    background: '#E6F5F3',
     surface: '#FFFFFF',
-    text: '#0E1F26',
-    muted: '#465D66',
-    border: '#C6D4D9',
-    fieldBorder: '#8CA2AB',
-    primary: '#00587A',
+    text: '#0B1F2A',
+    muted: '#3F5F69',
+    border: '#BFDBDA',
+    fieldBorder: '#76969C',
+    primary: '#075B86',
     onPrimary: '#FFFFFF',
-    link: '#00587A',
-    primarySoft: '#D5E6ED',
-    seen: '#00587A',
-    photographed: '#C24500',
+    link: '#075B86',
+    primarySoft: '#CDEBEE',
+    seen: '#075B86',
+    photographed: '#C9430F',
     onPhotographed: '#FFFFFF',
-    fresh: '#B34000',
-    heard: '#3F8FAE',
-    missing: '#9DB1B9',
-    chartBar: '#6A9DB3',
-    segmentTrack: '#D3DFE4',
+    fresh: '#B33A0A',
+    heard: '#2496C4',
+    missing: '#8FB1B4',
+    chartBar: '#539FBD',
+    segmentTrack: '#CBE4E3',
     segmentSelected: '#FFFFFF',
     error: '#A8201A',
-    ringTrack: '#CBD9DE',
-    ringTrackSelected: '#7FB2C6',
-    mapLand: '#F3F6F2',
-    mapSea: '#BFD8E1',
-    mapCoast: '#8FB4C2',
-    mapTown: '#DCE3E0',
-    mapWood: '#DFEADB',
-    mapWetland: '#D9E8E6',
-    mapRiver: '#9CC3D1',
-    mapRoad: '#D3DAD8',
-    mapLabel: '#465D66',
+    ringTrack: '#C3DDDD',
+    ringTrackSelected: '#6DBEDD',
+    mapLand: '#F4F8F1',
+    mapSea: '#B3DEE3',
+    mapCoast: '#7DBAC3',
+    mapTown: '#DDE6E0',
+    mapWood: '#D6EAD1',
+    mapWetland: '#CBE8E1',
+    mapRiver: '#7FC5D1',
+    mapRoad: '#D0DCD8',
+    mapLabel: '#3F5F69',
   },
   dark: {
-    background: '#0A181F',
-    surface: '#13272F',
-    text: '#E6F0F3',
-    muted: '#A3B8C0',
-    border: '#2A424C',
-    fieldBorder: '#6F8791',
-    primary: '#006389',
+    background: '#071B22',
+    surface: '#102B35',
+    text: '#E4F4F4',
+    muted: '#9DBCC1',
+    border: '#24464F',
+    fieldBorder: '#6A8C93',
+    primary: '#0C6A99',
     onPrimary: '#FFFFFF',
-    link: '#7CC7E3',
-    primarySoft: '#1C3B49',
-    seen: '#4FB0D6',
-    photographed: '#F2743A',
-    onPhotographed: '#0A181F',
-    fresh: '#F2743A',
-    heard: '#C3E4F0',
-    missing: '#6F8791',
-    chartBar: '#557480',
-    segmentTrack: '#1C333D',
-    segmentSelected: '#3A5661',
+    link: '#74D6F0',
+    primarySoft: '#164250',
+    seen: '#2CB9E3',
+    photographed: '#F58238',
+    onPhotographed: '#071B22',
+    fresh: '#F58238',
+    heard: '#BDEFFA',
+    missing: '#6A8C93',
+    chartBar: '#4A7986',
+    segmentTrack: '#183A45',
+    segmentSelected: '#33616D',
     error: '#FF9B92',
-    ringTrack: '#4A6570',
-    ringTrackSelected: '#6FB3CD',
-    mapLand: '#1B2E36',
-    mapSea: '#0C1E27',
-    mapCoast: '#36555F',
-    mapTown: '#263C45',
-    mapWood: '#1F3734',
-    mapWetland: '#1C3840',
-    mapRiver: '#2F5563',
-    mapRoad: '#33505B',
-    mapLabel: '#A3B8C0',
+    ringTrack: '#385962',
+    ringTrackSelected: '#62C4E0',
+    mapLand: '#17323A',
+    mapSea: '#0A2129',
+    mapCoast: '#2F5A64',
+    mapTown: '#21414A',
+    mapWood: '#1D3F36',
+    mapWetland: '#184046',
+    mapRiver: '#2A6270',
+    mapRoad: '#2D545E',
+    mapLabel: '#9DBCC1',
   },
 }
 
@@ -151,15 +151,15 @@ export const badgeColours: Record<BadgeLevel, string> = {
 
 /** The full blue page for a new bird, the same in both themes */
 export const eventColours = {
-  background: '#00587A',
+  background: '#07527B',
   text: '#FFFFFF',
-  muted: '#D3E8F0',
+  muted: '#CFEFF5',
   /** What's new: the last part of the ring, and the words above the name */
-  fresh: '#FFC59B',
-  ringTrack: '#2F7793',
-  segmentTrack: '#003F58',
+  fresh: '#FFC08F',
+  ringTrack: '#26719A',
+  segmentTrack: '#053A58',
   button: '#FFFFFF',
-  photoButton: '#C24500',
+  photoButton: '#C9430F',
 }
 
 export const fonts = {

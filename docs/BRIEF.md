@@ -147,24 +147,24 @@ Bottom tabs on Android, icon rail on the web, as in Rabbithole.
 
 ### Look
 
-Kingfisher colours on a pale ground, light by default so it can be read in daylight. The ring is the motif, after the rings put on
+The logo's kingfisher colours on a ground of pale water, light by default so it can be read in daylight. The ring is the motif, after the rings put on
 birds' legs: it shows progress on the map and reserve pages, and each bird's state in the collection.
 
 | Token | Value | Used for |
 |---|---|---|
-| Ground / surface | `#E9F0F2` / `#FFFFFF` | Pages / cards and sheets |
-| Text / muted | `#0E1F26` / `#465D66` | |
-| River blue | `#00587A` | Main actions, seen (solid ring), heard (dotted ring) |
-| Breast orange | `#C24500` | Photographed, new birds, "What's that bird?" |
-| Not found | `#9DB1B9`, dashed ring | With the photo in grey |
+| Ground / surface | `#E6F5F3` / `#FFFFFF` | Pages / cards and sheets |
+| Text / muted | `#0B1F2A` / `#3F5F69` | |
+| Wing blue | `#075B86` | Main actions, seen (solid ring), heard (dotted ring) |
+| Breast orange | `#C9430F` | Photographed, new birds, "What's that bird?" |
+| Not found | `#8FB1B4`, dashed ring | With the photo in grey |
 
 No solid colour bands across the top of pages: headers sit on the pale ground, and colour comes from the rings, the photos and the main
-action. The "new bird found" screen is the one full-blue page, so it feels like an event. In progress rings, heard is `#3F8FAE`. As small text, orange is
-`#B34000`, which is dark enough to read on the pale ground.
+action. The "new bird found" screen is the one full-blue page, so it feels like an event. In progress rings, heard is `#2496C4`. As small text, orange is
+`#B33A0A`, which is dark enough to read on the pale ground.
 
 Type: Familjen Grotesk (headings, numbers), Figtree (everything else). States always differ by ring style and icon as well as colour.
-Every main screen is drawn, plus a dark theme for the most-used ones. Dark uses ground `#0A181F`, surface `#13272F`, text `#E6F0F3`,
-muted `#A3B8C0`, links `#7CC7E3`, seen `#4FB0D6`, photographed `#F2743A`. Not drawn: settings, empty and error states, and web versions of everything but the map.
+Every main screen is drawn, plus a dark theme for the most-used ones. Dark uses ground `#071B22`, surface `#102B35`, text `#E4F4F4`,
+muted `#9DBCC1`, links `#74D6F0`, seen `#2CB9E3`, photographed `#F58238`. Not drawn: settings, empty and error states, and web versions of everything but the map.
 
 ---
 

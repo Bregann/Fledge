@@ -7,7 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "fledge",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#E9F0F2",
+    "backgroundColor": "#E6F5F3",
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#C9EEEC",
@@ -41,10 +41,10 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#E9F0F2",
+          "backgroundColor": "#E6F5F3",
           "dark": {
             "image": "./assets/images/splash-icon.png",
-            "backgroundColor": "#0A181F"
+            "backgroundColor": "#071B22"
           }
         }
       ],
