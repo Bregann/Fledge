@@ -44,6 +44,8 @@
     <EmbeddedResource Include="Data\seasonalSets.json" />
     <!-- The hand-picked reserves (see ReserveListHelper) -->
     <EmbeddedResource Include="Data\reserves.json" />
+    <!-- Which listening model, and where each bird's score is in its answer (see SoundModelHelper) -->
+    <EmbeddedResource Include="Data\soundModel.json" />
     <!-- The birds the app knows (see SpeciesListHelper) -->
     <EmbeddedResource Include="Data\species.json" />
   </ItemGroup>

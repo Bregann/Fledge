@@ -10,6 +10,12 @@ namespace Fledge.Domain.Enums
         WebAppUrl,
 
         // The Overpass server the reserves are imported from, e.g. https://overpass-api.de/. The public ones refuse some networks
-        OverpassUrl
+        OverpassUrl,
+
+        // Optional: a key for Google's Gemini API, which suggests what's in a photo. Without it, that says it isn't set up
+        GeminiApiKey,
+
+        // Optional: which Gemini model to ask, e.g. gemini-flash-latest, which is what it uses without this
+        GeminiModel
     }
 }

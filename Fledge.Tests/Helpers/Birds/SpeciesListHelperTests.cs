@@ -32,6 +32,7 @@ namespace Fledge.Tests.Helpers.Birds
             // A tip has one line of a phone's list
             Assert.That(_species.Select(species => species.Tip.Length), Has.All.InRange(1, 45));
             Assert.That(_species.Select(species => species.Description.Length), Has.All.InRange(1, 400));
+            Assert.That(_species.Select(species => species.Sound.Length), Has.All.InRange(1, 60));
         }
 
         [Test]

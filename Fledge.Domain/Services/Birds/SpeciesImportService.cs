@@ -22,7 +22,8 @@ namespace Fledge.Domain.Services.Birds
                         Name = listed.Name,
                         ScientificName = listed.ScientificName,
                         Tip = listed.Tip,
-                        Description = listed.Description
+                        Description = listed.Description,
+                        Sound = listed.Sound
                     };
                     context.Species.Add(species);
                 }
@@ -31,6 +32,7 @@ namespace Fledge.Domain.Services.Birds
                 species.ScientificName = listed.ScientificName;
                 species.Tip = listed.Tip;
                 species.Description = listed.Description;
+                species.Sound = listed.Sound;
                 species.IsSensitive = listed.Sensitive;
                 species.Sizes = listed.Sizes;
                 species.Colours = listed.Colours;

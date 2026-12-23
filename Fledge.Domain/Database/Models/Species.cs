@@ -35,6 +35,11 @@ namespace Fledge.Domain.Database.Models
         [MaxLength(400)]
         public required string Description { get; set; }
 
+        /// <summary>What it sounds like, for checking a bird by ear</summary>
+        [Required]
+        [MaxLength(80)]
+        public required string Sound { get; set; }
+
         /// <summary>Its nests need keeping quiet, so the lists leave it out from March to August</summary>
         [Required]
         public bool IsSensitive { get; set; }

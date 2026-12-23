@@ -10,6 +10,9 @@ namespace Fledge.Domain.DTOs.Birds.Responses
         public required string Tip { get; set; }
         public required string Description { get; set; }
 
+        /// <summary>What it sounds like, e.g. "Whistled 'whee-oo'"</summary>
+        public required string Sound { get; set; }
+
         /// <summary>Left out of the lists from March to August, to keep its nests safe</summary>
         public required bool IsSensitive { get; set; }
 

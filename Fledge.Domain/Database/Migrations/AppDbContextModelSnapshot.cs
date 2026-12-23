@@ -18,7 +18,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223162802_AddIdentification";
+    public override string LastMigrationId => "20261223170446_AddSpeciesSound";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -265,6 +265,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.PrimitiveCollection<int[]>("Sizes")
                     .IsRequired()
                     .HasColumnType("integer[]");
+
+                b.Property<string>("Sound")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
 
                 b.Property<string>("Tip")
                     .IsRequired()

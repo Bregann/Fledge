@@ -40,6 +40,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Not in the repo: the listening model, for running outside Docker (see the README) -->
+    <None Include="Sounds\model.onnx" Condition="Exists('Sounds\model.onnx')" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Fledge.Domain\Fledge.Domain.csproj" />
   </ItemGroup>
 

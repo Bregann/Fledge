@@ -88,7 +88,8 @@ namespace Fledge.Tests.Infrastructure
                 Name = name,
                 ScientificName = "Erithacus rubecula",
                 Tip = "Orange-red face and breast",
-                Description = "A plump, upright brown bird."
+                Description = "A plump, upright brown bird.",
+                Sound = "Thin, trickling song"
             };
 
             context.Species.Add(species);

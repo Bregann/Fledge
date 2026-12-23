@@ -32,6 +32,11 @@ namespace Fledge.Domain.Helpers.Settings
             throw new KeyNotFoundException($"Environmental setting for key '{key}' was not found.");
         }
 
+        public string? FindEnvironmentalSettingValue(EnvironmentalSettingEnum key)
+        {
+            return _environmentalSettings.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) ? value : null;
+        }
+
         public async Task<bool> UpdateEnvironmentalSettingValue(EnvironmentalSettingEnum key, string newValue)
         {
             if (!_environmentalSettings.ContainsKey(key))

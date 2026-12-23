@@ -375,6 +375,9 @@ Orbit.Core/DocumentsStorage/medical-record.txt
 Orbit.Core/DocumentsStorage/sample-invoice.txt
 orbit.app/credentials.json
 
+# The listening model, downloaded for running outside Docker
+Fledge.Core/Sounds/
+
 # Serilog writes here when running outside Docker
 Logs/
 # Local secrets and env files

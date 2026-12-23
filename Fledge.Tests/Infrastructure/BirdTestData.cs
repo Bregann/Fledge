@@ -16,6 +16,7 @@ namespace Fledge.Tests.Infrastructure
                 GbifKey = $"key-{code}",
                 Tip = $"How to spot a {code}",
                 Description = $"All about the {code}.",
+                Sound = $"The call of the {code}",
                 Sensitive = sensitive,
                 Sizes = [BirdSize.Robin],
                 Colours = [BirdColour.Brown, BirdColour.Orange],

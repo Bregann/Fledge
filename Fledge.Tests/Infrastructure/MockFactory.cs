@@ -23,6 +23,8 @@ namespace Fledge.Tests.Infrastructure
                 .Returns((EnvironmentalSettingEnum key) => settings.TryGetValue(key, out var value)
                     ? value
                     : throw new KeyNotFoundException($"Environmental setting for key '{key}' was not found."));
+            mock.Setup(x => x.FindEnvironmentalSettingValue(It.IsAny<EnvironmentalSettingEnum>()))
+                .Returns((EnvironmentalSettingEnum key) => settings.GetValueOrDefault(key));
             return mock;
         }
 

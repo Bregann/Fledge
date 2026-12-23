@@ -5,11 +5,13 @@ using Fledge.Domain.Enums;
 using Fledge.Domain.Helpers.Auth;
 using Fledge.Domain.Helpers.Birds;
 using Fledge.Domain.Helpers.Gbif;
+using Fledge.Domain.Helpers.Gemini;
 using Fledge.Domain.Helpers.Http;
 using Fledge.Domain.Helpers.OpenStreetMap;
 using Fledge.Domain.Helpers.Photos;
 using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Helpers.Settings;
+using Fledge.Domain.Helpers.Sounds;
 using Fledge.Domain.Helpers.Startup;
 using Fledge.Domain.Interfaces.Api.Auth;
 using Fledge.Domain.Interfaces.Api.Birds;
@@ -19,11 +21,13 @@ using Fledge.Domain.Interfaces.Api.Trips;
 using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Interfaces.Helpers.Birds;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
+using Fledge.Domain.Interfaces.Helpers.Gemini;
 using Fledge.Domain.Interfaces.Helpers.Http;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
 using Fledge.Domain.Interfaces.Helpers.Photos;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
+using Fledge.Domain.Interfaces.Helpers.Sounds;
 using Fledge.Domain.Services.Auth;
 using Fledge.Domain.Services.Birds;
 using Fledge.Domain.Services.Photos;
@@ -37,6 +41,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Serilog;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -131,6 +136,17 @@ builder.Services.AddSingleton<IPhotoFileHelper>(new PhotoFileHelper(Path.Combine
 builder.Services.AddSingleton<IPhotoResizeHelper, PhotoResizeHelper>();
 builder.Services.AddScoped<IPhotoService, PhotoService>();
 
+// Suggestions for what's in a photo
+builder.Services.AddHttpClient<IGeminiClient, GeminiClient>(c =>
+{
+    c.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
+    c.Timeout = TimeSpan.FromSeconds(60);
+});
+builder.Services.AddScoped<IBirdSuggestionService, BirdSuggestionService>();
+
+// The model that knows birds by sound, for devices to download
+builder.Services.AddSingleton<ISoundModelHelper>(new SoundModelHelper(Path.Combine(AppContext.BaseDirectory, "Sounds", "model.onnx")));
+
 // Add in the auth
 builder.Services.AddAuthorization();
 
@@ -186,6 +202,14 @@ builder.Services.AddRateLimiter(options =>
         {
             PermitLimit = 10,
             Window = TimeSpan.FromMinutes(5),
+            QueueLimit = 0
+        }));
+    options.AddPolicy(RateLimitPolicies.SuggestBirds, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 30,
+            Window = TimeSpan.FromHours(1),
             QueueLimit = 0
         }));
 });
@@ -299,10 +323,11 @@ app.UseSwaggerUI();
 app.UseHsts();
 #endif
 
-app.UseRateLimiter();
-
 app.UseAuthentication();
 app.UseAuthorization();
+
+// After signing in, because some limits are per account
+app.UseRateLimiter();
 
 app.MapControllers();
 app.MapHealthChecks("/health");

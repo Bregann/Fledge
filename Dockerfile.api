@@ -1,4 +1,12 @@
+# syntax=docker/dockerfile:1
 # fledgeapi: the API on its own. The web app is its own image (Dockerfile.web)
+
+# The model that knows birds by sound, and its licence (Apache 2.0). A newer one needs Data/soundModel.json to match
+FROM scratch AS sounds
+ADD --chmod=644 --checksum=sha256:0de9e11c9e93494919618a4c7f5df258f426acf5597aa64ee825706b6ad64c31 \
+    https://media.githubusercontent.com/media/birdnet-team/birdnet-live-app/f5ae29275b89f453c2b265d1c3768703bfc9f700/assets/models/BirdNET%2B_V3.0_Global_10K_FP16_BNL.onnx \
+    /model.onnx
+ADD --chmod=644 https://raw.githubusercontent.com/birdnet-team/birdnet-live-app/f5ae29275b89f453c2b265d1c3768703bfc9f700/MODEL_LICENSE /MODEL_LICENSE
 
 # Restore with only the project files first so the restore layer caches
 FROM mcr.microsoft.com/dotnet/sdk:11.0 AS build
@@ -14,6 +22,7 @@ RUN dotnet publish "Fledge.Core/Fledge.Core.csproj" -c $BUILD_CONFIGURATION -o /
 FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
+COPY --from=sounds / /app/Sounds/
 # The log and photo folders must exist and belong to the app user before they become volumes
 RUN mkdir -p /app/Logs /app/Photos && chown $APP_UID /app/Logs /app/Photos
 USER $APP_UID

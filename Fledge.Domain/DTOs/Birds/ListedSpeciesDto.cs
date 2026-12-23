@@ -14,6 +14,7 @@ namespace Fledge.Domain.DTOs.Birds
 
         public required string Tip { get; set; }
         public required string Description { get; set; }
+        public required string Sound { get; set; }
 
         /// <summary>Nests need keeping quiet, so records from the breeding season are never used</summary>
         public bool Sensitive { get; set; }

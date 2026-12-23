@@ -63,6 +63,7 @@ namespace Fledge.Domain.Services.Birds
                     ScientificName = species.ScientificName,
                     Tip = species.Tip,
                     Description = species.Description,
+                    Sound = species.Sound,
                     IsSensitive = species.IsSensitive,
                     Sizes = species.Sizes,
                     Colours = species.Colours,

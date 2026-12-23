@@ -6,13 +6,14 @@ using Fledge.Domain.Interfaces.Api.Photos;
 using Fledge.Domain.Interfaces.Helpers.Photos;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Fledge.Core.Controllers
 {
     [Route("api/[controller]/[action]")]
     [ApiController]
     [Authorize]
-    public class PhotosController(IPhotoService photoService, IPhotoFileHelper photoFileHelper) : ControllerBase
+    public class PhotosController(IPhotoService photoService, IBirdSuggestionService birdSuggestionService, IPhotoFileHelper photoFileHelper) : ControllerBase
     {
         private const int LargestUpload = 10 * 1024 * 1024;
 
@@ -42,6 +43,16 @@ namespace Fledge.Core.Controllers
         {
             await using var stream = file.OpenReadStream();
             var result = await photoService.SavePhoto(request, stream);
+            return result.ToActionResult();
+        }
+
+        [HttpPost]
+        [RequestSizeLimit(LargestUpload)]
+        [EnableRateLimiting(RateLimitPolicies.SuggestBirds)]
+        public async Task<ActionResult<SuggestBirdsDto>> SuggestBirds([FromForm] SuggestBirdsRequest request, IFormFile file)
+        {
+            await using var stream = file.OpenReadStream();
+            var result = await birdSuggestionService.SuggestBirds(request, stream);
             return result.ToActionResult();
         }
 
