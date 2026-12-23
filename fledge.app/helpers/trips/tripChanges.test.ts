@@ -1,4 +1,4 @@
-import { addToCount, canCarryOn, carryOnTrip, countOf, finishTrip, newTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
+import { addToCount, canCarryOn, carryOnTrip, countOf, finishTrip, markPhotographed, newTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
 import { describe, expect, it } from 'vitest'
 
 const at = (time: string) => new Date(`2026-12-23T${time}:00.000Z`)
@@ -38,6 +38,18 @@ describe('counting birds', () => {
   it('dates a bird added to an old trip to when that trip ended', () => {
     const finished = finishTrip(trip, at('12:40'))
     expect(setCount(finished, 'coot', 1, new Date('2027-02-01T09:00:00Z')).sightings[0].foundAt).toBe('2026-12-23T12:40:00.000Z')
+  })
+})
+
+describe('photographing a bird', () => {
+  it('ticks it, or changes heard to seen', () => {
+    expect(markPhotographed(trip, 'coot').sightings).toMatchObject([{ code: 'coot', count: 1, method: 'Seen' }])
+    expect(markPhotographed(setMethod(setCount(trip, 'coot', 3), 'coot', 'Heard'), 'coot').sightings).toMatchObject([{ count: 3, method: 'Seen' }])
+  })
+
+  it('changes nothing when it says so already', () => {
+    const seen = setCount(trip, 'coot', 1)
+    expect(markPhotographed(seen, 'coot')).toBe(seen)
   })
 })
 

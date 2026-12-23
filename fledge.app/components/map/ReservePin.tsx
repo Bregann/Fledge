@@ -12,12 +12,12 @@ interface ReservePinProps {
   onPress: () => void
 }
 
-const NOT_STARTED: CollectionProgress = { seen: 0, heard: 0, total: 0 }
+const NOT_STARTED: CollectionProgress = { photographed: 0, seen: 0, heard: 0, found: 0, total: 0 }
 
 /** A reserve on the map, in a ring that fills as its birds are found */
 export default function ReservePin({ name, selected, progress = NOT_STARTED, onPress }: ReservePinProps) {
   const styles = useThemedStyles(makeMapStyles)
-  const label = progress.total === 0 ? name : `${name}, ${progress.seen + progress.heard} of ${progress.total} birds`
+  const label = progress.total === 0 ? name : `${name}, ${progress.found} of ${progress.total} birds`
 
   return (
     <Pressable onPress={onPress} role="button" aria-label={label} aria-pressed={selected} style={({ pressed }) => [styles.pin, pressed && styles.pressed]}>

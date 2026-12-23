@@ -8,6 +8,16 @@ export interface DeviceTrip {
   problem: string | null
 }
 
+export interface DevicePhoto {
+  id: string
+  tripId: string
+  /** The bird's code */
+  code: string
+  addedAt: string
+  /** Why the server wouldn't take it */
+  problem: string | null
+}
+
 /** What this device knows that the server may not */
 export interface DeviceTrips {
   /** The trip on the Trip tab: one that's under way, or an old one being changed */
@@ -15,4 +25,7 @@ export interface DeviceTrips {
   trips: DeviceTrip[]
   /** Trips to delete once there's signal */
   deletedIds: string[]
+  /** Photos the server hasn't got yet. Their files are in PhotoFiles */
+  photos: DevicePhoto[]
+  deletedPhotoIds: string[]
 }

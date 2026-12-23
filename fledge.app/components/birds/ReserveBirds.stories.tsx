@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import { expect, fn } from 'storybook/test'
 import { storyBirds } from '../../.storybook/world/birds'
-import { noBirds, storyFound } from '../../.storybook/world/trips'
+import { noBirds, storyFound, storyFoundWithPhotos } from '../../.storybook/world/trips'
 import ReserveBirds from './ReserveBirds'
 
 const list = { isReady: true, includesSurroundings: false, birds: storyBirds }
@@ -24,11 +24,19 @@ export const Loaded: Story = {
 
 /** A bird that isn't a regular is kept apart from the collection */
 export const BonusBird: Story = {
-  args: { found: new Map(storyFound).set('smew', { code: 'smew', method: 'Seen', foundAt: '2026-12-14T11:00:00Z', reserveId: 3 }) },
+  args: { found: new Map(storyFound).set('smew', { code: 'smew', state: 'Seen', foundAt: '2026-12-14T11:00:00Z', reserveId: 3, photo: null }) },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: 'Bonus birds' })).toBeVisible()
     await expect(await canvas.findByRole('button', { name: 'Smew, seen' })).toBeInTheDocument()
     await expect(canvas.getByText('4')).toBeVisible()
+  },
+}
+
+export const Photographed: Story = {
+  args: { found: storyFoundWithPhotos },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('photographed', { exact: false })).toHaveTextContent('2 photographed')
+    await expect(await canvas.findByRole('button', { name: 'Robin, photographed' })).toBeInTheDocument()
   },
 }
 

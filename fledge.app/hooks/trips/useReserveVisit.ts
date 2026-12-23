@@ -6,11 +6,11 @@ import { useMemo } from 'react'
 
 /** What they've done at one reserve, and its button to start a trip, or get back to the one that's open */
 export function useReserveVisit(reserveId: number) {
-  const { trips, openTrip, startTrip } = useTrips()
+  const { trips, photos, openTrip, startTrip } = useTrips()
   const { reserveName } = useNames()
   const router = useRouter()
   const visits = useMemo(() => trips.filter((trip) => trip.reserveId === reserveId), [trips, reserveId])
-  const found = useMemo(() => findBirds(visits), [visits])
+  const found = useMemo(() => findBirds(visits, photos), [visits, photos])
 
   const openTripLabel = openTrip?.reserveId === reserveId ? 'Back to your trip' : `Back to your trip at ${openTrip && reserveName(openTrip.reserveId)}`
 

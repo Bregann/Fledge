@@ -44,7 +44,7 @@ export default function LikelyBirds({ birds, found, onSelect }: LikelyBirdsProps
         : (
           <View style={styles.card}>
             {(showAll ? likely : likely.slice(0, SHORT_LIST)).map((bird) => (
-              <LikelyBirdItem key={bird.code} bird={bird} method={found.get(bird.code)?.method} month={month} onPress={() => onSelect(bird)} />
+              <LikelyBirdItem key={bird.code} bird={bird} state={found.get(bird.code)?.state} month={month} onPress={() => onSelect(bird)} />
             ))}
           </View>
         )}

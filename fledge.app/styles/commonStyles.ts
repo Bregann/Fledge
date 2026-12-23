@@ -243,4 +243,15 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 15,
     color: theme.colours.background,
   },
+
+  // Asking before deleting something
+  question: {
+    gap: 10,
+  },
+  questionText: {
+    fontFamily: theme.fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: theme.colours.text,
+  },
 })

@@ -9,19 +9,23 @@ interface ReserveProgressProps {
 }
 
 /** How much of a reserve's collection they've found */
-export default function ReserveProgress({ progress: { seen, heard, total } }: ReserveProgressProps) {
+export default function ReserveProgress({ progress }: ReserveProgressProps) {
   const styles = useThemedStyles(makeBirdStyles)
 
+  const { photographed, seen, heard, found, total } = progress
+
   const key = [
+    // Not until there's one, as a photo is never needed
+    ...(photographed > 0 ? [{ label: 'photographed', count: photographed, dot: styles.progressDotPhotographed }] : []),
     { label: 'seen', count: seen, dot: styles.progressDotSeen },
     { label: 'heard', count: heard, dot: styles.progressDotHeard },
-    { label: 'still to find', count: total - seen - heard, dot: styles.progressDotMissing },
+    { label: 'still to find', count: total - found, dot: styles.progressDotMissing },
   ]
 
   return (
     <View style={styles.progress}>
-      <ProgressRing size={148} thickness={16} seen={seen} heard={heard} total={total}>
-        <Text style={styles.progressCount}>{seen + heard}</Text>
+      <ProgressRing size={148} thickness={16} {...progress}>
+        <Text style={styles.progressCount}>{found}</Text>
         <Text style={styles.progressTotal}>of {total} birds</Text>
       </ProgressRing>
       <View style={styles.progressKey}>

@@ -24,7 +24,7 @@ export const Sending: Story = {
 export const Refused: Story = {
   args: { problem: 'Some of those birds are not in Fledge' },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('status')).toHaveTextContent(/couldn't take it: Some of those birds/)
+    await expect(canvas.getByRole('status')).toHaveTextContent(/couldn't take it: Some of those birds.*delete the photo/)
   },
 }
 

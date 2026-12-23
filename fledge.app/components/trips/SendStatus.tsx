@@ -3,11 +3,11 @@ import { makeTripStyles } from '@/styles/tripStyles'
 import { Text, View } from 'react-native'
 
 interface SendStatusProps {
-  /** Trips the server hasn't got yet */
+  /** Changes the server hasn't got yet */
   waitingCount: number
   /** The last try didn't get through. Until then, waiting is only a moment and not worth mentioning */
   isCutOff: boolean
-  /** Why the server wouldn't take a trip */
+  /** Why the server wouldn't take a trip or a photo */
   problem: string | null
 }
 
@@ -24,7 +24,7 @@ export default function SendStatus({ waitingCount, isCutOff, problem }: SendStat
       <Text style={styles.statusText}>
         {problem === null
           ? "No signal. Everything's saved on this device and will be sent when you're back online."
-          : `A trip is saved on this device, but Fledge couldn't take it: ${problem}. Change the trip to try again.`}
+          : `Something is only on this device, because Fledge couldn't take it: ${problem}. Change the trip, or delete the photo and add it again.`}
       </Text>
     </View>
   )

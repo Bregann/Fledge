@@ -45,9 +45,9 @@ export default function MapScreen() {
   // Only the wide screen's panel shows them, and asking for a list can start the server making it
   const birds = useQuery({ ...reserveBirdsQuery(selectedId ?? 0), enabled: selectedId !== null && isDesktop })
 
-  const { trips, reserves: visited } = useTrips()
+  const { trips, photos, reserves: visited } = useTrips()
   const visit = useReserveVisit(selectedId ?? 0)
-  const progress = useMemo(() => new Map(listReserveCollections(trips, visited).map((collection) => [collection.reserveId, collection.progress])), [trips, visited])
+  const progress = useMemo(() => new Map(listReserveCollections(trips, photos, visited).map((collection) => [collection.reserveId, collection.progress])), [trips, photos, visited])
 
   const reserves = data?.reserves ?? NO_RESERVES
   const items = useMemo(() => listReserves(reserves, search, position), [reserves, search, position])

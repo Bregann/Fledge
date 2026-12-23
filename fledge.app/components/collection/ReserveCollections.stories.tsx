@@ -6,8 +6,8 @@ const meta = {
   component: ReserveCollections,
   args: {
     collections: [
-      { reserveId: 3, progress: { seen: 24, heard: 7, total: 70 }, tripCount: 6 },
-      { reserveId: 6, progress: { seen: 1, heard: 0, total: 96 }, tripCount: 1 },
+      { reserveId: 3, progress: { photographed: 5, seen: 19, heard: 7, found: 31, total: 70 }, tripCount: 6 },
+      { reserveId: 6, progress: { photographed: 0, seen: 1, heard: 0, found: 1, total: 96 }, tripCount: 1 },
     ],
     reserveName: (id) => id === 3 ? 'Fairburn Ings' : 'Minsmere',
     onSelect: fn(),

@@ -12,17 +12,16 @@ interface ReserveCollectionItemProps {
 
 export default function ReserveCollectionItem({ collection: { progress, tripCount }, name, onPress }: ReserveCollectionItemProps) {
   const styles = useThemedStyles(makeCollectionStyles)
-  const found = progress.seen + progress.heard
 
   return (
     <Pressable onPress={onPress} role="button" style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}>
       <ProgressRing size={64} thickness={8} {...progress}>
-        <Text aria-hidden style={styles.ringCount}>{found}</Text>
+        <Text aria-hidden style={styles.ringCount}>{progress.found}</Text>
       </ProgressRing>
       <View style={styles.itemText}>
         <Text style={styles.itemName}>{name}</Text>
         {/* No total until the server has said what there is to collect there */}
-        {progress.total > 0 && <Text style={styles.itemDetail}>{`${found} of ${progress.total} birds`}</Text>}
+        {progress.total > 0 && <Text style={styles.itemDetail}>{`${progress.found} of ${progress.total} birds`}</Text>}
         <Text style={styles.itemDetail}>{tripCount === 1 ? '1 trip' : `${tripCount} trips`}</Text>
       </View>
     </Pressable>

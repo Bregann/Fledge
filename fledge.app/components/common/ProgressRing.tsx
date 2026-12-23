@@ -8,6 +8,7 @@ import Svg, { Circle, G } from 'react-native-svg'
 interface ProgressRingProps {
   size: number
   thickness: number
+  photographed: number
   seen: number
   heard: number
   total: number
@@ -17,8 +18,8 @@ interface ProgressRingProps {
   children?: ReactNode
 }
 
-/** How much of a collection is found: seen first, then heard. The numbers go beside or inside it, so screen readers skip it */
-export default function ProgressRing({ size, thickness, seen, heard, total, isOnPrimary = false, children }: ProgressRingProps) {
+/** How much of a collection is found: photographed first, then seen, then heard. The numbers go beside or inside it, so screen readers skip it */
+export default function ProgressRing({ size, thickness, photographed, seen, heard, total, isOnPrimary = false, children }: ProgressRingProps) {
   const styles = useThemedStyles(makeCommonStyles)
   const { theme: { colours } } = useTheme()
   const middle = size / 2
@@ -27,8 +28,9 @@ export default function ProgressRing({ size, thickness, seen, heard, total, isOn
   const share = (count: number) => total === 0 ? 0 : length * count / total
 
   const arcs = [
-    { key: 'seen', length: share(seen), start: 0, colour: isOnPrimary ? colours.onPrimary : colours.seen },
-    { key: 'heard', length: share(heard), start: share(seen), colour: isOnPrimary ? colours.onPrimary : colours.heard },
+    { key: 'photographed', length: share(photographed), start: 0, colour: isOnPrimary ? colours.onPrimary : colours.photographed },
+    { key: 'seen', length: share(seen), start: share(photographed), colour: isOnPrimary ? colours.onPrimary : colours.seen },
+    { key: 'heard', length: share(heard), start: share(photographed + seen), colour: isOnPrimary ? colours.onPrimary : colours.heard },
   ].filter((arc) => arc.length > 0)
 
   return (

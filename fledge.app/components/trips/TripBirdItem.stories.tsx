@@ -9,7 +9,7 @@ const [seen] = storyTrip.sightings
 
 const meta = {
   component: TripBirdItem,
-  args: { bird: robin, sighting: undefined, isNew: true, onAdd: fn(), onSetCount: fn(), onSetMethod: fn(), onOpen: fn() },
+  args: { bird: robin, sighting: undefined, hasPhoto: false, isNew: true, onAdd: fn(), onSetCount: fn(), onSetMethod: fn(), onOpen: fn() },
 } satisfies Meta<typeof TripBirdItem>
 
 export default meta
@@ -40,6 +40,14 @@ export const HeardBefore: Story = {
     await userEvent.click(canvas.getByRole('button', { name: /Robin.*Saw it\?/ }))
     await expect(args.onSetMethod).toHaveBeenCalledWith('Seen')
     await expect(canvas.getByRole('button', { name: 'One fewer Robin' })).toBeVisible()
+  },
+}
+
+export const Photographed: Story = {
+  args: { sighting: seen, hasPhoto: true },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Photographed' })).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: /Only heard/ })).toBeNull()
   },
 }
 

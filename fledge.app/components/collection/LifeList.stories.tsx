@@ -2,10 +2,10 @@ import { makeLifeList } from '@/helpers/trips/collectionHelper'
 import { nameFromCode } from '@/helpers/ui/birdNameHelper'
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import { expect, fn } from 'storybook/test'
-import { storyTrips } from '../../.storybook/world/trips'
+import { storyPhotos, storyTrips } from '../../.storybook/world/trips'
 import LifeList from './LifeList'
 
-const birds = makeLifeList(storyTrips)
+const birds = makeLifeList(storyTrips, storyPhotos)
 
 const meta = {
   component: LifeList,

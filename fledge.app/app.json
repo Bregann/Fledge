@@ -57,6 +57,13 @@
         {
           "locationWhenInUsePermission": "Fledge uses your location to show the reserves near you. It stays on your phone."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Fledge uses the camera when you take a photo of a bird.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

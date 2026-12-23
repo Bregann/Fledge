@@ -1,6 +1,7 @@
 import BirdSightingItem from '@/components/birds/BirdSightingItem'
 import Button from '@/components/common/Button'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
+import { TripPhoto } from '@/interfaces/TripPhoto'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
 import { makeBirdStyles } from '@/styles/birdStyles'
 import { useState } from 'react'
@@ -10,6 +11,8 @@ interface BirdSightingsProps {
   code: string
   /** All of their trips, the latest first */
   trips: TripDto[]
+  /** Their photos of this bird */
+  photos: TripPhoto[]
   reserveName: (_id: number) => string
   onSelect: (_trip: TripDto) => void
 }
@@ -17,7 +20,7 @@ interface BirdSightingsProps {
 const SHORT_LIST = 5
 
 /** When and where they've found this bird */
-export default function BirdSightings({ code, trips, reserveName, onSelect }: BirdSightingsProps) {
+export default function BirdSightings({ code, trips, photos, reserveName, onSelect }: BirdSightingsProps) {
   const styles = useThemedStyles(makeBirdStyles)
   const [showAll, setShowAll] = useState(false)
   const sightings = trips.flatMap((trip) => trip.sightings.filter((sighting) => sighting.code === code).map((sighting) => ({ trip, sighting })))
@@ -30,7 +33,7 @@ export default function BirdSightings({ code, trips, reserveName, onSelect }: Bi
         : (
           <View style={styles.card}>
             {(showAll ? sightings : sightings.slice(0, SHORT_LIST)).map(({ trip, sighting }) => (
-              <BirdSightingItem key={trip.id} sighting={sighting} reserveName={reserveName(trip.reserveId)} onPress={() => onSelect(trip)} />
+              <BirdSightingItem key={trip.id} sighting={sighting} hasPhoto={photos.some((photo) => photo.tripId === trip.id)} reserveName={reserveName(trip.reserveId)} onPress={() => onSelect(trip)} />
             ))}
           </View>
         )}

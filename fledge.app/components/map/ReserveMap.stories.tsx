@@ -7,7 +7,7 @@ import ReserveMap from './ReserveMap'
 const meta = {
   component: ReserveMap,
   args: {
-    reserves: storyReserves, progress: new Map([[5, { seen: 12, heard: 3, total: 40 }]]), selectedId: null, boundary: null, position: null, focus: null, onFocusChange: fn(), onSelect: fn(), onPressMap: fn(),
+    reserves: storyReserves, progress: new Map([[5, { photographed: 2, seen: 10, heard: 3, found: 15, total: 40 }]]), selectedId: null, boundary: null, position: null, focus: null, onFocusChange: fn(), onSelect: fn(), onPressMap: fn(),
   },
   decorators: [(Story) => <View style={{ height: 760 }}><Story /></View>],
 } satisfies Meta<typeof ReserveMap>

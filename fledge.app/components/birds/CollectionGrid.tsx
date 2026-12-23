@@ -53,7 +53,7 @@ export default function CollectionGrid({ title, hint, birds, found, onSelect }: 
       )}
       <View style={styles.grid} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {width > 0 && (showAll ? shown : shown.slice(0, shortList)).map((bird) => (
-          <CollectionItem key={bird.code} bird={bird} method={found.get(bird.code)?.method} width={Math.floor(width / columns)} onPress={() => onSelect(bird)} />
+          <CollectionItem key={bird.code} bird={bird} found={found.get(bird.code)} width={Math.floor(width / columns)} onPress={() => onSelect(bird)} />
         ))}
       </View>
       {width > 0 && shown.length > shortList && (

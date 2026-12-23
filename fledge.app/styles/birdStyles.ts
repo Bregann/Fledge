@@ -30,6 +30,11 @@ export const makeBirdStyles = (theme: Theme) => StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: theme.colours.missing,
   },
+  photoPhotographed: {
+    padding: 4,
+    borderWidth: 3,
+    borderColor: theme.colours.photographed,
+  },
   photoSeen: {
     padding: 4,
     borderWidth: 3,
@@ -53,6 +58,10 @@ export const makeBirdStyles = (theme: Theme) => StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  badgePhotographed: {
+    borderColor: theme.colours.surface,
+    backgroundColor: theme.colours.photographed,
   },
   badgeSeen: {
     borderColor: theme.colours.surface,
@@ -208,6 +217,9 @@ export const makeBirdStyles = (theme: Theme) => StyleSheet.create({
     width: 12,
     height: 12,
     borderRadius: 6,
+  },
+  progressDotPhotographed: {
+    backgroundColor: theme.colours.photographed,
   },
   progressDotSeen: {
     backgroundColor: theme.colours.seen,

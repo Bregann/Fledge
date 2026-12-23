@@ -7,11 +7,13 @@ import { Pressable, Text, View } from 'react-native'
 
 interface BirdSightingItemProps {
   sighting: TripSightingDto
+  /** They've got a photo of it from that trip */
+  hasPhoto: boolean
   reserveName: string
   onPress: () => void
 }
 
-export default function BirdSightingItem({ sighting, reserveName, onPress }: BirdSightingItemProps) {
+export default function BirdSightingItem({ sighting, hasPhoto, reserveName, onPress }: BirdSightingItemProps) {
   const styles = useThemedStyles(makeBirdStyles)
 
   return (
@@ -20,7 +22,7 @@ export default function BirdSightingItem({ sighting, reserveName, onPress }: Bir
         <Text style={styles.itemName}>{reserveName}</Text>
         <Text style={styles.itemTip}>{formatDate(sighting.foundAt)}{sighting.count > 1 && `, ${sighting.count} of them`}</Text>
       </View>
-      <FoundBadge method={sighting.method} isInline />
+      <FoundBadge state={hasPhoto ? 'Photographed' : sighting.method} isInline />
     </Pressable>
   )
 }

@@ -21,17 +21,17 @@ export const Selected: Story = {
   },
 }
 
-/** The ring fills as birds are found: seen first, then heard */
+/** The ring fills as birds are found: photographed first, then seen, then heard */
 export const Started: Story = {
-  args: { progress: { seen: 24, heard: 7, total: 70 } },
+  args: { progress: { photographed: 5, seen: 19, heard: 7, found: 31, total: 70 } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: 'Fairburn Ings, 31 of 70 birds' })).toBeVisible()
   },
 }
 
-export const StartedDark: Story = { args: { progress: { seen: 24, heard: 7, total: 70 } }, globals: { theme: 'dark' } }
+export const StartedDark: Story = { args: { progress: { photographed: 5, seen: 19, heard: 7, found: 31, total: 70 } }, globals: { theme: 'dark' } }
 
-export const StartedSelected: Story = { args: { selected: true, progress: { seen: 24, heard: 7, total: 70 } } }
+export const StartedSelected: Story = { args: { selected: true, progress: { photographed: 5, seen: 19, heard: 7, found: 31, total: 70 } } }
 
 export const Dark: Story = { globals: { theme: 'dark' } }
 

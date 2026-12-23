@@ -28,7 +28,7 @@ export const AnotherMonth: Story = {
 
 /** Found here before */
 export const Found: Story = {
-  args: { method: 'Heard' },
+  args: { state: 'Heard' },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: /Goosander/ })).toBeVisible()
     await expect(canvas.getByRole('img', { name: 'Heard' })).toBeVisible()

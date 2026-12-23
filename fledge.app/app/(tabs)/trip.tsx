@@ -10,10 +10,11 @@ import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { birdsQuery, reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
 import { findBirdsBefore } from '@/helpers/trips/collectionHelper'
-import { addToCount, finishTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
+import { addToCount, countOf, finishTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
 import { formatDate, formatWhen } from '@/helpers/ui/dateHelper'
 import { listLikelyBirds } from '@/helpers/ui/likelihoodHelper'
 import { monthNames } from '@/helpers/ui/monthHelper'
+import { notificationHelper } from '@/helpers/ui/notificationHelper'
 import { listReserves } from '@/helpers/ui/reserveListHelper'
 import { useNames } from '@/hooks/ui/useNames'
 import { usePosition } from '@/hooks/ui/usePosition'
@@ -57,19 +58,31 @@ interface OpenTripProps {
 
 function OpenTrip({ trip }: OpenTripProps) {
   const router = useRouter()
-  const { trips, changeOpenTrip, closeOpenTrip, waitingCount, isCutOff, problem } = useTrips()
-  const { reserveName } = useNames()
+  const { trips, photos, changeOpenTrip, closeOpenTrip, waitingCount, isCutOff, problem } = useTrips()
+  const { birdName, reserveName } = useNames()
   const { data: birds } = useQuery(birdsQuery())
   const { data: reserveBirds } = useQuery(reserveBirdsQuery(trip.reserveId))
   // Not shown here, but its page may be wanted once there's no signal
   useQuery(reserveQuery(trip.reserveId))
-  const foundBefore = useMemo(() => findBirdsBefore(trip, trips), [trip, trips])
+  const foundBefore = useMemo(() => findBirdsBefore(trip, trips, photos), [trip, trips, photos])
 
   // An old trip shows what was about at the time
   const month = new Date(trip.startedAt).getMonth()
   const usual = useMemo(() => listLikelyBirds(reserveBirds?.birds ?? [], month), [reserveBirds, month])
   const isFinished = trip.endedAt !== null
   const count = `${trip.sightings.length} ${trip.sightings.length === 1 ? 'bird' : 'birds'}`
+
+  const photographed = photos.filter((photo) => photo.tripId === trip.id).map((photo) => photo.code)
+
+  // Too easy to lose a photo by one tap too many on the minus
+  const add = (code: string, by: number) => {
+    if (countOf(trip, code) + by <= 0 && photographed.includes(code)) {
+      notificationHelper.error(`Delete your photo of ${birdName(code)} first, then take it off the trip`)
+      return
+    }
+
+    changeOpenTrip((current) => addToCount(current, code, by))
+  }
 
   const close = () => {
     if (!isFinished) {
@@ -87,13 +100,15 @@ function OpenTrip({ trip }: OpenTripProps) {
       action={<Button label={isFinished ? 'Done' : 'Finish'} variant="primary" onPress={close} />}
     >
       <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
+      <Button label="Add a photo" icon="camera" onPress={() => router.push({ pathname: '/photo/new', params: { trip: trip.id } })} />
       <TripBirdList
         sightings={trip.sightings}
+        photographed={photographed}
         usual={usual}
         month={monthNames[month]}
         birds={birds?.birds ?? []}
         foundBefore={foundBefore}
-        onAdd={(code, by) => changeOpenTrip((current) => addToCount(current, code, by))}
+        onAdd={add}
         onSetCount={(code, total) => changeOpenTrip((current) => setCount(current, code, total))}
         onSetMethod={(code, method) => changeOpenTrip((current) => setMethod(current, code, method))}
         onOpen={(code) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })}

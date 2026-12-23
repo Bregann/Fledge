@@ -187,7 +187,4 @@ export const makeTripStyles = (theme: Theme) => StyleSheet.create({
     lineHeight: 21,
     color: theme.colours.text,
   },
-  buttons: {
-    gap: 10,
-  },
 })

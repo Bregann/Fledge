@@ -11,7 +11,7 @@ const usual = storyBirds.filter((bird) => bird.code !== 'smew')
 const meta = {
   component: TripBirdList,
   args: {
-    sightings: storyTrip.sightings, usual, month: 'December', birds: storyBirds, foundBefore: storyFound,
+    sightings: storyTrip.sightings, photographed: ['coot'], usual, month: 'December', birds: storyBirds, foundBefore: storyFound,
     onAdd: fn(), onSetCount: fn(), onSetMethod: fn(), onOpen: fn(),
   },
   render: function Render(args) {
@@ -65,6 +65,14 @@ export const NoList: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText(/bird list isn't on this device yet/)).toBeVisible()
     await expect(canvas.getByRole('button', { name: 'Take Robin off' })).toBeVisible()
+  },
+}
+
+/** A bird in a photo was certainly seen, so there's nothing to change */
+export const Photographed: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Photographed.')).toBeVisible()
+    await expect(canvas.queryByRole('button', { name: /Coot.*Only heard\?/ })).toBeNull()
   },
 }
 

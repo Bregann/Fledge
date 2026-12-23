@@ -26,7 +26,11 @@ interface ThemeColours {
   primarySoft: string
   /** A bird you've seen: the solid ring */
   seen: string
-  /** Breast orange: a bird that's new */
+  /** Breast orange: a bird you've photographed */
+  photographed: string
+  /** On a disc of it */
+  onPhotographed: string
+  /** The same as small text, for a bird that's new */
   fresh: string
   /** The part of a progress ring that's only been heard */
   heard: string
@@ -67,6 +71,8 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     link: '#00587A',
     primarySoft: '#D5E6ED',
     seen: '#00587A',
+    photographed: '#C24500',
+    onPhotographed: '#FFFFFF',
     fresh: '#B34000',
     heard: '#3F8FAE',
     missing: '#9DB1B9',
@@ -98,6 +104,8 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     link: '#7CC7E3',
     primarySoft: '#1C3B49',
     seen: '#4FB0D6',
+    photographed: '#F2743A',
+    onPhotographed: '#0A181F',
     fresh: '#F2743A',
     heard: '#C3E4F0',
     missing: '#6F8791',

@@ -1,7 +1,8 @@
 import Button from '@/components/common/Button'
+import DeleteButton from '@/components/common/DeleteButton'
 import StateView from '@/components/common/StateView'
 import Page from '@/components/layout/Page'
-import DeleteTrip from '@/components/trips/DeleteTrip'
+import PhotoGrid from '@/components/photos/PhotoGrid'
 import SendStatus from '@/components/trips/SendStatus'
 import TripBirdGrid from '@/components/trips/TripBirdGrid'
 import TripNotes from '@/components/trips/TripNotes'
@@ -36,7 +37,7 @@ const describeBirds = (count: number, newCount: number): string => {
 export default function TripDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
-  const { trips, isComplete, error, retry, openTrip, changeTrip, reopenTrip, removeTrip, waitingCount, isCutOff, problem } = useTrips()
+  const { trips, photos, isComplete, error, retry, openTrip, changeTrip, reopenTrip, removeTrip, waitingCount, isCutOff, problem } = useTrips()
   const { birdName, reserveName } = useNames()
   const trip = trips.find((existing) => existing.id === id)
 
@@ -49,6 +50,7 @@ export default function TripDetailScreen() {
     )
   }
 
+  const tripPhotos = photos.filter((photo) => photo.tripId === trip.id)
   const newBirds = findNewBirds(trip, trips)
   const isOpen = openTrip?.id === trip.id
   // Under way on another device counts too
@@ -79,17 +81,22 @@ export default function TripDetailScreen() {
       {trip.sightings.length > 0 && (
         <TripBirdGrid
           sightings={trip.sightings}
+          photos={tripPhotos}
           newBirds={newBirds}
           birdName={birdName}
           onOpen={(code) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })}
         />
       )}
+      {tripPhotos.length > 0 && (
+        <PhotoGrid title="Photos" photos={tripPhotos} caption={(photo) => birdName(photo.code)} onSelect={(photo) => router.push({ pathname: '/photo/[id]', params: { id: photo.id } })} />
+      )}
       {isOpen && <Button label="Back to your trip" variant="primary" size="large" onPress={() => router.navigate('/trip')} />}
       {!isOpen && isRecent && <Button label="Keep birdwatching" variant="primary" size="large" onPress={() => putOnTripTab(trip.endedAt === null ? trip : carryOnTrip(trip))} />}
       {!isOpen && !isRecent && <Button label="Change what you found" onPress={() => putOnTripTab(trip)} />}
+      <Button label="Add a photo" icon="camera" onPress={() => router.push({ pathname: '/photo/new', params: { trip: trip.id } })} />
       <Button label="See this reserve" onPress={() => router.push({ pathname: '/reserve/[id]', params: { id: trip.reserveId } })} />
       <TripNotes key={trip.id} notes={trip.notes} onChange={(notes) => changeTrip(setNotes(trip, notes))} />
-      <DeleteTrip onDelete={remove} />
+      <DeleteButton label="Delete trip" question="Delete this trip? Birds you only found on it will leave your collection, and its photos go too. You can't undo it." onDelete={remove} />
     </Page>
   )
 }

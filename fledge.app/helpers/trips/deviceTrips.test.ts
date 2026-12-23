@@ -1,5 +1,6 @@
-import { closeTrip, deleteTrip, findOpenTrip, markDeleted, markRefused, markSaved, mergeTrips, noDeviceTrips, openTrip, putTrip, tripsToSend } from '@/helpers/trips/deviceTrips'
+import { closeTrip, countWaiting, deletePhoto, deleteTrip, findOpenTrip, findProblem, isAnythingToSend, markDeleted, markPhotoDeleted, markPhotoRefused, markPhotoSaved, markRefused, markSaved, mergePhotos, mergeTrips, noDeviceTrips, openTrip, photosToSend, putPhoto, putTrip, tripsToSend } from '@/helpers/trips/deviceTrips'
 import { finishTrip, newTrip, setCount } from '@/helpers/trips/tripChanges'
+import { DevicePhoto } from '@/interfaces/DeviceTrips'
 import { describe, expect, it } from 'vitest'
 
 const older = newTrip(1, new Date('2026-12-01T10:00:00Z'))
@@ -56,7 +57,7 @@ describe('sending', () => {
 describe('deleting', () => {
   it('forgets the trip and remembers to tell the server', () => {
     const deleted = deleteTrip(deleteTrip(started, newer.id), newer.id)
-    expect(deleted).toEqual({ openTripId: null, trips: [], deletedIds: [newer.id] })
+    expect(deleted).toEqual({ ...noDeviceTrips, deletedIds: [newer.id] })
     expect(markDeleted(deleted, newer.id)).toEqual(noDeviceTrips)
   })
 })
@@ -69,5 +70,54 @@ describe('mergeTrips', () => {
 
   it('hides trips waiting to be deleted', () => {
     expect(mergeTrips([newer, older], deleteTrip(noDeviceTrips, older.id))).toEqual([newer])
+  })
+})
+
+describe('photos', () => {
+  const trip = setCount(newer, 'coot', 1)
+  const photo: DevicePhoto = { id: 'p1', tripId: trip.id, code: 'coot', addedAt: '2026-12-20T11:00:00Z', problem: null }
+  const waiting = putPhoto(putTrip(started, trip), photo)
+  const onServer = { id: 'p2', tripId: trip.id, code: 'coot', key: 'secret', addedAt: '2026-12-20T12:00:00Z' }
+  const addresses = (key: string) => ({ small: `https://api/${key}/small`, large: `https://api/${key}/large` })
+  const noUris = new Map<string, string>()
+
+  it('wait for their trip to be sent', () => {
+    expect(photosToSend(waiting)).toEqual([])
+    const sent = markSaved(waiting, trip, trip.changedAt)
+    expect(photosToSend(sent)).toEqual([photo])
+    expect(photosToSend(closeTrip(sent))).toEqual([photo])
+    expect(countWaiting(waiting)).toBe(2)
+    expect(isAnythingToSend(sent)).toBe(true)
+    expect(isAnythingToSend(markPhotoSaved(sent, 'p1'))).toBe(false)
+  })
+
+  it('go with their trip, or their bird', () => {
+    expect(deleteTrip(waiting, trip.id).photos).toEqual([])
+    expect(putTrip(waiting, setCount(trip, 'coot', 0)).photos).toEqual([])
+    expect(putTrip(waiting, setCount(trip, 'coot', 4)).photos).toEqual([photo])
+  })
+
+  it('are left alone once refused, until their trip changes', () => {
+    const refused = markPhotoRefused(markSaved(waiting, trip, trip.changedAt), 'p1', 'No')
+    expect(findProblem(refused)).toBe('No')
+    expect(photosToSend(refused)).toEqual([])
+    const changed = setCount(trip, 'coot', 2)
+    expect(photosToSend(markSaved(putTrip(refused, changed), changed, changed.changedAt))).toEqual([photo])
+  })
+
+  it('are shown from the server and the device together, the latest first', () => {
+    const uris = new Map([['p1', 'file:///p1.jpg']])
+    expect(mergePhotos([onServer], waiting, [trip], addresses, uris).map(({ id, source }) => [id, source?.small])).toEqual([
+      ['p2', 'https://api/secret/small'],
+      ['p1', 'file:///p1.jpg'],
+    ])
+    expect(mergePhotos([], waiting, [trip], addresses, noUris)[0].source).toBeNull()
+  })
+
+  it('are hidden once deleted, or once their bird is off the trip', () => {
+    const deleted = deletePhoto(deletePhoto(waiting, 'p2'), 'p1')
+    expect(mergePhotos([onServer], deleted, [trip], addresses, noUris)).toEqual([])
+    expect(mergePhotos([onServer], noDeviceTrips, [newer], addresses, noUris)).toEqual([])
+    expect(markPhotoDeleted(markPhotoDeleted(deleted, 'p1'), 'p2').deletedPhotoIds).toEqual([])
   })
 })

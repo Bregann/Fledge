@@ -1,4 +1,5 @@
 import { findBirds } from '@/helpers/trips/collectionHelper'
+import { TripPhoto } from '@/interfaces/TripPhoto'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
 import { SightingMethod, TripSightingDto } from '@/interfaces/api/trips/TripSightingDto'
 
@@ -43,7 +44,20 @@ export const minsmereStoryTrip: TripDto = {
 /** The latest first */
 export const storyTrips: TripDto[] = [storyTrip, minsmereStoryTrip, olderStoryTrip]
 
-/** At Fairburn Ings: robin, coot and avocet seen, wren heard */
-export const storyFound = findBirds([storyTrip, olderStoryTrip])
+// Stands in for a photo of their own. Drawn here, so it can't be mistaken for one the app comes with
+const drawing = (sky: string, bird: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="600" height="400" fill="${sky}"/><path d="M180 240q70-120 190-80l70-20-40 60q-20 110-140 90z" fill="${bird}"/></svg>`)}`
+const source = (address: string) => ({ small: address, large: address })
 
-export const noBirds = findBirds([])
+/** Both from the Fairburn Ings trip in December, the latest first */
+export const storyPhotos: TripPhoto[] = [
+  { id: 'photo-2', tripId: storyTrip.id, code: 'coot', addedAt: '2026-12-14T18:05:00Z', source: source(drawing('#9CC3D1', '#13272F')) },
+  { id: 'photo-1', tripId: storyTrip.id, code: 'robin', addedAt: '2026-12-14T18:00:00Z', source: source(drawing('#DFEADB', '#B34000')) },
+]
+
+/** At Fairburn Ings: robin, coot and avocet seen, wren heard */
+export const storyFound = findBirds([storyTrip, olderStoryTrip], [])
+
+/** The same with photos of the robin and the coot */
+export const storyFoundWithPhotos = findBirds([storyTrip, olderStoryTrip], storyPhotos)
+
+export const noBirds = findBirds([], [])

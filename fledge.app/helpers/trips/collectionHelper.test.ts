@@ -1,4 +1,5 @@
 import { findBirds, findNewBirds, makeLifeList, measureProgress } from '@/helpers/trips/collectionHelper'
+import { TripPhoto } from '@/interfaces/TripPhoto'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
 import { SightingMethod } from '@/interfaces/api/trips/TripSightingDto'
 import { describe, expect, it } from 'vitest'
@@ -15,23 +16,39 @@ const trips = [december, november, elsewhere]
 
 describe('findBirds', () => {
   it('keeps the best each bird has been found, and where that was first', () => {
-    const birds = findBirds(trips)
-    expect(birds.get('wren')).toEqual({ code: 'wren', method: 'Seen', foundAt: '2026-12-01T11:00:00Z', reserveId: 1 })
-    expect(birds.get('coot')).toMatchObject({ method: 'Seen', foundAt: '2026-11-01T11:00:00Z' })
+    const birds = findBirds(trips, [])
+    expect(birds.get('wren')).toEqual({ code: 'wren', state: 'Seen', foundAt: '2026-12-01T11:00:00Z', reserveId: 1, photo: null })
+    expect(birds.get('coot')).toMatchObject({ state: 'Seen', foundAt: '2026-11-01T11:00:00Z' })
     expect(birds.get('robin')).toMatchObject({ reserveId: 2, foundAt: '2026-10-01T11:00:00Z' })
+  })
+})
+
+const makePhoto = (id: string, tripId: string, code: string): TripPhoto => ({ id, tripId, code, addedAt: '2026-12-02T10:00:00Z', source: null })
+
+describe('photos', () => {
+  it('make the best card, with the latest one on it', () => {
+    const latest = makePhoto('2', 'a', 'coot')
+    const birds = findBirds(trips, [latest, makePhoto('1', 'a', 'coot')])
+    expect(birds.get('coot')).toEqual({ code: 'coot', state: 'Photographed', foundAt: '2026-11-01T11:00:00Z', reserveId: 1, photo: latest })
+    expect(birds.get('wren')).toMatchObject({ state: 'Seen', photo: null })
+  })
+
+  it('count apart from birds that were only seen', () => {
+    const found = findBirds([november, december], [makePhoto('1', 'b', 'wren')])
+    expect(measureProgress(found, ['wren', 'coot', 'robin', 'teal'])).toEqual({ photographed: 1, seen: 1, heard: 1, found: 3, total: 4 })
   })
 })
 
 describe('makeLifeList', () => {
   it('has each bird once, the newest first', () => {
-    expect(makeLifeList(trips).map((bird) => bird.code)).toEqual(['wren', 'coot', 'robin', 'smew'])
-    expect(makeLifeList([])).toEqual([])
+    expect(makeLifeList(trips, []).map((bird) => bird.code)).toEqual(['wren', 'coot', 'robin', 'smew'])
+    expect(makeLifeList([], [])).toEqual([])
   })
 })
 
 describe('measureProgress', () => {
   it('counts only the regulars', () => {
-    expect(measureProgress(findBirds([november, december]), ['wren', 'robin', 'teal'])).toEqual({ seen: 1, heard: 1, total: 3 })
+    expect(measureProgress(findBirds([november, december], []), ['wren', 'robin', 'teal'])).toEqual({ photographed: 0, seen: 1, heard: 1, found: 2, total: 3 })
   })
 })
 

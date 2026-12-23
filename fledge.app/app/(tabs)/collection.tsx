@@ -4,22 +4,31 @@ import Button from '@/components/common/Button'
 import SegmentedControl from '@/components/common/SegmentedControl'
 import StateView from '@/components/common/StateView'
 import Page from '@/components/layout/Page'
+import PhotoGrid from '@/components/photos/PhotoGrid'
 import SendStatus from '@/components/trips/SendStatus'
 import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
-import { countMethod, makeLifeList } from '@/helpers/trips/collectionHelper'
+import { countState, makeLifeList } from '@/helpers/trips/collectionHelper'
 import { listReserveCollections } from '@/helpers/trips/reserveCollectionHelper'
 import { useNames } from '@/hooks/ui/useNames'
+import { FoundBird } from '@/interfaces/FoundBird'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 
+/** e.g. "14 photographed, 33 seen, 5 heard" */
+const describeStates = (birds: FoundBird[]): string => (['Photographed', 'Seen', 'Heard'] as const)
+  .map((state) => ({ state, count: countState(birds, state) }))
+  .filter(({ count }) => count > 0)
+  .map(({ state, count }) => `${count} ${state.toLowerCase()}`)
+  .join(', ')
+
 export default function CollectionScreen() {
   const router = useRouter()
-  const { trips, reserves, isComplete, error, retry, waitingCount, isCutOff, problem } = useTrips()
+  const { trips, photos, reserves, isComplete, error, retry, waitingCount, isCutOff, problem } = useTrips()
   const { birdName, reserveName } = useNames()
-  const [view, setView] = useState<'birds' | 'reserves'>('birds')
-  const birds = useMemo(() => makeLifeList(trips), [trips])
-  const collections = useMemo(() => listReserveCollections(trips, reserves), [trips, reserves])
+  const [view, setView] = useState<'birds' | 'reserves' | 'photos'>('birds')
+  const birds = useMemo(() => makeLifeList(trips, photos), [trips, photos])
+  const collections = useMemo(() => listReserveCollections(trips, photos, reserves), [trips, photos, reserves])
 
   if (trips.length === 0 && !isComplete) {
     return (
@@ -41,20 +50,22 @@ export default function CollectionScreen() {
   return (
     <Page
       title={`${birds.length} ${birds.length === 1 ? 'bird' : 'birds'} so far`}
-      subtitle={`${countMethod(birds, 'Seen')} seen, ${countMethod(birds, 'Heard')} heard`}
+      subtitle={describeStates(birds)}
     >
       <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
       {/* Only what's on this device, so the count could be short */}
       {!isComplete && error && <StateView kind="error" title="Your earlier trips didn't load" message={queryErrorMessage(error)} onRetry={retry} />}
       <SegmentedControl
         label="Your collection by"
-        options={[{ value: 'birds', label: 'Birds' }, { value: 'reserves', label: 'Reserves' }]}
+        options={[{ value: 'birds', label: 'Birds' }, { value: 'reserves', label: 'Reserves' }, { value: 'photos', label: 'Photos' }]}
         value={view}
         onChange={setView}
       />
-      {view === 'birds'
-        ? <LifeList birds={birds} birdName={birdName} reserveName={reserveName} onSelect={(bird) => router.push({ pathname: '/bird/[code]', params: { code: bird.code } })} />
-        : <ReserveCollections collections={collections} reserveName={reserveName} onSelect={(id) => router.push({ pathname: '/reserve/[id]', params: { id } })} />}
+      {view === 'birds' && <LifeList birds={birds} birdName={birdName} reserveName={reserveName} onSelect={(bird) => router.push({ pathname: '/bird/[code]', params: { code: bird.code } })} />}
+      {view === 'reserves' && <ReserveCollections collections={collections} reserveName={reserveName} onSelect={(id) => router.push({ pathname: '/reserve/[id]', params: { id } })} />}
+      {view === 'photos' && (photos.length === 0
+        ? <StateView kind="empty" title="No photos yet" message="Open one of your trips and press Add a photo. Your own photo goes on the bird's card." />
+        : <PhotoGrid title="Your photos" photos={photos} caption={(photo) => birdName(photo.code)} onSelect={(photo) => router.push({ pathname: '/photo/[id]', params: { id: photo.id } })} />)}
     </Page>
   )
 }

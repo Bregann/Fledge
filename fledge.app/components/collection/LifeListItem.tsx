@@ -17,10 +17,10 @@ export default function LifeListItem({ bird, name, reserveName, onPress }: LifeL
 
   return (
     <Pressable onPress={onPress} role="button" style={({ pressed }) => [styles.item, pressed && styles.itemPressed]}>
-      <BirdPhoto code={bird.code} name={name} size={58} look={bird.method} />
+      <BirdPhoto code={bird.code} name={name} size={58} look={bird.state} ownPhoto={bird.photo} />
       <View style={styles.itemText}>
         <Text style={styles.itemName}>{name}</Text>
-        <Text style={styles.itemDetail}>{`${bird.method} at ${reserveName}, ${formatDate(bird.foundAt)}`}</Text>
+        <Text style={styles.itemDetail}>{`${bird.state} at ${reserveName}, ${formatDate(bird.foundAt)}`}</Text>
       </View>
     </Pressable>
   )

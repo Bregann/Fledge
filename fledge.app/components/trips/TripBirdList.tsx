@@ -13,6 +13,8 @@ import { Text, View } from 'react-native'
 
 interface TripBirdListProps {
   sightings: TripSightingDto[]
+  /** Codes of the birds with a photo from this trip */
+  photographed: string[]
   /** What's usually about at the reserve, the likeliest first. Empty when its list isn't on this device */
   usual: NamedBird[]
   /** e.g. "December" */
@@ -31,7 +33,7 @@ const SHORT_LIST = 20
 const MOST_RESULTS = 10
 
 /** The birds to tick on a trip. They stay in the same order, so nothing moves while you're counting */
-export default function TripBirdList({ sightings, usual, month, birds, foundBefore, onAdd, onSetCount, onSetMethod, onOpen }: TripBirdListProps) {
+export default function TripBirdList({ sightings, photographed, usual, month, birds, foundBefore, onAdd, onSetCount, onSetMethod, onOpen }: TripBirdListProps) {
   const styles = useThemedStyles(makeTripStyles)
   const [search, setSearch] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -50,6 +52,7 @@ export default function TripBirdList({ sightings, usual, month, birds, foundBefo
           key={bird.code}
           bird={bird}
           sighting={sightings.find((sighting) => sighting.code === bird.code)}
+          hasPhoto={photographed.includes(bird.code)}
           isNew={!foundBefore.has(bird.code)}
           onAdd={(by) => onAdd(bird.code, by)}
           onSetCount={(count) => onSetCount(bird.code, count)}

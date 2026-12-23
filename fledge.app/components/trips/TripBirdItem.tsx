@@ -12,6 +12,8 @@ interface TripBirdItemProps {
   bird: NamedBird
   /** Undefined until it's ticked on this trip */
   sighting: TripSightingDto | undefined
+  /** They've added a photo of it to this trip, so it was certainly seen */
+  hasPhoto: boolean
   /** It hadn't been found at this reserve before this trip */
   isNew: boolean
   onAdd: (_by: number) => void
@@ -22,31 +24,32 @@ interface TripBirdItemProps {
 }
 
 /** A bird to tick on a trip: once ticked, how many there were and whether it was seen or only heard */
-export default function TripBirdItem({ bird, sighting, isNew, onAdd, onSetCount, onSetMethod, onOpen }: TripBirdItemProps) {
+export default function TripBirdItem({ bird, sighting, hasPhoto, isNew, onAdd, onSetCount, onSetMethod, onOpen }: TripBirdItemProps) {
   const styles = useThemedStyles(makeTripStyles)
   const { theme } = useTheme()
   const isHeard = sighting?.method === 'Heard'
+  const name = <Text style={styles.birdName}>{bird.name}{sighting && isNew && <Text style={styles.birdNew}>  New</Text>}</Text>
 
   return (
     <View style={styles.bird}>
       <Pressable onPress={onOpen} role="button" aria-label={`About ${bird.name}`} style={({ pressed }) => pressed && styles.pressed}>
-        <BirdPhoto code={bird.code} name={bird.name} size={50} look={sighting?.method} />
+        <BirdPhoto code={bird.code} name={bird.name} size={50} look={sighting && hasPhoto ? 'Photographed' : sighting?.method} />
       </Pressable>
-      {sighting
+      {sighting && !hasPhoto
         ? (
           <Pressable
             onPress={() => onSetMethod(isHeard ? 'Seen' : 'Heard')}
             role="button"
             style={({ pressed }) => [styles.birdText, pressed && styles.pressed]}
           >
-            <Text style={styles.birdName}>{bird.name}{isNew && <Text style={styles.birdNew}>  New</Text>}</Text>
+            {name}
             <Text style={styles.birdTip}>{isHeard ? 'Heard. ' : 'Seen. '}<Text style={styles.birdMethodChange}>{isHeard ? 'Saw it?' : 'Only heard?'}</Text></Text>
           </Pressable>
         )
         : (
           <View style={styles.birdText}>
-            <Text style={styles.birdName}>{bird.name}</Text>
-            <Text style={styles.birdTip} numberOfLines={1}>{bird.tip}</Text>
+            {name}
+            <Text style={styles.birdTip} numberOfLines={1}>{sighting ? 'Photographed.' : bird.tip}</Text>
           </View>
         )}
       <View style={styles.counter}>
