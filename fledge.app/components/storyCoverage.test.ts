@@ -12,13 +12,14 @@ const componentFiles = (folder: string): string[] => readdirSync(folder, { withF
     return componentFiles(fullPath)
   }
 
-  return entry.name.endsWith('.tsx') && !entry.name.endsWith('.stories.tsx') ? [fullPath] : []
+  // Stories run in a browser, so a component with a version for each platform is tested as its web one
+  return entry.name.endsWith('.tsx') && !/\.(stories|native)\.tsx$/.test(entry.name) ? [fullPath] : []
 })
 
 describe('stories', () => {
   it('cover every component', () => {
     const missing = componentFiles(componentsFolder)
-      .filter((file) => !existsSync(file.replace(/\.tsx$/, '.stories.tsx')))
+      .filter((file) => !existsSync(file.replace(/(\.web)?\.tsx$/, '.stories.tsx')))
       .map((file) => path.relative(componentsFolder, file))
       .sort()
 

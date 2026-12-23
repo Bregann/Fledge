@@ -8,6 +8,7 @@ export const navDestinations: { id: NavDestination, label: string, icon: IconNam
   { id: 'collection', label: 'Collection', icon: 'collection', path: '/collection' },
 ]
 
-/** Which navigation button to highlight for the current route, if any */
-export const activeDestination = (pathname: string): NavDestination | null =>
-  navDestinations.find((item) => item.path === '/' ? pathname === '/' : pathname.startsWith(item.path))?.id ?? null
+/** Which navigation button to highlight for the current route, if any. Reserves are found on the map */
+export const activeDestination = (pathname: string): NavDestination | null => pathname.startsWith('/reserve/')
+  ? 'map'
+  : navDestinations.find((item) => item.path === '/' ? pathname === '/' : pathname.startsWith(item.path))?.id ?? null

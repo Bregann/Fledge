@@ -30,6 +30,20 @@ interface ThemeColours {
   segmentTrack: string
   segmentSelected: string
   error: string
+  /** The unfilled part of a progress ring, and the same on a filled pin */
+  ringTrack: string
+  ringTrackSelected: string
+
+  // The map itself (see helpers/ui/mapStyle)
+  mapLand: string
+  mapSea: string
+  mapCoast: string
+  mapTown: string
+  mapWood: string
+  mapWetland: string
+  mapRiver: string
+  mapRoad: string
+  mapLabel: string
 }
 
 export const themeColours: Record<ThemeName, ThemeColours> = {
@@ -48,6 +62,17 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     segmentTrack: '#D3DFE4',
     segmentSelected: '#FFFFFF',
     error: '#A8201A',
+    ringTrack: '#CBD9DE',
+    ringTrackSelected: '#7FB2C6',
+    mapLand: '#F3F6F2',
+    mapSea: '#BFD8E1',
+    mapCoast: '#8FB4C2',
+    mapTown: '#DCE3E0',
+    mapWood: '#DFEADB',
+    mapWetland: '#D9E8E6',
+    mapRiver: '#9CC3D1',
+    mapRoad: '#D3DAD8',
+    mapLabel: '#465D66',
   },
   dark: {
     background: '#0A181F',
@@ -64,6 +89,17 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     segmentTrack: '#1C333D',
     segmentSelected: '#3A5661',
     error: '#FF9B92',
+    ringTrack: '#4A6570',
+    ringTrackSelected: '#6FB3CD',
+    mapLand: '#1B2E36',
+    mapSea: '#0C1E27',
+    mapCoast: '#36555F',
+    mapTown: '#263C45',
+    mapWood: '#1F3734',
+    mapWetland: '#1C3840',
+    mapRiver: '#2F5563',
+    mapRoad: '#33505B',
+    mapLabel: '#A3B8C0',
   },
 }
 

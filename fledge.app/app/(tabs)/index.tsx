@@ -1,10 +1,126 @@
 import StateView from '@/components/common/StateView'
-import Page from '@/components/layout/Page'
+import MapAttribution from '@/components/map/MapAttribution'
+import MapSearchBar from '@/components/map/MapSearchBar'
+import ReserveMap from '@/components/map/ReserveMap'
+import ReserveList from '@/components/reserves/ReserveList'
+import ReservePanel from '@/components/reserves/ReservePanel'
+import ReserveSheet from '@/components/reserves/ReserveSheet'
+import { queryErrorMessage } from '@/helpers/api/apiError'
+import { reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
+import { listReserves } from '@/helpers/ui/reserveListHelper'
+import { usePosition } from '@/hooks/ui/usePosition'
+import { useResponsive } from '@/hooks/ui/useResponsive'
+import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
+import { MapFocus } from '@/interfaces/Map'
+import { ReserveSummaryDto } from '@/interfaces/api/reserves/ReserveSummaryDto'
+import { makeMapStyles } from '@/styles/mapStyles'
+import { useQuery } from '@tanstack/react-query'
+import { useRouter } from 'expo-router'
+import { useMemo, useState } from 'react'
+import { Keyboard, View } from 'react-native'
+
+// Close enough to see a whole reserve, and a day's outing around you
+const RESERVE_ZOOM = 11.5
+const NEAR_ME_ZOOM = 8.5
+
+const NO_RESERVES: ReserveSummaryDto[] = []
 
 export default function MapScreen() {
+  const styles = useThemedStyles(makeMapStyles)
+  const router = useRouter()
+  const { isDesktop } = useResponsive()
+  const { position, locating, locate } = usePosition()
+  const [search, setSearch] = useState('')
+  const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [focus, setFocus] = useState<MapFocus | null>(null)
+
+  const { data, error, isLoading, refetch } = useQuery(reservesQuery())
+  const details = useQuery({ ...reserveQuery(selectedId ?? 0), enabled: selectedId !== null })
+
+  const reserves = data?.reserves ?? NO_RESERVES
+  const items = useMemo(() => listReserves(reserves, search, position), [reserves, search, position])
+  const selected = useMemo(() => listReserves(reserves, '', position).find((item) => item.reserve.id === selectedId), [reserves, position, selectedId])
+
+  const selectOnMap = (reserve: ReserveSummaryDto) => {
+    setSelectedId(reserve.id)
+    // The sheet makes a phone's map shorter, which could hide the pin that was just pressed
+    setFocus({ center: [reserve.longitude, reserve.latitude] })
+  }
+
+  const selectFromList = (reserve: ReserveSummaryDto) => {
+    Keyboard.dismiss()
+    setSearch('')
+    setSelectedId(reserve.id)
+    setFocus({ center: [reserve.longitude, reserve.latitude], zoom: RESERVE_ZOOM })
+  }
+
+  const showNearMe = async () => {
+    const found = await locate()
+
+    if (found) {
+      setSelectedId(null)
+      setFocus({ center: found, zoom: NEAR_ME_ZOOM })
+    }
+  }
+
+  if (!data) {
+    return isLoading ? <StateView kind="loading" /> : <StateView kind="error" message={error ? queryErrorMessage(error) : undefined} onRetry={refetch} />
+  }
+
+  const list = <ReserveList items={items} search={search} onSelect={selectFromList} />
+  const searching = search.trim() !== ''
+
   return (
-    <Page title="Map">
-      <StateView kind="empty" title="The map isn't here yet" message="Bird reserves near you will show here, each with a ring for how much of its collection you've found." />
-    </Page>
+    <View style={[styles.screen, isDesktop && styles.screenDesktop]}>
+      <View style={styles.mapArea}>
+        <ReserveMap
+          reserves={reserves}
+          selectedId={selectedId}
+          boundary={details.data?.boundary ?? null}
+          position={position}
+          focus={focus}
+          onFocusChange={setFocus}
+          onSelect={selectOnMap}
+          onPressMap={() => setSelectedId(null)}
+        />
+        <MapAttribution bottom={selected && !isDesktop ? 22 : 0} />
+        <View style={[styles.overlay, isDesktop && styles.overlayDesktop]}>
+          <MapSearchBar
+            search={search}
+            locating={locating}
+            onSearchChange={(text) => {
+              setSearch(text)
+              // On a wide screen the results are in the side panel, so make room for them
+              setSelectedId(null)
+            }}
+            onLocate={showNearMe}
+            onOpenAccount={isDesktop ? undefined : () => router.push('/account')}
+          />
+          {searching && !isDesktop && <View style={styles.results}>{list}</View>}
+        </View>
+      </View>
+      {isDesktop && (
+        <View style={styles.sidePanel}>
+          {selected
+            ? (
+              <ReservePanel
+                name={selected.reserve.name}
+                reserve={details.data}
+                error={details.error && queryErrorMessage(details.error)}
+                onRetry={details.refetch}
+                onClose={() => setSelectedId(null)}
+              />
+            )
+            : list}
+        </View>
+      )}
+      {selected && !isDesktop && !searching && (
+        <ReserveSheet
+          item={selected}
+          onOpen={() => router.push({ pathname: '/reserve/[id]', params: { id: selected.reserve.id } })}
+          onClose={() => setSelectedId(null)}
+        />
+      )}
+    </View>
   )
 }

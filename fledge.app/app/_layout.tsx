@@ -86,6 +86,7 @@ function RootNavigator() {
         >
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" options={{ title: 'Fledge' }} />
+            <Stack.Screen name="(stack)/reserve/[id]" options={{ title: 'Reserve' }} />
             <Stack.Screen name="(stack)/account" options={{ title: 'Account' }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>

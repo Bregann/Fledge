@@ -45,7 +45,14 @@
       "expo-font",
       "expo-image",
       "expo-secure-store",
-      "expo-status-bar"
+      "expo-status-bar",
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Fledge uses your location to show the reserves near you. It stays on your phone."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

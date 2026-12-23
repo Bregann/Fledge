@@ -5,7 +5,7 @@ import Icon, { IconName } from './Icon'
 
 // A Record, so a new icon that isn't listed here fails the type check
 const iconNames = Object.keys({
-  map: true, trip: true, collection: true, person: true, chevronLeft: true, signOut: true,
+  map: true, trip: true, collection: true, person: true, chevronLeft: true, signOut: true, search: true, locate: true, close: true, external: true,
 } satisfies Record<IconName, true>) as IconName[]
 
 function AllIcons() {
