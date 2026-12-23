@@ -1,6 +1,6 @@
 # Fledge: brief (v0 draft)
 
-"Fledge" is a working title. Slices 1 to 5 of the build order are built. Data sources were checked on 23 December 2026; see Data.
+"Fledge" is a working title. Slices 1 to 6 of the build order are built. Data sources were checked on 23 December 2026; see Data.
 
 ---
 
@@ -74,7 +74,8 @@ In build order. Each step is useful without the next.
 
 1. **What's likely here now.** The reserve's birds for this month, most often recorded first. Needs only the data below.
 2. **Narrow it down.** Size against a known bird, main colours, where it was (water, reeds, tree, sky), what it was doing.
-   Filters the list from step 1, and shows lookalikes side by side with the one difference to check.
+   Filters the list from step 1, and shows lookalikes side by side with the one difference to check. A bird has to fit every answer,
+   and any question can be skipped. The answers for each bird cover both sexes, in summer and winter.
 3. **Listen.** BirdNET recognises birds by sound on the device. The BirdNET Live README gives MIT for its code and Apache 2.0 for
    its model weights (audio about 69 MB, location model about 8 MB, both ONNX). That app is Flutter, so we'd reuse the models, not
    the code. Its acceptable-use policy allows this, but the app can't use
@@ -82,7 +83,8 @@ In build order. Each step is useful without the next.
 4. **Photo.** Send the photo with the reserve's shortlist to a vision model and get up to three suggestions with reasons.
    ShutterStream already has a Gemini image helper. Accuracy needs testing on real, distant, blurry photos.
 
-The app always suggests and you always confirm. "Not sure" is a valid sighting and can be settled later.
+The app always suggests and you always confirm. "Not sure" is a valid sighting and can be settled later: it's kept on the
+trip with what was noticed, or the two birds it was between, and counts for nothing until it has a name.
 
 ---
 

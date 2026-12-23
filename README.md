@@ -4,7 +4,7 @@ A birdwatching app for the UK, on the web and Android: find a reserve, tick off 
 what you're looking at. Each reserve is a collection to fill.
 
 It's early days. The map, the reserves and their bird lists work, and you can take it on a walk: start a trip, tick off what you
-see and hear, add your photos, and watch your collection fill. The plan is in
+see and hear, add your photos, and watch your collection fill. When you don't know what you're looking at, it narrows it down. The plan is in
 [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
@@ -42,6 +42,10 @@ August, to keep its nests safe.
 Each reserve's list is made from ten years of GBIF records. In release the API makes them all in the background, which takes about
 half an hour the first time, then remakes each one monthly. In debug a list is made the first time its reserve is opened,
 which takes about half a minute.
+
+Each bird also has what someone might notice about it (`sizes`, `colours`, `places`, `actions`), which is what "What's that bird?"
+filters by. [lookalikes.json](Fledge.Domain/Data/lookalikes.json) has the pairs that are easily mixed up, with the difference to
+check first at the top.
 
 To add a bird's photo, put a square `<code>.webp` in `fledge.app/assets/birds` and a line in `fledge.app/constants/birdPhotos.ts`.
 Only use a photo that's CC0 or CC BY, and pick it by eye.

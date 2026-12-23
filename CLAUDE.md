@@ -22,7 +22,7 @@ Fledge.sln
 ├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (ResultExtensions), Program.cs. Thin
 ├── Fledge.Domain/     Everything else
 │   ├── Database/      Context, Models, Migrations
-│   ├── Data/          reserves.json and species.json, the hand-picked lists
+│   ├── Data/          reserves.json, species.json and lookalikes.json, written by hand
 │   ├── DTOs/<Feature>/Requests | Responses
 │   ├── Enums/
 │   ├── Helpers/<Area>/          with Interfaces/Helpers/<Area>/
@@ -65,6 +65,9 @@ Fledge.sln
   counts per species and month; `BirdListHelper` holds the rules (regulars, monthly frequency, what's hidden while breeding).
   Only CC0 and CC BY records. The numbers are how often a bird is reported compared with that month's most reported one: say
   "likely", never "% of visits".
+- **Working out a bird** uses the rest of `species.json` (sizes, colours, places, actions) and `lookalikes.json`. Both go to the app with
+  the birds, so filtering works with no signal. List what's true of either sex at any time of year: leaving a bird out is worse than
+  leaving one in.
 - **Trips are saved whole.** The device makes a trip's id and `SaveTrip` takes all of it, so sending one twice does no harm. The
   latest `ChangedAt` wins, and the answer is the trip as it's now stored.
 - **Photos** are files on disk (`IPhotoFileHelper`), two sizes each, with only their details in the database. `PhotoResizeHelper` always
@@ -99,6 +102,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   sending it. The rules are plain functions in `helpers/trips`, with unit tests: `tripChanges` makes a changed trip, `deviceTrips` is
   what's waiting, `tripSender` sends it. Never write to the trips query from a screen. Photos wait in the same place, with their files in
   `helpers/photos`, and go after the trip they belong to.
+- **Working out a bird** is `identify`, `compare` and the bird's page, joined by `useIdentifying`. They take the trip it's for, and the
+  unsure sighting if they're going back to one, as route params. With no trip they only look things up.
 - **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too.
 - **Queries a trip needs are kept on the device** (`queryPersistence`). Add a key there only if it's useful on a reserve, and change
   the `buster` when a kept answer's shape changes. Show an error only when there's no data: old data is still useful.
