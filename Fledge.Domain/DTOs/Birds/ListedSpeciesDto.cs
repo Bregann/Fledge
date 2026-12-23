@@ -12,6 +12,9 @@ namespace Fledge.Domain.DTOs.Birds
         /// <summary>Its key in GBIF's own taxonomy, e.g. "2475532"</summary>
         public required string GbifKey { get; set; }
 
+        /// <summary>Set when GBIF files some of its records here under nothing more exact than its genus. No other bird in it is seen here</summary>
+        public string? GbifGenusKey { get; set; }
+
         public required string Tip { get; set; }
         public required string Description { get; set; }
         public required string Sound { get; set; }

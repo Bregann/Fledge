@@ -26,7 +26,7 @@ namespace Fledge.Domain.Helpers.Gbif
 
         public async Task<IReadOnlyDictionary<string, int>> GetSpeciesCounts(Envelope area, int firstYear, int lastYear, int month)
         {
-            var counts = await GetCounts(area, firstYear, lastYear, $"month={month}&facet=speciesKey");
+            var counts = await GetCounts(area, firstYear, lastYear, $"month={month}&facet=speciesKey&facet=genusKey");
             return counts.ToDictionary(count => count.Name, count => count.Count);
         }
 

@@ -14,13 +14,14 @@ namespace Fledge.Tests.Helpers.Gbif
         public async Task GetSpeciesCounts_Answer_ReadsCountsByKey()
         {
             var handler = new StubHttpMessageHandler(HttpStatusCode.OK, """
-                { "offset": 0, "limit": 0, "count": 30, "results": [], "facets": [
-                  { "field": "SPECIES_KEY", "counts": [{ "name": "2492462", "count": 20 }, { "name": "5231438", "count": 10 }] }] }
+                { "offset": 0, "limit": 0, "count": 35, "results": [], "facets": [
+                  { "field": "SPECIES_KEY", "counts": [{ "name": "2492462", "count": 20 }, { "name": "5231438", "count": 10 }] },
+                  { "field": "GENUS_KEY", "counts": [{ "name": "2492461", "count": 25 }] }] }
                 """);
 
             var counts = await CreateClient(handler).GetSpeciesCounts(Area, 2016, 2026, 12);
 
-            Assert.That(counts, Is.EqualTo(new Dictionary<string, int> { ["2492462"] = 20, ["5231438"] = 10 }));
+            Assert.That(counts, Is.EqualTo(new Dictionary<string, int> { ["2492462"] = 20, ["5231438"] = 10, ["2492461"] = 25 }));
         }
 
         [Test]
@@ -37,7 +38,7 @@ namespace Fledge.Tests.Helpers.Gbif
                 Assert.That(query, Does.Contain("license=CC0_1_0&license=CC_BY_4_0&"));
                 Assert.That(query, Does.Not.Contain("NC"));
                 Assert.That(query, Does.Contain("year=2016,2026&"));
-                Assert.That(query, Does.Contain("month=12&facet=speciesKey"));
+                Assert.That(query, Does.Contain("month=12&facet=speciesKey&facet=genusKey"));
                 Assert.That(query, Does.Contain("POLYGON((-1.5000 53.5000,-1.2500 53.5000,-1.2500 53.7500,-1.5000 53.7500,-1.5000 53.5000))"));
             }
         }

@@ -49,9 +49,13 @@ namespace Fledge.Domain.Helpers.Birds
 
         private static int GetCount(ListedSpeciesDto species, IReadOnlyDictionary<string, int> counts, int month)
         {
-            return species.Sensitive && month is >= FirstBreedingMonth and <= LastBreedingMonth
-                ? 0
-                : counts.GetValueOrDefault(species.GbifKey);
+            if (species.Sensitive && month is >= FirstBreedingMonth and <= LastBreedingMonth)
+            {
+                return 0;
+            }
+
+            var genusCount = species.GbifGenusKey == null ? 0 : counts.GetValueOrDefault(species.GbifGenusKey);
+            return counts.GetValueOrDefault(species.GbifKey) + genusCount;
         }
 
         private static int GetFrequency(int count, int topCount)

@@ -51,6 +51,17 @@ namespace Fledge.Tests.Helpers.Birds
         }
 
         [Test]
+        public void CreateBirdList_BirdWithAGenusKey_AddsTheGenusRecords()
+        {
+            var plover = BirdTestData.CreateListedSpecies("plover");
+            plover.GbifGenusKey = "key-genus";
+
+            var birds = CreateBirdList(CreateYear(new() { ["key-plover"] = 7, ["key-genus"] = 90 }), plover);
+
+            Assert.That(birds.Single().MonthlyFrequency, Has.All.EqualTo(97));
+        }
+
+        [Test]
         public void CreateBirdList_RareBird_IsNeverRoundedDownToNothing()
         {
             var counts = CreateYear(new() { ["key-robin"] = 5000, ["key-smew"] = 1 });
