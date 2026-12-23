@@ -1,3 +1,4 @@
+import { CollectionProgress } from '@/helpers/trips/collectionHelper'
 import { findBirds } from '@/helpers/trips/collectionHelper'
 import { TripPhoto } from '@/interfaces/TripPhoto'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
@@ -70,3 +71,6 @@ export const storyFound = findBirds([storyTrip, olderStoryTrip], [])
 export const storyFoundWithPhotos = findBirds([storyTrip, olderStoryTrip], storyPhotos)
 
 export const noBirds = findBirds([], [])
+
+/** How far they've got at a reserve with 70 birds to find */
+export const storyProgress = (found: number): CollectionProgress => ({ photographed: 0, seen: found, heard: 0, found, total: 70 })

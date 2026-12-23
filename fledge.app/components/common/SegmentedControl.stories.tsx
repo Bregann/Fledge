@@ -24,3 +24,6 @@ export const Default: Story = {
 }
 
 export const Dark: Story = { args: { value: 'dark' }, globals: { theme: 'dark' } }
+
+/** On the full blue page */
+export const Event: Story = { args: { isOnEvent: true } }

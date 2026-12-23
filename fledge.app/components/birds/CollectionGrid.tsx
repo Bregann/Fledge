@@ -1,20 +1,19 @@
-import CollectionItem from '@/components/birds/CollectionItem'
+import CollectionItem, { CollectionBird } from '@/components/birds/CollectionItem'
 import Button from '@/components/common/Button'
 import SegmentedControl from '@/components/common/SegmentedControl'
 import { FoundBirds } from '@/helpers/trips/collectionHelper'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
-import { ReserveBirdDto } from '@/interfaces/api/birds/ReserveBirdDto'
 import { makeBirdStyles } from '@/styles/birdStyles'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 
-interface CollectionGridProps {
+interface CollectionGridProps<T extends CollectionBird> {
   title: string
   hint: string
-  birds: ReserveBirdDto[]
-  /** What's been found at this reserve */
+  birds: T[]
+  /** The ones that count here, by code */
   found: FoundBirds
-  onSelect: (_bird: ReserveBirdDto) => void
+  onSelect: (_bird: T) => void
 }
 
 type Shown = 'all' | 'found' | 'missing'
@@ -22,8 +21,8 @@ type Shown = 'all' | 'found' | 'missing'
 const TILE_WIDTH = 82
 const SHORT_ROWS = 3
 
-/** Some of a reserve's birds as cards, found or still to find */
-export default function CollectionGrid({ title, hint, birds, found, onSelect }: CollectionGridProps) {
+/** Birds to collect as cards, found or still to find */
+export default function CollectionGrid<T extends CollectionBird>({ title, hint, birds, found, onSelect }: CollectionGridProps<T>) {
   const styles = useThemedStyles(makeBirdStyles)
   const [width, setWidth] = useState(0)
   const [showAll, setShowAll] = useState(false)
@@ -34,7 +33,7 @@ export default function CollectionGrid({ title, hint, birds, found, onSelect }: 
   const foundBirds = birds.filter((bird) => found.has(bird.code))
   // Nothing to choose between until some are found and some aren't
   const canChoose = foundBirds.length > 0 && foundBirds.length < birds.length
-  const lists: Record<Shown, ReserveBirdDto[]> = { all: birds, found: foundBirds, missing: birds.filter((bird) => !found.has(bird.code)) }
+  const lists: Record<Shown, T[]> = { all: birds, found: foundBirds, missing: birds.filter((bird) => !found.has(bird.code)) }
   const shown = lists[canChoose ? chosen : 'all']
 
   return (

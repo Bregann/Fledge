@@ -1,3 +1,4 @@
+import { BadgeLevel } from '@/interfaces/BadgeLevel'
 import { BirdColour } from '@/interfaces/api/birds/BirdTraits'
 
 /**
@@ -139,6 +140,26 @@ export const birdColours: Record<BirdColour, string> = {
   Yellow: '#EFC62F',
   Green: '#4E8A3E',
   Blue: '#2F7FC1',
+}
+
+/** The badges for a reserve's collection, the same in both themes. The feathers on them are white */
+export const badgeColours: Record<BadgeLevel, string> = {
+  Bronze: '#A8622F',
+  Silver: '#6C7D86',
+  Gold: '#A87400',
+}
+
+/** The full blue page for a new bird, the same in both themes */
+export const eventColours = {
+  background: '#00587A',
+  text: '#FFFFFF',
+  muted: '#D3E8F0',
+  /** What's new: the last part of the ring, and the words above the name */
+  fresh: '#FFC59B',
+  ringTrack: '#2F7793',
+  segmentTrack: '#003F58',
+  button: '#FFFFFF',
+  photoButton: '#C24500',
 }
 
 export const fonts = {

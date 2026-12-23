@@ -1,4 +1,4 @@
-import { Theme } from '@/constants/theme'
+import { Theme, eventColours } from '@/constants/theme'
 import { StyleSheet } from 'react-native'
 
 export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
@@ -29,6 +29,12 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
   },
   buttonSoft: {
     backgroundColor: theme.colours.primarySoft,
+  },
+  buttonEvent: {
+    backgroundColor: eventColours.photoButton,
+  },
+  buttonEventPlain: {
+    backgroundColor: eventColours.button,
   },
   buttonLabel: {
     fontFamily: theme.fonts.bodySemiBold,
@@ -162,6 +168,19 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 15,
     color: theme.colours.text,
     textAlign: 'center',
+  },
+
+  segmentTrackEvent: {
+    backgroundColor: eventColours.segmentTrack,
+  },
+  segmentSelectedEvent: {
+    backgroundColor: eventColours.button,
+  },
+  segmentLabelEvent: {
+    color: eventColours.text,
+  },
+  segmentLabelSelectedEvent: {
+    color: eventColours.background,
   },
 
   // Bird photos

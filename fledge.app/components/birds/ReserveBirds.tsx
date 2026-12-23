@@ -2,6 +2,7 @@ import CollectionGrid from '@/components/birds/CollectionGrid'
 import LikelyBirds from '@/components/birds/LikelyBirds'
 import ReserveProgress from '@/components/birds/ReserveProgress'
 import StateView from '@/components/common/StateView'
+import BadgeStatus from '@/components/game/BadgeStatus'
 import { FoundBirds, measureProgress } from '@/helpers/trips/collectionHelper'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { GetReserveBirdsDto } from '@/interfaces/api/birds/GetReserveBirdsDto'
@@ -41,11 +42,15 @@ export default function ReserveBirds({ list, found, error, onRetry, onSelect }: 
   }
 
   const regulars = list.birds.filter((bird) => bird.isRegular)
+  const progress = measureProgress(found, regulars.map((bird) => bird.code))
   const bonus = list.birds.filter((bird) => !bird.isRegular && found.has(bird.code))
 
   return (
     <View style={styles.sections}>
-      <ReserveProgress progress={measureProgress(found, regulars.map((bird) => bird.code))} />
+      <View style={styles.section}>
+        <ReserveProgress progress={progress} />
+        <BadgeStatus progress={progress} />
+      </View>
       {list.includesSurroundings && <Text style={styles.sectionHint}>Few people report birds here, so this also covers about 3 miles around the reserve.</Text>}
       <LikelyBirds birds={list.birds} found={found} onSelect={onSelect} />
       <CollectionGrid title="Collection" hint={`${regulars.length} ${regulars.length === 1 ? 'bird' : 'birds'} regularly found here`} birds={regulars} found={found} onSelect={onSelect} />

@@ -7,7 +7,7 @@ import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold'
 import { QueryClient } from '@tanstack/react-query'
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { useFonts } from 'expo-font'
-import { Stack } from 'expo-router'
+import { Stack, usePathname } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
@@ -20,6 +20,7 @@ import { ThemeProvider, useTheme } from '@/context/themeContext'
 import { TripProvider } from '@/context/tripContext'
 import { isUnreachableError } from '@/helpers/api/apiClient'
 import { queryPersistence } from '@/helpers/api/queryPersistence'
+import { isEventPage } from '@/helpers/ui/navigationHelper'
 import { useResponsive } from '@/hooks/ui/useResponsive'
 
 export { ErrorBoundary } from 'expo-router'
@@ -62,6 +63,7 @@ function RootNavigator() {
   const { theme, isLoaded } = useTheme()
   const { user, isLoading } = useAuth()
   const { isDesktop } = useResponsive()
+  const pathname = usePathname()
   const [fontsLoaded, fontError] = useFonts({
     FamiljenGrotesk_700Bold,
     Figtree_400Regular,
@@ -101,6 +103,8 @@ function RootNavigator() {
             <Stack.Screen name="(stack)/trip/[id]" options={{ title: 'Trip' }} />
             <Stack.Screen name="(stack)/identify" options={{ title: 'What did you see?' }} />
             <Stack.Screen name="(stack)/compare" options={{ title: 'Compare birds' }} />
+            <Stack.Screen name="(stack)/found" options={{ title: 'New bird' }} />
+            <Stack.Screen name="(stack)/set/[code]" options={{ title: 'Seasonal set' }} />
             <Stack.Screen name="(stack)/photo/new" options={{ title: 'Add a photo' }} />
             <Stack.Screen name="(stack)/photo/[id]" options={{ title: 'Photo' }} />
             <Stack.Screen name="(stack)/account" options={{ title: 'Account' }} />
@@ -112,7 +116,7 @@ function RootNavigator() {
         </Stack>
       </AppShell>
       <ToastHost />
-      <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
+      <StatusBar style={theme.name === 'dark' || isEventPage(pathname) ? 'light' : 'dark'} />
     </>
   )
 }

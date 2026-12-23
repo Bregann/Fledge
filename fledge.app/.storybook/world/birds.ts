@@ -2,6 +2,7 @@ import { nameFromCode } from '@/helpers/ui/birdNameHelper'
 import { BirdDto } from '@/interfaces/api/birds/BirdDto'
 import { BirdAction, BirdColour, BirdPlace, BirdSize } from '@/interfaces/api/birds/BirdTraits'
 import { LookalikesDto } from '@/interfaces/api/birds/LookalikesDto'
+import { SeasonalSetDto } from '@/interfaces/api/birds/SeasonalSetDto'
 import { ReserveBirdDto } from '@/interfaces/api/birds/ReserveBirdDto'
 
 // Fairburn Ings, roughly. Every month differs, so the stories don't depend on today's date
@@ -72,4 +73,9 @@ export const storyLookalikes: LookalikesDto[] = [
     ],
   },
   { first: 'robin', second: 'wren', note: null, checks: [{ what: 'Tail', first: 'Held level', second: 'Cocked up' }] },
+]
+
+export const storySets: SeasonalSetDto[] = [
+  { code: 'winter-wildfowl', name: 'Winter wildfowl', hint: 'Ducks and geese from colder places.', months: [10, 11, 12, 1, 2, 3], birds: ['goosander', 'smew', 'teal', 'tufted-duck', 'mute-swan'] },
+  { code: 'spring-song', name: 'Spring song', hint: 'Hearing one is enough.', months: [3, 4, 5, 6], birds: ['robin', 'wren'] },
 ]

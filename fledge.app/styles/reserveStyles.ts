@@ -71,6 +71,17 @@ export const makeReserveStyles = (theme: Theme) => StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
   },
+  sheetTotal: {
+    fontFamily: theme.fonts.body,
+    fontSize: 15,
+    lineHeight: 31,
+    color: theme.colours.muted,
+  },
+  sheetCount: {
+    fontFamily: theme.fonts.heading,
+    fontSize: 27,
+    color: theme.colours.link,
+  },
   sheetTitle: {
     flex: 1,
     gap: 2,

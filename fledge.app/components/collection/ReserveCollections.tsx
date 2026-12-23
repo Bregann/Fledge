@@ -21,6 +21,7 @@ export default function ReserveCollections({ collections, reserveName, onSelect 
           <ReserveCollectionItem key={collection.reserveId} collection={collection} name={reserveName(collection.reserveId)} onPress={() => onSelect(collection.reserveId)} />
         ))}
       </View>
+      <Text style={styles.itemDetail}>Bronze is a quarter of a reserve&apos;s birds, silver is half and gold is three quarters.</Text>
     </View>
   )
 }

@@ -22,28 +22,31 @@ export default function TripBirdGrid({ sightings, photos, newBirds, birdName, on
   const inOrder = [...sightings.filter(isNew), ...sightings.filter((sighting) => !isNew(sighting))]
 
   return (
-    <View style={styles.foundGrid}>
-      {inOrder.map((sighting) => {
-        const name = birdName(sighting.code)
-        const photo = photos.find((existing) => existing.code === sighting.code)
-        const amount = sighting.count === 1 ? (photo ? 'Photographed' : sighting.method) : `${sighting.count} ${sighting.method.toLowerCase()}`
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle} role="heading" aria-level={2}>Everything you found</Text>
+      <View style={styles.foundGrid}>
+        {inOrder.map((sighting) => {
+          const name = birdName(sighting.code)
+          const photo = photos.find((existing) => existing.code === sighting.code)
+          const amount = sighting.count === 1 ? (photo ? 'Photographed' : sighting.method) : `${sighting.count} ${sighting.method.toLowerCase()}`
 
-        return (
-          <Pressable
-            key={sighting.code}
-            onPress={() => onOpen(sighting.code)}
-            role="button"
-            style={({ pressed }) => [styles.found, pressed && styles.pressed]}
-          >
-            <BirdPhoto code={sighting.code} name={name} size={64} look={photo ? 'Photographed' : sighting.method} ownPhoto={photo} />
-            <View>
-              <Text style={styles.foundName}>{name}</Text>
-              <Text style={styles.foundCount}>{amount}</Text>
-              {isNew(sighting) && <Text style={[styles.foundCount, styles.birdNew]}>New</Text>}
-            </View>
-          </Pressable>
-        )
-      })}
+          return (
+            <Pressable
+              key={sighting.code}
+              onPress={() => onOpen(sighting.code)}
+              role="button"
+              style={({ pressed }) => [styles.found, pressed && styles.pressed]}
+            >
+              <BirdPhoto code={sighting.code} name={name} size={64} look={photo ? 'Photographed' : sighting.method} ownPhoto={photo} />
+              <View>
+                <Text style={styles.foundName}>{name}</Text>
+                <Text style={styles.foundCount}>{amount}</Text>
+                {isNew(sighting) && <Text style={[styles.foundCount, styles.birdNew]}>New</Text>}
+              </View>
+            </Pressable>
+          )
+        })}
+      </View>
     </View>
   )
 }

@@ -33,3 +33,8 @@ export const Disabled: Story = {
     await expect(args.onPress).not.toHaveBeenCalled()
   },
 }
+
+/** For the full blue page */
+export const Event: Story = { args: { variant: 'event', label: 'Add your photo', icon: 'camera' } }
+
+export const EventPlain: Story = { args: { variant: 'eventPlain', label: 'Back to the trip' } }

@@ -2,6 +2,7 @@ import ReserveBirds from '@/components/birds/ReserveBirds'
 import Button from '@/components/common/Button'
 import StateView from '@/components/common/StateView'
 import MapAttribution from '@/components/map/MapAttribution'
+import MapFilters from '@/components/map/MapFilters'
 import MapSearchBar from '@/components/map/MapSearchBar'
 import ReserveMap from '@/components/map/ReserveMap'
 import ReserveList from '@/components/reserves/ReserveList'
@@ -12,7 +13,7 @@ import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
 import { listReserveCollections } from '@/helpers/trips/reserveCollectionHelper'
-import { listReserves } from '@/helpers/ui/reserveListHelper'
+import { ReserveFilter, describeNoReserves, everyReserve, filterReserves, listReserves } from '@/helpers/ui/reserveListHelper'
 import { useReserveVisit } from '@/hooks/trips/useReserveVisit'
 import { usePosition } from '@/hooks/ui/usePosition'
 import { useResponsive } from '@/hooks/ui/useResponsive'
@@ -23,7 +24,7 @@ import { makeMapStyles } from '@/styles/mapStyles'
 import { useQuery } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
-import { Keyboard, View } from 'react-native'
+import { Keyboard, Text, View } from 'react-native'
 
 // Close enough to see a whole reserve, and a day's outing around you
 const RESERVE_ZOOM = 11.5
@@ -38,6 +39,7 @@ export default function MapScreen() {
   const { position, locating, locate } = usePosition()
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [filter, setFilter] = useState(everyReserve)
   const [focus, setFocus] = useState<MapFocus | null>(null)
 
   const { data, error, isLoading, refetch } = useQuery(reservesQuery())
@@ -50,8 +52,14 @@ export default function MapScreen() {
   const progress = useMemo(() => new Map(listReserveCollections(trips, photos, visited).map((collection) => [collection.reserveId, collection.progress])), [trips, photos, visited])
 
   const reserves = data?.reserves ?? NO_RESERVES
-  const items = useMemo(() => listReserves(reserves, search, position), [reserves, search, position])
+  const searching = search.trim() !== ''
+  const filtered = useMemo(() => filterReserves(reserves, filter, new Set(progress.keys()), position), [reserves, filter, progress, position])
+  // A search looks everywhere, so nobody has to undo a filter to find a reserve
+  const items = useMemo(() => listReserves(searching ? reserves : filtered, search, position), [searching, reserves, filtered, search, position])
   const selected = useMemo(() => listReserves(reserves, '', position).find((item) => item.reserve.id === selectedId), [reserves, position, selectedId])
+
+  // One found by searching is drawn even if the filter leaves it out
+  const mapReserves = useMemo(() => !selected || filtered.includes(selected.reserve) ? filtered : [...filtered, selected.reserve], [filtered, selected])
 
   const selectOnMap = (reserve: ReserveSummaryDto) => {
     setSelectedId(reserve.id)
@@ -75,18 +83,34 @@ export default function MapScreen() {
     }
   }
 
+  const changeFilter = async (next: ReserveFilter) => {
+    // Asked for the first time it's needed. If they say no, there's nothing to measure from
+    if (next.isNearby && !filter.isNearby) {
+      const found = await locate()
+
+      if (!found) {
+        return
+      }
+
+      setFocus({ center: found, zoom: NEAR_ME_ZOOM })
+    }
+
+    setSelectedId(null)
+    setFilter(next)
+  }
+
   if (!data) {
     return isLoading ? <StateView kind="loading" /> : <StateView kind="error" message={error ? queryErrorMessage(error) : undefined} onRetry={refetch} />
   }
 
-  const list = <ReserveList items={items} search={search} onSelect={selectFromList} />
-  const searching = search.trim() !== ''
+  const noneShown = reserves.length > 0 && filtered.length === 0 ? describeNoReserves(filter) : undefined
+  const list = <ReserveList items={items} search={search} emptyMessage={noneShown} onSelect={selectFromList} />
 
   return (
     <View style={[styles.screen, isDesktop && styles.screenDesktop]}>
       <View style={styles.mapArea}>
         <ReserveMap
-          reserves={reserves}
+          reserves={mapReserves}
           progress={progress}
           selectedId={selectedId}
           boundary={details.data?.boundary ?? null}
@@ -109,6 +133,10 @@ export default function MapScreen() {
             onLocate={showNearMe}
             onOpenAccount={isDesktop ? undefined : () => router.push('/account')}
           />
+          {!searching && <MapFilters filter={filter} onChange={changeFilter} />}
+          {!searching && !isDesktop && noneShown !== undefined && (
+            <View style={styles.noneShown} role="status"><Text style={styles.noneShownText}>{noneShown}</Text></View>
+          )}
           {searching && !isDesktop && <View style={styles.results}>{list}</View>}
         </View>
       </View>
@@ -142,6 +170,7 @@ export default function MapScreen() {
       {selected && !isDesktop && !searching && (
         <ReserveSheet
           item={selected}
+          progress={progress.get(selected.reserve.id)}
           onOpen={() => router.push({ pathname: '/reserve/[id]', params: { id: selected.reserve.id } })}
           onClose={() => setSelectedId(null)}
         />

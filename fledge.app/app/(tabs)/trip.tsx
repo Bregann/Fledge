@@ -11,6 +11,7 @@ import UnsureList from '@/components/trips/UnsureList'
 import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { birdsQuery, reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
+import { measureFind } from '@/helpers/game/findHelper'
 import { findBirdsBefore } from '@/helpers/trips/collectionHelper'
 import { addToCount, countOf, finishTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
 import { formatDate, formatWhen } from '@/helpers/ui/dateHelper'
@@ -18,6 +19,7 @@ import { listLikelyBirds } from '@/helpers/ui/likelihoodHelper'
 import { monthNames } from '@/helpers/ui/monthHelper'
 import { notificationHelper } from '@/helpers/ui/notificationHelper'
 import { listReserves } from '@/helpers/ui/reserveListHelper'
+import { useCollected } from '@/hooks/game/useCollected'
 import { useWorkOut } from '@/hooks/trips/useWorkOut'
 import { useNames } from '@/hooks/ui/useNames'
 import { usePosition } from '@/hooks/ui/usePosition'
@@ -67,6 +69,7 @@ function OpenTrip({ trip }: OpenTripProps) {
   const { data: reserveBirds } = useQuery(reserveBirdsQuery(trip.reserveId))
   // Not shown here, but its page may be wanted once there's no signal
   useQuery(reserveQuery(trip.reserveId))
+  const collected = useCollected(trip.reserveId)
   const foundBefore = useMemo(() => findBirdsBefore(trip, trips, photos), [trip, trips, photos])
 
   // An old trip shows what was about at the time
@@ -85,6 +88,15 @@ function OpenTrip({ trip }: OpenTripProps) {
     }
 
     changeOpenTrip((current) => addToCount(current, code, by))
+
+    // Most ticks are quick ones, so only a badge or a finished set stops them
+    if (by > 0 && countOf(trip, code) === 0) {
+      const { badge, finishedSets } = measureFind(addToCount(trip, code, by), code, collected)
+
+      if (badge !== null || finishedSets.length > 0) {
+        router.push({ pathname: '/found', params: { trip: trip.id, bird: code } })
+      }
+    }
   }
 
   const workOut = useWorkOut(trip)

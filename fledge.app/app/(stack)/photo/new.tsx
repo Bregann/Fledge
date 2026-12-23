@@ -15,13 +15,14 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 
 export default function NewPhotoScreen() {
-  const { trip: tripId } = useLocalSearchParams<{ trip: string }>()
+  // The bird is known already if they've just found it
+  const { trip: tripId, bird } = useLocalSearchParams<{ trip: string, bird?: string }>()
   const router = useRouter()
   const { trips, isComplete, addPhoto } = useTrips()
   const { birdName, reserveName } = useNames()
   const { data: birds } = useQuery(birdsQuery())
   const [uri, setUri] = useState<string | null>(null)
-  const [code, setCode] = useState<string | null>(null)
+  const [code, setCode] = useState<string | null>(bird ?? null)
   const [isBusy, setIsBusy] = useState(false)
   const trip = trips.find((existing) => existing.id === tripId)
 

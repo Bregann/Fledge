@@ -1,4 +1,4 @@
-import { Theme } from '@/constants/theme'
+import { Theme, eventColours } from '@/constants/theme'
 import { StyleSheet } from 'react-native'
 
 const RAIL_WIDTH = 88
@@ -8,6 +8,10 @@ export const makeLayoutStyles = (theme: Theme) => StyleSheet.create({
   shell: {
     flex: 1,
     backgroundColor: theme.colours.background,
+  },
+  // So the page's blue carries on under the status bar
+  shellEvent: {
+    backgroundColor: eventColours.background,
   },
   shellRow: {
     flex: 1,

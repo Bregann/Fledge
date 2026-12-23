@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import { Text } from 'react-native'
-import { expect } from 'storybook/test'
+import { expect, waitFor } from 'storybook/test'
 import { worldActions } from '../../.storybook/world/world'
 import AppShell from './AppShell'
 
@@ -34,5 +34,15 @@ export const SignedOut: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByText('The page')).toBeVisible()
     await expect(canvas.queryByRole('navigation')).toBeNull()
+  },
+}
+
+/** A new bird has the phone to itself */
+export const NewBird: Story = {
+  args: { children: null },
+  globals: { viewport: { value: 'phone' } },
+  parameters: { world: { route: { pathname: '/found' } } },
+  play: async ({ canvas }) => {
+    await waitFor(() => expect(canvas.queryByRole('tablist')).toBeNull())
   },
 }

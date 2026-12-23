@@ -1,7 +1,7 @@
 import IconRail from '@/components/layout/IconRail'
 import PhoneTabBar from '@/components/layout/PhoneTabBar'
 import { useAuth } from '@/context/authContext'
-import { NavDestination, activeDestination, navDestinations } from '@/helpers/ui/navigationHelper'
+import { NavDestination, activeDestination, isEventPage, navDestinations } from '@/helpers/ui/navigationHelper'
 import { useResponsive } from '@/hooks/ui/useResponsive'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { makeLayoutStyles } from '@/styles/layoutStyles'
@@ -28,6 +28,8 @@ export default function AppShell({ children }: AppShellProps) {
   const router = useRouter()
   const signedIn = user !== null
   const active = activeDestination(pathname)
+  // A desktop's rail stays, as there's room for it
+  const isEvent = isEventPage(pathname) && !isDesktop
 
   const navigate = (destination: NavDestination) => {
     router.navigate(navDestinations.find((item) => item.id === destination)!.path)
@@ -35,14 +37,14 @@ export default function AppShell({ children }: AppShellProps) {
 
   return (
     // The sign-in photo runs under the status bar, so only signed-in pages keep clear of it
-    <View style={[styles.shell, signedIn && { paddingTop: insets.top }]}>
+    <View style={[styles.shell, signedIn && { paddingTop: insets.top }, isEvent && [styles.shellEvent, { paddingBottom: insets.bottom }]]}>
       <View style={styles.shellRow}>
         {signedIn && isDesktop && (
           <IconRail active={active} accountActive={pathname === '/account'} onNavigate={navigate} onOpenAccount={() => router.navigate('/account')} />
         )}
         <View style={styles.content}>{children}</View>
       </View>
-      {signedIn && !isDesktop && <PhoneTabBar active={active} bottomInset={insets.bottom} onNavigate={navigate} />}
+      {signedIn && !isDesktop && !isEvent && <PhoneTabBar active={active} bottomInset={insets.bottom} onNavigate={navigate} />}
     </View>
   )
 }

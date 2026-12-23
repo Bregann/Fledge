@@ -71,6 +71,53 @@ export const makeMapStyles = (theme: Theme) => StyleSheet.create({
     justifyContent: 'center',
   },
 
+  // Filters, which run off the edge of a narrow phone
+  filters: {
+    flexGrow: 0,
+    marginHorizontal: -16,
+  },
+  filterList: {
+    gap: 8,
+    paddingHorizontal: 16,
+  },
+  filter: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: theme.colours.border,
+    backgroundColor: theme.colours.surface,
+  },
+  filterOn: {
+    borderColor: theme.colours.text,
+    backgroundColor: theme.colours.text,
+  },
+  filterLabel: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 14,
+    color: theme.colours.text,
+  },
+  filterLabelOn: {
+    color: theme.colours.background,
+  },
+  noneShown: {
+    alignSelf: 'flex-start',
+    maxWidth: 440,
+    paddingHorizontal: 16,
+    paddingVertical: 11,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: theme.colours.border,
+    backgroundColor: theme.colours.surface,
+  },
+  noneShownText: {
+    fontFamily: theme.fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: theme.colours.text,
+  },
+
   // Pins
   pin: {
     width: 96,

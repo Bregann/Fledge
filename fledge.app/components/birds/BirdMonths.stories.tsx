@@ -16,7 +16,7 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: 'When to look at Fairburn Ings' })).toBeVisible()
-    await expect(canvas.getByText(/^Very likely in/)).toBeVisible()
+    await expect(canvas.getByText(/^Common here. Very likely in/)).toBeVisible()
   },
 }
 

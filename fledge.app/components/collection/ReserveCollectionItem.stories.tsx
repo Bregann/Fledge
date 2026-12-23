@@ -11,8 +11,8 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    await expect(canvas.getByText('31 of 70 birds')).toBeVisible()
-    await expect(canvas.getByText('6 trips')).toBeVisible()
+    await expect(canvas.getByText('31 of 70 birds, 6 trips')).toBeVisible()
+    await expect(canvas.getByText('Bronze. 4 more for silver')).toBeVisible()
     await userEvent.click(canvas.getByRole('button'))
     await expect(args.onPress).toHaveBeenCalledOnce()
   },

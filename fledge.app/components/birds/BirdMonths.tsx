@@ -1,4 +1,5 @@
 import MonthChart from '@/components/birds/MonthChart'
+import { describeRarity } from '@/helpers/game/rarityHelper'
 import { describeMonth } from '@/helpers/ui/likelihoodHelper'
 import { currentMonth } from '@/helpers/ui/monthHelper'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
@@ -20,7 +21,7 @@ export default function BirdMonths({ reserveName, monthlyFrequency, isSensitive 
     <View style={styles.section}>
       <View style={styles.sectionTitles}>
         <Text style={styles.sectionTitle} role="heading" aria-level={2}>{`When to look at ${reserveName}`}</Text>
-        <Text style={styles.sectionHint}>{describeMonth(monthlyFrequency, month, isSensitive)}</Text>
+        <Text style={styles.sectionHint}>{`${describeRarity(monthlyFrequency)}. ${describeMonth(monthlyFrequency, month, isSensitive)}`}</Text>
       </View>
       <View style={[styles.card, styles.chartCard]}>
         <MonthChart monthlyFrequency={monthlyFrequency} month={month} />

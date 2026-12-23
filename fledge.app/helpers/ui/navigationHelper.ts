@@ -11,8 +11,12 @@ export const navDestinations: { id: NavDestination, label: string, icon: IconNam
 /** The pages that belong to a tab without being on it: reserves and their birds are found on the map, and trips have the rest */
 const pagesOf: Partial<Record<NavDestination, RegExp>> = {
   map: /^\/(reserve|bird)\//,
-  trip: /^\/(identify|compare)$/,
+  trip: /^\/(identify|compare|found)$/,
+  collection: /^\/set\//,
 }
+
+/** The full blue page for a new bird, which has a phone's screen to itself */
+export const isEventPage = (pathname: string): boolean => pathname === '/found'
 
 /** Which navigation button to highlight for the current route, if any */
 export const activeDestination = (pathname: string): NavDestination | null => navDestinations

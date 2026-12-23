@@ -1,4 +1,5 @@
 import Icon, { IconName } from '@/components/common/Icon'
+import { eventColours } from '@/constants/theme'
 import { useTheme } from '@/context/themeContext'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { makeCommonStyles } from '@/styles/commonStyles'
@@ -7,8 +8,8 @@ import { ActivityIndicator, Pressable, StyleProp, Text, ViewStyle } from 'react-
 interface ButtonProps {
   label: string
   onPress: () => void
-  /** 'primary' is the page's one main action, 'soft' everything else */
-  variant?: 'primary' | 'soft'
+  /** 'primary' is the page's one main action, 'soft' everything else. The last two are for the full blue page */
+  variant?: 'primary' | 'soft' | 'event' | 'eventPlain'
   size?: 'medium' | 'large'
   icon?: IconName
   disabled?: boolean
@@ -19,8 +20,13 @@ interface ButtonProps {
 export default function Button({ label, onPress, variant = 'soft', size = 'medium', icon, disabled, loading, style }: ButtonProps) {
   const styles = useThemedStyles(makeCommonStyles)
   const { theme } = useTheme()
-  const isPrimary = variant === 'primary'
-  const labelColour = isPrimary ? theme.colours.onPrimary : theme.colours.link
+  const looks = {
+    primary: { button: styles.buttonPrimary, label: theme.colours.onPrimary },
+    soft: { button: styles.buttonSoft, label: theme.colours.link },
+    event: { button: styles.buttonEvent, label: eventColours.text },
+    eventPlain: { button: styles.buttonEventPlain, label: eventColours.background },
+  }
+  const labelColour = looks[variant].label
 
   return (
     <Pressable
@@ -30,7 +36,7 @@ export default function Button({ label, onPress, variant = 'soft', size = 'mediu
       style={({ pressed }) => [
         styles.button,
         size === 'large' && styles.buttonLarge,
-        isPrimary ? styles.buttonPrimary : styles.buttonSoft,
+        looks[variant].button,
         pressed && styles.pressed,
         (disabled || loading) && styles.disabled,
         style,

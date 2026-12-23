@@ -2,9 +2,9 @@ import { monthNames } from '@/helpers/ui/monthHelper'
 import { ReserveBirdDto } from '@/interfaces/api/birds/ReserveBirdDto'
 
 // Percentages of the month's most reported bird, which is on nearly every visit's list
-const VERY_LIKELY = 60
-const LIKELY = 30
-const POSSIBLE = 10
+export const VERY_LIKELY = 60
+export const LIKELY = 30
+export const POSSIBLE = 10
 
 // Nests are kept quiet in these months. The server leaves the records out
 const FIRST_BREEDING_MONTH = 2

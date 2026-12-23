@@ -17,8 +17,10 @@ export interface CollectionProgress {
 
 const rank: Record<FoundState, number> = { Heard: 1, Seen: 2, Photographed: 3 }
 
+export const isBetterState = (state: FoundState, than: FoundState): boolean => rank[state] > rank[than]
+
 const isBetter = (found: FoundBird, than: FoundBird | undefined): boolean => than === undefined
-  || rank[found.state] > rank[than.state]
+  || isBetterState(found.state, than.state)
   || (found.state === than.state && Date.parse(found.foundAt) < Date.parse(than.foundAt))
 
 /** Each bird once, by its code, as it was best found on these trips. Photos can be from other trips too */

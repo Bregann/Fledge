@@ -1,6 +1,9 @@
 import Button from '@/components/common/Button'
 import DeleteButton from '@/components/common/DeleteButton'
 import StateView from '@/components/common/StateView'
+import SetList from '@/components/game/SetList'
+import TripChanges from '@/components/game/TripChanges'
+import TripProgress from '@/components/game/TripProgress'
 import Page from '@/components/layout/Page'
 import PhotoGrid from '@/components/photos/PhotoGrid'
 import SendStatus from '@/components/trips/SendStatus'
@@ -9,10 +12,12 @@ import TripNotes from '@/components/trips/TripNotes'
 import UnsureList from '@/components/trips/UnsureList'
 import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
+import { summariseTrip } from '@/helpers/game/tripSummaryHelper'
 import { findNewBirds } from '@/helpers/trips/collectionHelper'
 import { canCarryOn, carryOnTrip, setNotes } from '@/helpers/trips/tripChanges'
 import { formatSpan } from '@/helpers/ui/dateHelper'
 import { notificationHelper } from '@/helpers/ui/notificationHelper'
+import { useCollected } from '@/hooks/game/useCollected'
 import { useWorkOut } from '@/hooks/trips/useWorkOut'
 import { useNames } from '@/hooks/ui/useNames'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
@@ -43,6 +48,7 @@ export default function TripDetailScreen() {
   const { birdName, reserveName } = useNames()
   const trip = trips.find((existing) => existing.id === id)
   const workOut = useWorkOut(trip)
+  const collected = useCollected(trip?.reserveId)
 
   if (trip === undefined) {
     return (
@@ -55,6 +61,8 @@ export default function TripDetailScreen() {
 
   const tripPhotos = photos.filter((photo) => photo.tripId === trip.id)
   const newBirds = findNewBirds(trip, trips)
+  const { before, after, changes, sets } = summariseTrip(trip, collected)
+  const openBird = (code: string) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })
   const isOpen = openTrip?.id === trip.id
   // Under way on another device counts too
   const isRecent = trip.endedAt === null || canCarryOn(trip)
@@ -81,16 +89,20 @@ export default function TripDetailScreen() {
   return (
     <Page title={describeBirds(trip.sightings.length, newBirds.length)} subtitle={`${reserveName(trip.reserveId)}, ${formatSpan(trip.startedAt, trip.endedAt)}`} kind="stack">
       <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
+      {/* No ring until it's known what there is to collect there */}
+      {trip.sightings.length > 0 && after.total > 0 && <TripProgress before={before} after={after} />}
+      <TripChanges changes={changes} birdName={birdName} onOpen={openBird} />
+      <SetList title="Seasonal sets" sets={sets} onSelect={(set) => router.push({ pathname: '/set/[code]', params: { code: set.code } })} />
+      <UnsureList unsure={trip.unsure} birdName={birdName} onSelect={workOut} />
       {trip.sightings.length > 0 && (
         <TripBirdGrid
           sightings={trip.sightings}
           photos={tripPhotos}
           newBirds={newBirds}
           birdName={birdName}
-          onOpen={(code) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })}
+          onOpen={openBird}
         />
       )}
-      <UnsureList unsure={trip.unsure} birdName={birdName} onSelect={workOut} />
       {tripPhotos.length > 0 && (
         <PhotoGrid title="Photos" photos={tripPhotos} caption={(photo) => birdName(photo.code)} onSelect={(photo) => router.push({ pathname: '/photo/[id]', params: { id: photo.id } })} />
       )}

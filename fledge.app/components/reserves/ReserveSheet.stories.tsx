@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import { expect, fn } from 'storybook/test'
 import { storyReserves } from '../../.storybook/world/reserves'
+import { storyProgress } from '../../.storybook/world/trips'
 import ReserveSheet from './ReserveSheet'
 
 const meta = {
@@ -22,4 +23,11 @@ export const Default: Story = {
   },
 }
 
-export const Dark: Story = { args: { item: { reserve: storyReserves[2], miles: null } }, globals: { theme: 'dark', viewport: { value: 'phone' } } }
+export const Started: Story = {
+  args: { progress: storyProgress(31) },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Bronze. 4 more for silver')).toBeVisible()
+  },
+}
+
+export const Dark: Story = { args: { item: { reserve: storyReserves[2], miles: null }, progress: storyProgress(31) }, globals: { theme: 'dark', viewport: { value: 'phone' } } }

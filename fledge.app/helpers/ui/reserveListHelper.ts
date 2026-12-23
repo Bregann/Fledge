@@ -8,6 +8,30 @@ export interface ListedReserve {
   miles: number | null
 }
 
+export interface ReserveFilter {
+  visits: 'all' | 'started' | 'notVisited'
+  /** Within a day trip of where they are */
+  isNearby: boolean
+}
+
+export const NEARBY_MILES = 25
+
+export const everyReserve: ReserveFilter = { visits: 'all', isNearby: false }
+
+/** `started` has the ids of the reserves they've been to */
+export const filterReserves = (reserves: ReserveSummaryDto[], { visits, isNearby }: ReserveFilter, started: ReadonlySet<number>, position: LngLat | null): ReserveSummaryDto[] => reserves
+  .filter(({ id }) => visits === 'all' || started.has(id) === (visits === 'started'))
+  .filter(({ longitude, latitude }) => !isNearby || position === null || milesBetween(position, [longitude, latitude]) <= NEARBY_MILES)
+
+/** What to say when a filter leaves nothing */
+export const describeNoReserves = ({ visits, isNearby }: ReserveFilter): string => {
+  if (visits === 'started') {
+    return isNearby ? `You haven't been to a reserve within ${NEARBY_MILES} miles yet.` : "You haven't been to a reserve yet. Start a trip at one and it shows here."
+  }
+
+  return visits === 'notVisited' ? "You've been to every reserve here!" : `There are no reserves within ${NEARBY_MILES} miles of you.`
+}
+
 // So "st aidans" finds "St Aidan's"
 const simplify = (text: string) => text.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim()
 

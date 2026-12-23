@@ -36,3 +36,11 @@ export const NoneFound: Story = { args: { items: [], search: 'puffin' } }
 export const NotImported: Story = { args: { items: [] } }
 
 export const Dark: Story = { args: { items: listReserves(storyReserves, '', [-1.55, 53.8]) }, globals: { theme: 'dark' } }
+
+/** A filter on the map left none */
+export const NoneForFilter: Story = {
+  args: { items: [], emptyMessage: "You've been to every reserve here!" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText("You've been to every reserve here!")).toBeVisible()
+  },
+}

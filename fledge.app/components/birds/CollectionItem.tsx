@@ -1,12 +1,16 @@
 import BirdPhoto from '@/components/birds/BirdPhoto'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { FoundBird } from '@/interfaces/FoundBird'
-import { ReserveBirdDto } from '@/interfaces/api/birds/ReserveBirdDto'
 import { makeBirdStyles } from '@/styles/birdStyles'
 import { Pressable, Text } from 'react-native'
 
+export interface CollectionBird {
+  code: string
+  name: string
+}
+
 interface CollectionItemProps {
-  bird: ReserveBirdDto
+  bird: CollectionBird
   /** Undefined for one still to find */
   found: FoundBird | undefined
   width: number
