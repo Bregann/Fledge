@@ -1,0 +1,40 @@
+# Example stack: the API, the web app and Postgres. Build the images first:
+#   docker build -f Dockerfile.api -t fledgeapi .
+#   docker build -f Dockerfile.web --build-arg API_URL=https://fledge-api.example.com -t fledgeweb .
+# The database is created and migrated on first start. The API then stops until its settings are in the
+# EnvironmentalSettings table: WebAppUrl (the web app's address, for CORS), HangfireUsername and HangfirePassword.
+# Put a reverse proxy with HTTPS in front of both: sign-in cookies are only sent over HTTPS, and the two addresses must be
+# subdomains of the same domain.
+services:
+  fledgeapi:
+    image: fledgeapi
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      FledgeConnString: "Host=postgres;Database=fledge;Username=fledge;Password=change-me"
+      JwtKey: "replace-with-a-random-string-of-at-least-32-characters"
+      JwtValidIssuer: "https://fledge.example.com"
+      JwtValidAudience: "fledge"
+      # Optional: a Seq server for the logs
+      # SeqUrl: "http://seq:5341"
+    volumes:
+      - ./logs:/app/Logs
+    depends_on:
+      - postgres
+
+  fledgeweb:
+    image: fledgeweb
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: fledge
+      POSTGRES_USER: fledge
+      POSTGRES_PASSWORD: change-me
+    volumes:
+      - ./postgres:/var/lib/postgresql/data

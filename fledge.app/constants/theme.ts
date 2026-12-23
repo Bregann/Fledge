@@ -1,0 +1,89 @@
+/**
+ * Every colour in the app lives in this file. They come from the design canvas and the tokens in docs/BRIEF.md.
+ * Light is the default, so it can be read outdoors in daylight.
+ */
+
+export type ThemeName = 'light' | 'dark'
+
+/** What someone picks: a fixed theme, or whichever one their device is using */
+export type ThemePreference = ThemeName | 'system'
+
+interface ThemeColours {
+  background: string
+  /** Cards, sheets, fields and the navigation */
+  surface: string
+  text: string
+  muted: string
+  border: string
+  /** Text field outlines, which need more contrast than a card's edge */
+  fieldBorder: string
+  /** River blue: main buttons */
+  primary: string
+  onPrimary: string
+  /** Links, the selected tab and anything else coloured on the page rather than filled */
+  link: string
+  /** Behind the selected navigation button and quiet buttons */
+  primarySoft: string
+  /** A bird you've seen: the solid ring */
+  seen: string
+  /** Segmented controls */
+  segmentTrack: string
+  segmentSelected: string
+  error: string
+}
+
+export const themeColours: Record<ThemeName, ThemeColours> = {
+  light: {
+    background: '#E9F0F2',
+    surface: '#FFFFFF',
+    text: '#0E1F26',
+    muted: '#465D66',
+    border: '#C6D4D9',
+    fieldBorder: '#8CA2AB',
+    primary: '#00587A',
+    onPrimary: '#FFFFFF',
+    link: '#00587A',
+    primarySoft: '#D5E6ED',
+    seen: '#00587A',
+    segmentTrack: '#D3DFE4',
+    segmentSelected: '#FFFFFF',
+    error: '#A8201A',
+  },
+  dark: {
+    background: '#0A181F',
+    surface: '#13272F',
+    text: '#E6F0F3',
+    muted: '#A3B8C0',
+    border: '#2A424C',
+    fieldBorder: '#6F8791',
+    primary: '#006389',
+    onPrimary: '#FFFFFF',
+    link: '#7CC7E3',
+    primarySoft: '#1C3B49',
+    seen: '#4FB0D6',
+    segmentTrack: '#1C333D',
+    segmentSelected: '#3A5661',
+    error: '#FF9B92',
+  },
+}
+
+export const fonts = {
+  heading: 'FamiljenGrotesk_700Bold',
+  body: 'Figtree_400Regular',
+  bodyMedium: 'Figtree_500Medium',
+  bodySemiBold: 'Figtree_600SemiBold',
+  bodyBold: 'Figtree_700Bold',
+}
+
+export interface Theme {
+  name: ThemeName
+  colours: ThemeColours
+  fonts: typeof fonts
+}
+
+export const defaultThemePreference: ThemePreference = 'light'
+
+export const themes: Record<ThemeName, Theme> = {
+  light: { name: 'light', colours: themeColours.light, fonts },
+  dark: { name: 'dark', colours: themeColours.dark, fonts },
+}

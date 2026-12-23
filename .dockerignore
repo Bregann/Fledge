@@ -1,0 +1,14 @@
+**/bin
+**/obj
+**/node_modules
+**/dist
+**/.expo
+**/.vs
+**/.vscode
+**/*.user
+.git
+.github
+docs
+Fledge.Tests
+fledge.app/android
+fledge.app/ios

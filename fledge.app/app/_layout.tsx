@@ -1,0 +1,100 @@
+// Per-weight imports so only these TTFs end up in the bundle
+import { FamiljenGrotesk_700Bold } from '@expo-google-fonts/familjen-grotesk/700Bold'
+import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular'
+import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium'
+import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold'
+import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useFonts } from 'expo-font'
+import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
+
+import ToastHost from '@/components/common/ToastHost'
+import AppShell from '@/components/layout/AppShell'
+import { AuthProvider, useAuth } from '@/context/authContext'
+import { ThemeProvider, useTheme } from '@/context/themeContext'
+import { isUnreachableError } from '@/helpers/api/apiClient'
+import { useResponsive } from '@/hooks/ui/useResponsive'
+
+export { ErrorBoundary } from 'expo-router'
+
+SplashScreen.preventAutoHideAsync()
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60 * 1000,
+      // No answer from the server isn't tried again, so the page says so straight away
+      retry: (failureCount, error) => failureCount < 1 && !isUnreachableError(error),
+      refetchOnWindowFocus: false,
+    },
+  },
+})
+
+export default function RootLayout() {
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <QueryClientProvider client={queryClient}>
+        <ThemeProvider>
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
+  )
+}
+
+function RootNavigator() {
+  const { theme, isLoaded } = useTheme()
+  const { user, isLoading } = useAuth()
+  const { isDesktop } = useResponsive()
+  const [fontsLoaded, fontError] = useFonts({
+    FamiljenGrotesk_700Bold,
+    Figtree_400Regular,
+    Figtree_500Medium,
+    Figtree_600SemiBold,
+    Figtree_700Bold,
+  })
+
+  // Fall back to system fonts rather than hang on the splash screen if a font fails
+  const ready = isLoaded && !isLoading && (fontsLoaded || fontError !== null)
+  const signedIn = user !== null
+
+  useEffect(() => {
+    if (ready) {
+      SplashScreen.hideAsync()
+    }
+  }, [ready])
+
+  if (!ready) {
+    return null
+  }
+
+  return (
+    <>
+      <AppShell>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: theme.colours.background },
+            animation: isDesktop ? 'none' : 'default',
+          }}
+        >
+          <Stack.Protected guard={signedIn}>
+            <Stack.Screen name="(tabs)" options={{ title: 'Fledge' }} />
+            <Stack.Screen name="(stack)/account" options={{ title: 'Account' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!signedIn}>
+            <Stack.Screen name="(auth)/login" options={{ title: 'Sign in to Fledge' }} />
+          </Stack.Protected>
+        </Stack>
+      </AppShell>
+      <ToastHost />
+      <StatusBar style={theme.name === 'dark' ? 'light' : 'dark'} />
+    </>
+  )
+}
