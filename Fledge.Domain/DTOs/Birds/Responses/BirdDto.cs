@@ -1,3 +1,5 @@
+using Fledge.Domain.Enums;
+
 namespace Fledge.Domain.DTOs.Birds.Responses
 {
     public class BirdDto
@@ -10,5 +12,10 @@ namespace Fledge.Domain.DTOs.Birds.Responses
 
         /// <summary>Left out of the lists from March to August, to keep its nests safe</summary>
         public required bool IsSensitive { get; set; }
+
+        public required List<BirdSize> Sizes { get; set; }
+        public required List<BirdColour> Colours { get; set; }
+        public required List<BirdPlace> Places { get; set; }
+        public required List<BirdAction> Actions { get; set; }
     }
 }

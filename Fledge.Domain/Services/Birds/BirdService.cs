@@ -1,13 +1,14 @@
 using Fledge.Domain.Database.Context;
 using Fledge.Domain.DTOs.Birds.Responses;
 using Fledge.Domain.Interfaces.Api.Birds;
+using Fledge.Domain.Interfaces.Helpers.Birds;
 using Fledge.Domain.Results;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fledge.Domain.Services.Birds
 {
-    public class BirdService(AppDbContext context, IBackgroundJobClient backgroundJobClient) : IBirdService
+    public class BirdService(AppDbContext context, ILookalikeListHelper lookalikeListHelper, IBackgroundJobClient backgroundJobClient) : IBirdService
     {
         /// <summary>By then the last try has either worked or been given up on</summary>
         private const int AskAgainAfterMinutes = 10;
@@ -62,11 +63,15 @@ namespace Fledge.Domain.Services.Birds
                     ScientificName = species.ScientificName,
                     Tip = species.Tip,
                     Description = species.Description,
-                    IsSensitive = species.IsSensitive
+                    IsSensitive = species.IsSensitive,
+                    Sizes = species.Sizes,
+                    Colours = species.Colours,
+                    Places = species.Places,
+                    Actions = species.Actions
                 })
                 .ToListAsync();
 
-            return new GetBirdsDto { Birds = birds };
+            return new GetBirdsDto { Birds = birds, Lookalikes = lookalikeListHelper.GetListedLookalikes() };
         }
 
         public async Task<GetBirdDatasetsDto> GetBirdDatasets()

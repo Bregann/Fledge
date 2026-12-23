@@ -1,3 +1,4 @@
+using Fledge.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -37,5 +38,11 @@ namespace Fledge.Domain.Database.Models
         /// <summary>Its nests need keeping quiet, so the lists leave it out from March to August</summary>
         [Required]
         public bool IsSensitive { get; set; }
+
+        // What someone might have noticed about it
+        public List<BirdSize> Sizes { get; set; } = [];
+        public List<BirdColour> Colours { get; set; } = [];
+        public List<BirdPlace> Places { get; set; } = [];
+        public List<BirdAction> Actions { get; set; } = [];
     }
 }

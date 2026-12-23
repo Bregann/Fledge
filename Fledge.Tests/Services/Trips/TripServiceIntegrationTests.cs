@@ -151,6 +151,48 @@ namespace Fledge.Tests.Services.Trips
         }
 
         [Test]
+        public async Task SaveTrip_UnsureSightings_AreKeptUntilTheyreSettled()
+        {
+            var request = CreateRequest();
+            var between = Unsure("robin", "coot");
+            between.Size = BirdSize.Robin;
+            between.Colours = [BirdColour.Brown];
+            request.Unsure = [between, Unsure()];
+
+            var saved = (await _tripService.SaveTrip(request)).Value!;
+
+            Assert.That(saved.Unsure.Select(unsure => unsure.Id), Is.EquivalentTo(request.Unsure.Select(unsure => unsure.Id)));
+            var kept = saved.Unsure.Single(unsure => unsure.Id == between.Id);
+            Assert.That(kept.Candidates, Is.EqualTo(new[] { "robin", "coot" }));
+            Assert.That(kept.Size, Is.EqualTo(BirdSize.Robin));
+            Assert.That(kept.Colours, Is.EqualTo(new[] { BirdColour.Brown }));
+            Assert.That(kept.Place, Is.Null);
+
+            DbContext.ChangeTracker.Clear();
+            request.ChangedAt = Started.AddMinutes(10);
+            request.Sightings = [Sighting("robin", 1)];
+            request.Unsure = [request.Unsure[1]];
+            var settled = (await _tripService.SaveTrip(request)).Value!;
+
+            Assert.That(settled.Unsure.Select(unsure => unsure.Id), Is.EqualTo(new[] { request.Unsure[0].Id }));
+            Assert.That(await DbContext.UnsureSightings.CountAsync(), Is.EqualTo(1));
+        }
+
+        [Test]
+        public async Task SaveTrip_BadUnsureSighting_Fails()
+        {
+            var unknownBird = CreateRequest();
+            unknownBird.Unsure = [Unsure("dodo")];
+            var repeated = CreateRequest();
+            var unsure = Unsure();
+            repeated.Unsure = [unsure, unsure];
+
+            Assert.That((await _tripService.SaveTrip(unknownBird)).Error, Is.EqualTo("One of those birds isn't in Fledge"));
+            Assert.That((await _tripService.SaveTrip(repeated)).Error, Is.EqualTo("Each bird you're not sure of needs its own id"));
+            Assert.That(await DbContext.Trips.AnyAsync(), Is.False);
+        }
+
+        [Test]
         public async Task SaveTrip_NoId_Fails()
         {
             var request = CreateRequest();
@@ -246,6 +288,20 @@ namespace Fledge.Tests.Services.Trips
                 Notes = "",
                 ChangedAt = Started,
                 Sightings = [.. sightings]
+            };
+        }
+
+        private static SaveUnsureSightingRequest Unsure(params string[] candidates)
+        {
+            return new SaveUnsureSightingRequest
+            {
+                Id = Guid.NewGuid(),
+                FoundAt = Started.AddMinutes(5),
+                Size = null,
+                Place = null,
+                Action = null,
+                Colours = [],
+                Candidates = [.. candidates]
             };
         }
 

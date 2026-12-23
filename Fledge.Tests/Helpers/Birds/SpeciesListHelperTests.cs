@@ -33,5 +33,20 @@ namespace Fledge.Tests.Helpers.Birds
             Assert.That(_species.Select(species => species.Tip.Length), Has.All.InRange(1, 45));
             Assert.That(_species.Select(species => species.Description.Length), Has.All.InRange(1, 400));
         }
+
+        [Test]
+        public void GetListedSpecies_WhatToNotice_IsFilledInOnce()
+        {
+            using (Assert.EnterMultipleScope())
+            {
+                foreach (var species in _species)
+                {
+                    Assert.That(species.Sizes, Is.Unique.And.Count.InRange(1, 2), species.Code);
+                    Assert.That(species.Colours, Is.Unique.And.Not.Empty, species.Code);
+                    Assert.That(species.Places, Is.Unique.And.Not.Empty, species.Code);
+                    Assert.That(species.Actions, Is.Unique.And.Not.Empty, species.Code);
+                }
+            }
+        }
     }
 }

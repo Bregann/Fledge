@@ -1,0 +1,531 @@
+[
+  {"first": "tufted-duck", "second": "goldeneye", "note": "Both dive, and both have yellow eyes. These are the males; the females are brown.", "checks": [
+    {"what": "The face", "first": "All dark, with a tuft hanging off the back", "second": "A round white spot between eye and bill"},
+    {"what": "Body", "first": "Black, with one clean white panel on the side", "second": "Mostly white, with black lines on the back"},
+    {"what": "Bill", "first": "Pale blue-grey with a black tip", "second": "Short and dark"}
+  ]},
+  {"first": "tufted-duck", "second": "scaup", "note": "Scaup are mostly on the coast in winter. Look twice at one inland.", "checks": [
+    {"what": "The back", "first": "Plain black on the male", "second": "Pale grey on the male"},
+    {"what": "Head", "first": "A tuft at the back", "second": "Smooth and round, with no tuft"},
+    {"what": "Female", "first": "Little or no white round the bill", "second": "A broad white patch round the bill"}
+  ]},
+  {"first": "pochard", "second": "wigeon", "note": "Both have a red-brown head and a grey body.", "checks": [
+    {"what": "Forehead", "first": "Red-brown all over", "second": "A creamy yellow blaze up the middle"},
+    {"what": "What it does", "first": "Dives", "second": "Grazes on grass and dabbles, never dives"},
+    {"what": "Breast", "first": "Black", "second": "Pink"}
+  ]},
+  {"first": "goosander", "second": "red-breasted-merganser", "note": "Females are the hard ones: both have a brown head and a grey body.", "checks": [
+    {"what": "Where the brown neck ends", "first": "A clean, sharp line against a white throat", "second": "Blurs into the grey breast"},
+    {"what": "Crest", "first": "Smooth and drooping", "second": "Two untidy spikes"},
+    {"what": "Where", "first": "Rivers and lakes", "second": "Mostly the sea and sea lochs"}
+  ]},
+  {"first": "mallard", "second": "gadwall", "note": "Females are very alike.", "checks": [
+    {"what": "The wing patch", "first": "Blue, edged with white", "second": "Small and white, often showing as a square"},
+    {"what": "Bill", "first": "Orange with a dark smudge", "second": "Dark, with a neat orange line along the side"},
+    {"what": "Male", "first": "Green head", "second": "Grey all over, with a black rear"}
+  ]},
+  {"first": "teal", "second": "garganey", "note": "Garganey are summer visitors, so a small duck in winter is almost always a teal.", "checks": [
+    {"what": "Male's head", "first": "Chestnut with a green patch", "second": "Brown with a bold white stripe"},
+    {"what": "Female's face", "first": "Plain, with a pale streak beside the tail", "second": "Strongly striped, with a pale spot by the bill"}
+  ]},
+  {"first": "coot", "second": "moorhen", "checks": [
+    {"what": "The bill", "first": "White, running up onto the forehead", "second": "Red with a yellow tip"},
+    {"what": "Side", "first": "Plain black", "second": "A line of white dashes"},
+    {"what": "Tail", "first": "Rounded, held low", "second": "Flicks up to show white underneath"}
+  ]},
+  {"first": "mute-swan", "second": "whooper-swan", "note": "Whooper swans are only here in winter.", "checks": [
+    {"what": "The bill", "first": "Orange, with a black knob at the top", "second": "Yellow and black, with no knob"},
+    {"what": "Neck", "first": "Usually held in a curve", "second": "Usually held straight up"},
+    {"what": "Sound", "first": "Mostly quiet; its wings hum in flight", "second": "Loud, bugling calls"}
+  ]},
+  {"first": "whooper-swan", "second": "bewicks-swan", "note": "Both are winter visitors, often in the same field.", "checks": [
+    {"what": "The yellow on the bill", "first": "A long wedge that reaches past the nostril", "second": "A shorter, rounded patch"},
+    {"what": "Size", "first": "Nearly as big as a mute swan", "second": "Clearly smaller, with a shorter neck"}
+  ]},
+  {"first": "greylag-goose", "second": "pink-footed-goose", "checks": [
+    {"what": "The bill", "first": "Big and all orange", "second": "Small and dark, with a pink band"},
+    {"what": "Head", "first": "Pale, much like the neck", "second": "Dark brown, darker than the body"}
+  ]},
+  {"first": "greylag-goose", "second": "white-fronted-goose", "checks": [
+    {"what": "The face", "first": "Plain, with a big orange bill", "second": "White round the base of the bill"},
+    {"what": "Belly", "first": "Plain, or a few dark spots", "second": "Bold black bars"},
+    {"what": "Legs", "first": "Pink", "second": "Orange"}
+  ]},
+  {"first": "canada-goose", "second": "barnacle-goose", "checks": [
+    {"what": "The face", "first": "Black, with a white strap under the chin", "second": "Nearly all white"},
+    {"what": "Body", "first": "Brown", "second": "Grey, with dark bars"},
+    {"what": "Size", "first": "Big", "second": "Small and neat"}
+  ]},
+  {"first": "barnacle-goose", "second": "brent-goose", "checks": [
+    {"what": "The face", "first": "Nearly all white", "second": "All black"},
+    {"what": "Neck", "first": "Black, down over the breast", "second": "Black, with a small white mark on the side"},
+    {"what": "Where", "first": "Grassland, often inland", "second": "Coasts and estuaries"}
+  ]},
+  {"first": "cormorant", "second": "shag", "checks": [
+    {"what": "The forehead", "first": "Slopes gently into the bill", "second": "Rises steeply above the bill"},
+    {"what": "Bill", "first": "Thick, with a hooked tip", "second": "Thin and neat"},
+    {"what": "Face", "first": "White round the chin and cheek", "second": "Yellow only at the corner of the bill"},
+    {"what": "Where", "first": "Coast and inland water", "second": "The sea, hardly ever inland"}
+  ]},
+  {"first": "grey-heron", "second": "common-crane", "checks": [
+    {"what": "In flight", "first": "Neck pulled back into the shoulders", "second": "Neck stretched straight out"},
+    {"what": "Head", "first": "White with a black stripe", "second": "Black and white, with a red patch on top"},
+    {"what": "Rear", "first": "Neat", "second": "A drooping bush of feathers"}
+  ]},
+  {"first": "little-egret", "second": "great-white-egret", "checks": [
+    {"what": "Size", "first": "Like a big gull", "second": "As tall as a grey heron"},
+    {"what": "Bill", "first": "Black all year", "second": "Yellow for most of the year"},
+    {"what": "Feet", "first": "Bright yellow", "second": "Dark"}
+  ]},
+  {"first": "little-egret", "second": "cattle-egret", "checks": [
+    {"what": "The bill", "first": "Long, thin and black", "second": "Short and yellow"},
+    {"what": "Shape", "first": "Slim, with a long neck", "second": "Stocky, often hunched"},
+    {"what": "Where", "first": "In or beside water", "second": "In fields, often round the feet of cattle"}
+  ]},
+  {"first": "great-crested-grebe", "second": "red-necked-grebe", "note": "In summer both have rusty colours, but the red neck is plain then.", "checks": [
+    {"what": "The bill", "first": "Pink", "second": "Dark, with a yellow base"},
+    {"what": "Eye in winter", "first": "White between the eye and the black cap", "second": "The dark cap comes down to the eye"},
+    {"what": "Neck", "first": "Long, thin and white in front", "second": "Shorter and dusky"}
+  ]},
+  {"first": "little-grebe", "second": "black-necked-grebe", "note": "In winter plumage.", "checks": [
+    {"what": "Colour", "first": "Brown and buff", "second": "Black and white"},
+    {"what": "Eye", "first": "Dark", "second": "Bright red"}
+  ]},
+  {"first": "black-necked-grebe", "second": "slavonian-grebe", "note": "In winter plumage.", "checks": [
+    {"what": "The cheeks", "first": "Dusky and smudged below the eye", "second": "Clean white, sharply cut off from the black cap"},
+    {"what": "Head", "first": "Steep forehead, peaked crown", "second": "Flat on top"},
+    {"what": "Bill", "first": "Tilts up a little", "second": "Straight, with a pale tip"}
+  ]},
+  {"first": "red-throated-diver", "second": "great-northern-diver", "note": "In winter plumage.", "checks": [
+    {"what": "The bill", "first": "Slim, and held tilted up", "second": "Heavy, like a dagger"},
+    {"what": "Head", "first": "Small and rounded", "second": "Big, with a bump on the forehead"},
+    {"what": "Back", "first": "Pale grey, finely spotted white", "second": "Dark, with pale scales on young birds"}
+  ]},
+  {"first": "red-throated-diver", "second": "black-throated-diver", "note": "In winter plumage.", "checks": [
+    {"what": "The side at the waterline", "first": "No white patch at the back", "second": "A clear white patch at the back"},
+    {"what": "Bill", "first": "Tilted upwards", "second": "Straight"},
+    {"what": "Face", "first": "White reaches round the eye", "second": "Dark down to the eye"}
+  ]},
+  {"first": "sparrowhawk", "second": "kestrel", "checks": [
+    {"what": "How it hunts", "first": "Dashes low along hedges, or flaps then glides", "second": "Hangs in one spot over grass"},
+    {"what": "Wings", "first": "Short and blunt", "second": "Long and pointed"},
+    {"what": "Underneath", "first": "Fine bars across", "second": "Dark streaks and spots running down"}
+  ]},
+  {"first": "peregrine", "second": "hobby", "checks": [
+    {"what": "Shape", "first": "Heavy chest, broad at the shoulder", "second": "Slim, with long wings like a big swift"},
+    {"what": "Under the tail", "first": "White with bars", "second": "Rusty red \"trousers\""},
+    {"what": "When", "first": "All year", "second": "Late April to October"}
+  ]},
+  {"first": "kestrel", "second": "merlin", "checks": [
+    {"what": "Size", "first": "Like a jackdaw, with a long tail", "second": "Small, hardly longer than a blackbird"},
+    {"what": "How it flies", "first": "Hovers", "second": "Fast and low, never hangs in one spot for long"},
+    {"what": "Back", "first": "Chestnut with black spots", "second": "Blue-grey on males, dark brown on females"}
+  ]},
+  {"first": "buzzard", "second": "red-kite", "checks": [
+    {"what": "The tail", "first": "Short, and spread like a fan", "second": "Long and forked, twisting as it turns"},
+    {"what": "Wings", "first": "Broad, held in a shallow V", "second": "Long and bent, with white patches underneath"},
+    {"what": "Sound", "first": "A cat-like mew", "second": "A wavering whistle"}
+  ]},
+  {"first": "marsh-harrier", "second": "hen-harrier", "note": "Females are the hard ones: both are brown.", "checks": [
+    {"what": "The rump", "first": "Brown like the back", "second": "A bright white band"},
+    {"what": "Head", "first": "Female has a creamy yellow crown", "second": "Female has a streaky, owl-like face"},
+    {"what": "Male", "first": "Brown, grey and black", "second": "Pale grey with black wingtips"}
+  ]},
+  {"first": "marsh-harrier", "second": "buzzard", "checks": [
+    {"what": "The wings when gliding", "first": "Held up in a clear V", "second": "Held in a shallow V, or flat"},
+    {"what": "Tail", "first": "Long and narrow", "second": "Short and wide"},
+    {"what": "Where", "first": "Low over reeds", "second": "Circling high, or sitting on a post"}
+  ]},
+  {"first": "barn-owl", "second": "short-eared-owl", "checks": [
+    {"what": "The face", "first": "White and heart-shaped, with black eyes", "second": "Buff, with yellow eyes in dark patches"},
+    {"what": "Underneath", "first": "Pure white", "second": "Streaked, with black wingtips"},
+    {"what": "When", "first": "Dusk, sometimes by day in winter", "second": "Often in daylight"}
+  ]},
+  {"first": "tawny-owl", "second": "little-owl", "checks": [
+    {"what": "Size", "first": "As big as a woodpigeon", "second": "Hardly bigger than a starling"},
+    {"what": "Eyes", "first": "Black", "second": "Yellow, under a frown"},
+    {"what": "When", "first": "Only at night, as a rule", "second": "Often sits out by day"}
+  ]},
+  {"first": "lapwing", "second": "golden-plover", "note": "They often share a field in winter.", "checks": [
+    {"what": "In flight", "first": "Broad, rounded, black and white wings", "second": "Narrow, pointed wings"},
+    {"what": "Head", "first": "A long thin crest", "second": "Round, with no crest"},
+    {"what": "Back", "first": "Dark green", "second": "Spangled gold and black"}
+  ]},
+  {"first": "golden-plover", "second": "grey-plover", "checks": [
+    {"what": "In flight, under the wing", "first": "White \"armpits\"", "second": "Black \"armpits\""},
+    {"what": "Back", "first": "Gold and brown", "second": "Silver-grey"},
+    {"what": "Where", "first": "Fields and moors, in flocks", "second": "Muddy coasts, usually spread out"}
+  ]},
+  {"first": "ringed-plover", "second": "sanderling", "checks": [
+    {"what": "The breast", "first": "One black band", "second": "Clean white, in winter"},
+    {"what": "How it feeds", "first": "Runs, stops, tips forward", "second": "Runs in and out with each wave"},
+    {"what": "Legs", "first": "Orange", "second": "Black"}
+  ]},
+  {"first": "curlew", "second": "whimbrel", "note": "Whimbrels mostly pass through in April, May and late summer.", "checks": [
+    {"what": "The head", "first": "Plain and streaky", "second": "Dark stripes, with a pale line over the eye"},
+    {"what": "Bill", "first": "Very long, and evenly curved", "second": "Shorter, with a bend towards the tip"},
+    {"what": "Sound", "first": "\"Cur-lee\" and a bubbling song", "second": "Seven quick whistles"}
+  ]},
+  {"first": "black-tailed-godwit", "second": "bar-tailed-godwit", "checks": [
+    {"what": "In flight", "first": "Broad white wing stripe and a black tail", "second": "No wing stripe, and a barred tail"},
+    {"what": "Bill", "first": "Straight", "second": "Tilts up slightly"},
+    {"what": "Winter back", "first": "Plain grey", "second": "Streaky, like a curlew's"},
+    {"what": "Legs", "first": "Long, with a lot showing above the knee", "second": "Shorter"}
+  ]},
+  {"first": "redshank", "second": "greenshank", "checks": [
+    {"what": "The legs", "first": "Orange-red", "second": "Dull green"},
+    {"what": "Bill", "first": "Straight, with a red base", "second": "Slightly upturned and grey"},
+    {"what": "In flight", "first": "White along the back of the wing", "second": "Dark wings, with a white wedge up the back"}
+  ]},
+  {"first": "redshank", "second": "spotted-redshank", "checks": [
+    {"what": "The wing in flight", "first": "A broad white back edge", "second": "No white edge"},
+    {"what": "Bill", "first": "Shorter, with red at the base above and below", "second": "Long and fine, with red only on the lower half"},
+    {"what": "Winter look", "first": "Grey-brown and dull", "second": "Pale grey, with a clear white eyebrow"}
+  ]},
+  {"first": "redshank", "second": "ruff", "checks": [
+    {"what": "The legs", "first": "Bright orange-red", "second": "Orange, yellow or greenish"},
+    {"what": "Back", "first": "Plain or finely spotted", "second": "Neatly scaled, with pale edges"},
+    {"what": "Bill", "first": "Straight, with a red base", "second": "Shorter and slightly drooped"}
+  ]},
+  {"first": "green-sandpiper", "second": "common-sandpiper", "checks": [
+    {"what": "In flight", "first": "Black and white, like a big house martin", "second": "Brown, on stiff flicking wings"},
+    {"what": "The white by the shoulder", "first": "None; the dark breast ends straight", "second": "A white hook in front of the wing"},
+    {"what": "What it does", "first": "Bobs now and then", "second": "Bobs its tail nonstop"}
+  ]},
+  {"first": "green-sandpiper", "second": "wood-sandpiper", "checks": [
+    {"what": "The back", "first": "Dark, with fine spots", "second": "Boldly speckled with white"},
+    {"what": "Eyebrow", "first": "Short, stops at the eye", "second": "Long, runs well past the eye"},
+    {"what": "Legs", "first": "Dark green", "second": "Yellowish"}
+  ]},
+  {"first": "dunlin", "second": "sanderling", "checks": [
+    {"what": "Colour in winter", "first": "Grey-brown, with a dusky breast", "second": "Very pale grey and white"},
+    {"what": "Bill", "first": "Long, drooping at the tip", "second": "Short and straight"},
+    {"what": "How it feeds", "first": "Head down, probing the mud", "second": "Runs in and out with the waves"}
+  ]},
+  {"first": "dunlin", "second": "knot", "checks": [
+    {"what": "Size", "first": "Starling-sized", "second": "Clearly bigger and plumper"},
+    {"what": "Bill", "first": "Long, drooping at the tip", "second": "Short and straight"},
+    {"what": "Legs", "first": "Black", "second": "Greenish"}
+  ]},
+  {"first": "dunlin", "second": "curlew-sandpiper", "note": "Curlew sandpipers mostly turn up in late summer and autumn.", "checks": [
+    {"what": "The rump in flight", "first": "Dark line down the middle", "second": "All white"},
+    {"what": "Shape", "first": "Dumpy", "second": "Taller, with a longer neck and legs"},
+    {"what": "Bill", "first": "Slight droop", "second": "Longer, with an even curve"}
+  ]},
+  {"first": "dunlin", "second": "little-stint", "checks": [
+    {"what": "Size", "first": "Starling-sized", "second": "No bigger than a sparrow"},
+    {"what": "Bill", "first": "Long, drooping at the tip", "second": "Short and straight"},
+    {"what": "Back", "first": "Fairly plain", "second": "Two pale lines making a V, on young birds"}
+  ]},
+  {"first": "snipe", "second": "jack-snipe", "checks": [
+    {"what": "The bill", "first": "Very long, about twice the head", "second": "Not much longer than the head"},
+    {"what": "When disturbed", "first": "Zigzags away, calling", "second": "Waits until you nearly step on it, then flies a short way in silence"},
+    {"what": "Feeding", "first": "Probes steadily", "second": "Bounces up and down"}
+  ]},
+  {"first": "snipe", "second": "woodcock", "checks": [
+    {"what": "Where", "first": "Wet, open ground", "second": "Woods, and fields at night"},
+    {"what": "Head", "first": "Stripes running along it", "second": "Bars running across it"},
+    {"what": "Shape", "first": "Slim, with a very long bill", "second": "Fat, with broad, rounded wings"}
+  ]},
+  {"first": "black-headed-gull", "second": "common-gull", "note": "In winter, when the black-headed gull has no hood.", "checks": [
+    {"what": "The head", "first": "White, with one dark spot behind the eye", "second": "Streaked with grey-brown"},
+    {"what": "Legs", "first": "Red", "second": "Greenish yellow"},
+    {"what": "Wing in flight", "first": "A white flash along the front edge", "second": "Black tips with big white spots"}
+  ]},
+  {"first": "black-headed-gull", "second": "mediterranean-gull", "checks": [
+    {"what": "The wingtips", "first": "Black edges", "second": "Pure white"},
+    {"what": "Summer hood", "first": "Chocolate brown, not reaching the back of the head", "second": "Jet black, right down the neck"},
+    {"what": "Bill", "first": "Thin and dark red", "second": "Thick and bright red"}
+  ]},
+  {"first": "common-gull", "second": "herring-gull", "checks": [
+    {"what": "Size", "first": "Not much bigger than a black-headed gull", "second": "Big and heavy"},
+    {"what": "Bill", "first": "Thin, greenish yellow", "second": "Heavy, with a red spot"},
+    {"what": "Legs", "first": "Greenish yellow", "second": "Pink"}
+  ]},
+  {"first": "herring-gull", "second": "lesser-black-backed-gull", "checks": [
+    {"what": "The back", "first": "Pale grey", "second": "Dark slate grey"},
+    {"what": "Legs", "first": "Pink", "second": "Yellow"}
+  ]},
+  {"first": "herring-gull", "second": "yellow-legged-gull", "checks": [
+    {"what": "The legs", "first": "Pink", "second": "Yellow"},
+    {"what": "Back", "first": "Pale grey", "second": "A shade darker"},
+    {"what": "Head in winter", "first": "Heavily streaked", "second": "Mostly clean white"}
+  ]},
+  {"first": "lesser-black-backed-gull", "second": "great-black-backed-gull", "checks": [
+    {"what": "The legs", "first": "Yellow", "second": "Pink"},
+    {"what": "Back", "first": "Dark slate grey", "second": "Black"},
+    {"what": "Size", "first": "Like a herring gull", "second": "Huge, with a massive bill"}
+  ]},
+  {"first": "glaucous-gull", "second": "iceland-gull", "note": "Both are rare winter visitors with no black in the wings.", "checks": [
+    {"what": "Head and bill", "first": "Big and heavy, with a fierce look", "second": "Smaller and rounder, with a gentle look"},
+    {"what": "Wings when standing", "first": "End just past the tail", "second": "Stick out well past the tail"}
+  ]},
+  {"first": "common-gull", "second": "kittiwake", "checks": [
+    {"what": "The wingtips", "first": "Black with big white spots", "second": "Solid black, as if dipped in ink"},
+    {"what": "Legs", "first": "Greenish yellow", "second": "Black"},
+    {"what": "Where", "first": "Inland and on the coast", "second": "The sea, nesting on cliffs"}
+  ]},
+  {"first": "common-tern", "second": "arctic-tern", "note": "Very hard to tell apart. If you're not sure, that's normal.", "checks": [
+    {"what": "The bill", "first": "Orange-red with a black tip", "second": "Blood red, with no black tip"},
+    {"what": "Legs when standing", "first": "Fairly long", "second": "So short that it looks legless"},
+    {"what": "Wing from below", "first": "A dark smudge on the tips", "second": "A thin, neat black line along the edge"}
+  ]},
+  {"first": "common-tern", "second": "sandwich-tern", "checks": [
+    {"what": "The bill", "first": "Orange-red with a black tip", "second": "Black with a yellow tip"},
+    {"what": "Head", "first": "Neat black cap", "second": "Shaggy crest at the back"},
+    {"what": "Size", "first": "Slim and small", "second": "Bigger and whiter"}
+  ]},
+  {"first": "common-tern", "second": "little-tern", "checks": [
+    {"what": "Size", "first": "Bigger than a blackbird", "second": "Tiny"},
+    {"what": "Bill", "first": "Orange-red with a black tip", "second": "Yellow with a black tip"},
+    {"what": "Forehead in summer", "first": "Black", "second": "White"}
+  ]},
+  {"first": "guillemot", "second": "razorbill", "checks": [
+    {"what": "The bill", "first": "Slim and pointed", "second": "Deep and blunt, with a white line"},
+    {"what": "Back", "first": "Dark chocolate brown", "second": "Jet black"}
+  ]},
+  {"first": "arctic-skua", "second": "great-skua", "checks": [
+    {"what": "Shape", "first": "Slim, like a falcon", "second": "Bulky, like a big gull"},
+    {"what": "White in the wing", "first": "A small flash", "second": "A big, obvious patch"},
+    {"what": "Tail", "first": "Two thin spikes in the middle", "second": "Short, with no spikes"}
+  ]},
+  {"first": "manx-shearwater", "second": "balearic-shearwater", "checks": [
+    {"what": "Underneath", "first": "Clean white", "second": "Dusky brown, with no sharp edge"},
+    {"what": "Back", "first": "Black", "second": "Brown"}
+  ]},
+  {"first": "woodpigeon", "second": "stock-dove", "checks": [
+    {"what": "White", "first": "A patch on the neck and a bar across the wing", "second": "None at all"},
+    {"what": "Eye", "first": "Pale", "second": "Dark"},
+    {"what": "Size", "first": "Big and heavy", "second": "Smaller and neater"}
+  ]},
+  {"first": "collared-dove", "second": "turtle-dove", "note": "Turtle doves are summer visitors and now very scarce.", "checks": [
+    {"what": "The back", "first": "Plain sandy grey", "second": "Orange-brown with black spots"},
+    {"what": "Neck", "first": "A thin black half-collar", "second": "A patch of black and white stripes"},
+    {"what": "Sound", "first": "\"Coo COO coo\"", "second": "A soft, sleepy purr"}
+  ]},
+  {"first": "stock-dove", "second": "feral-pigeon", "checks": [
+    {"what": "The wing bars", "first": "Two short, broken ones", "second": "Two long, bold ones, or any pattern at all"},
+    {"what": "Rump", "first": "Grey", "second": "Usually white"},
+    {"what": "Eye", "first": "Dark", "second": "Orange"}
+  ]},
+  {"first": "swallow", "second": "house-martin", "checks": [
+    {"what": "The rump", "first": "Dark blue like the back", "second": "Bright white"},
+    {"what": "Tail", "first": "Long, thin streamers", "second": "Short fork"},
+    {"what": "Throat", "first": "Dark red", "second": "White"}
+  ]},
+  {"first": "house-martin", "second": "sand-martin", "checks": [
+    {"what": "The rump", "first": "Bright white", "second": "Brown like the back"},
+    {"what": "Underneath", "first": "All white", "second": "White, with a brown band across the breast"},
+    {"what": "Where", "first": "Often round houses", "second": "Over water, nesting in sandy banks"}
+  ]},
+  {"first": "swift", "second": "swallow", "checks": [
+    {"what": "Shape", "first": "Thin curved wings, like a boomerang", "second": "Shorter wings and long tail streamers"},
+    {"what": "Colour", "first": "Dark all over", "second": "Blue above, pale below"},
+    {"what": "Perching", "first": "Never lands on wires", "second": "Often lines up on wires"}
+  ]},
+  {"first": "great-tit", "second": "coal-tit", "checks": [
+    {"what": "The back of the neck", "first": "Black", "second": "A white patch"},
+    {"what": "Front", "first": "Yellow, with a black stripe down it", "second": "Plain buff"},
+    {"what": "Size", "first": "The biggest tit", "second": "Tiny"}
+  ]},
+  {"first": "marsh-tit", "second": "willow-tit", "note": "Almost identical to look at. The sound is the best clue by far.", "checks": [
+    {"what": "The call", "first": "A sneezing \"pitchoo\"", "second": "A slow, buzzing \"zee tchay tchay tchay\""},
+    {"what": "Wing", "first": "Plain brown", "second": "A pale patch along the folded wing"},
+    {"what": "Cap", "first": "Glossy, with a small neat bib", "second": "Dull, with a bigger bib"}
+  ]},
+  {"first": "blackcap", "second": "marsh-tit", "checks": [
+    {"what": "Cheeks", "first": "Grey", "second": "Whitish"},
+    {"what": "Bib", "first": "None", "second": "A small black one"},
+    {"what": "Shape", "first": "Slim, with a fine bill", "second": "Small and round, with a stubby bill"}
+  ]},
+  {"first": "chiffchaff", "second": "willow-warbler", "checks": [
+    {"what": "The song", "first": "Says its name: \"chiff chaff, chiff chaff\"", "second": "A sweet run of notes, falling away at the end"},
+    {"what": "Legs", "first": "Dark", "second": "Pale brown"},
+    {"what": "What it does", "first": "Dips its tail all the time", "second": "Moves its tail much less"},
+    {"what": "Look", "first": "Dull olive", "second": "Yellower and cleaner, with a stronger eyebrow"}
+  ]},
+  {"first": "goldcrest", "second": "firecrest", "checks": [
+    {"what": "The face", "first": "Plain, with a dark eye", "second": "A bold white eyebrow and a black stripe through the eye"},
+    {"what": "Shoulder", "first": "Dull green", "second": "Bronze"}
+  ]},
+  {"first": "reed-warbler", "second": "sedge-warbler", "checks": [
+    {"what": "The eyebrow", "first": "Faint", "second": "Bold and cream"},
+    {"what": "Back", "first": "Plain brown", "second": "Streaked"},
+    {"what": "Song", "first": "Steady and rhythmic", "second": "Hurried and jumbled, often sung in flight"}
+  ]},
+  {"first": "garden-warbler", "second": "blackcap", "checks": [
+    {"what": "The head", "first": "Completely plain", "second": "A neat cap: black on males, brown on females"},
+    {"what": "Song", "first": "Longer, faster and even", "second": "Starts scratchy, then turns loud and clear"}
+  ]},
+  {"first": "whitethroat", "second": "lesser-whitethroat", "checks": [
+    {"what": "The wing", "first": "Rusty brown", "second": "Plain grey-brown"},
+    {"what": "Face", "first": "Grey or brown", "second": "A dark mask"},
+    {"what": "Song", "first": "Short and scratchy, often in the open", "second": "A dry rattle from deep in a hedge"}
+  ]},
+  {"first": "song-thrush", "second": "mistle-thrush", "checks": [
+    {"what": "The spots", "first": "Small arrowheads", "second": "Bold and round"},
+    {"what": "Look", "first": "Warm brown, blackbird-sized or smaller", "second": "Pale and grey-brown, bigger than a blackbird"},
+    {"what": "In flight", "first": "Buff under the wing", "second": "White under the wing and at the corners of the tail"}
+  ]},
+  {"first": "redwing", "second": "song-thrush", "note": "Redwings are here from about October to April.", "checks": [
+    {"what": "The face", "first": "A bold cream eyebrow", "second": "Plain"},
+    {"what": "Side", "first": "Rusty red", "second": "Buff, with spots"}
+  ]},
+  {"first": "fieldfare", "second": "mistle-thrush", "note": "Fieldfares are here from about October to April.", "checks": [
+    {"what": "The head", "first": "Grey", "second": "Brown"},
+    {"what": "Back", "first": "Chestnut", "second": "Grey-brown, like the head"},
+    {"what": "Sound", "first": "\"Chack chack chack\"", "second": "A dry rattle"}
+  ]},
+  {"first": "blackbird", "second": "ring-ouzel", "checks": [
+    {"what": "The breast", "first": "Plain", "second": "A white crescent, dull on females"},
+    {"what": "Where", "first": "Everywhere", "second": "Hills in summer, and coasts in April and October"}
+  ]},
+  {"first": "blackbird", "second": "starling", "checks": [
+    {"what": "How it moves", "first": "Hops, runs and stops", "second": "Walks with a swagger"},
+    {"what": "Tail", "first": "Long", "second": "Short"},
+    {"what": "Look", "first": "Plain black or brown", "second": "Glossy, with pale speckles in winter"}
+  ]},
+  {"first": "robin", "second": "redstart", "checks": [
+    {"what": "The orange", "first": "Face and breast", "second": "Breast and tail, below a black throat on males"},
+    {"what": "Tail", "first": "Brown", "second": "Orange-red, and always quivering"}
+  ]},
+  {"first": "stonechat", "second": "whinchat", "note": "Whinchats are here from about April to September.", "checks": [
+    {"what": "The face", "first": "Dark, with no eyebrow", "second": "A bold pale eyebrow"},
+    {"what": "Neck", "first": "A white half-collar on males", "second": "No collar"},
+    {"what": "Tail", "first": "All dark", "second": "White at the sides"}
+  ]},
+  {"first": "house-sparrow", "second": "tree-sparrow", "checks": [
+    {"what": "The cap", "first": "Grey on males", "second": "All brown, on both sexes"},
+    {"what": "Cheek", "first": "Plain grey-white", "second": "White with a black spot"}
+  ]},
+  {"first": "house-sparrow", "second": "dunnock", "checks": [
+    {"what": "The bill", "first": "Thick, for seeds", "second": "Thin, for insects"},
+    {"what": "Head", "first": "Grey cap on males, buff stripe on females", "second": "Blue-grey face and breast"},
+    {"what": "What it does", "first": "Noisy, in groups", "second": "Quiet and alone, shuffling along the ground"}
+  ]},
+  {"first": "pied-wagtail", "second": "grey-wagtail", "checks": [
+    {"what": "Yellow", "first": "None", "second": "Bright under the tail, all year"},
+    {"what": "Back", "first": "Black or grey", "second": "Grey"},
+    {"what": "Tail", "first": "Long", "second": "Even longer"}
+  ]},
+  {"first": "grey-wagtail", "second": "yellow-wagtail", "note": "Yellow wagtails are here from about April to September.", "checks": [
+    {"what": "The back", "first": "Grey", "second": "Green"},
+    {"what": "Tail", "first": "Very long", "second": "Shorter"},
+    {"what": "Where", "first": "Fast streams and weirs", "second": "Wet fields, often near cattle"}
+  ]},
+  {"first": "meadow-pipit", "second": "tree-pipit", "note": "Tree pipits are here from about April to September.", "checks": [
+    {"what": "The call", "first": "A thin, repeated \"seep seep\"", "second": "A single buzzing \"teez\""},
+    {"what": "Song flight", "first": "Starts and ends on the ground", "second": "Starts and ends in a tree"},
+    {"what": "Sides", "first": "Bold streaks", "second": "Fine, thin streaks"}
+  ]},
+  {"first": "meadow-pipit", "second": "rock-pipit", "checks": [
+    {"what": "The legs", "first": "Pinkish", "second": "Dark"},
+    {"what": "Look", "first": "Neatly streaked, buff and olive", "second": "Dark, grey and smudgy"},
+    {"what": "Where", "first": "Fields, moors and marshes", "second": "Rocky shores"}
+  ]},
+  {"first": "meadow-pipit", "second": "skylark", "checks": [
+    {"what": "Size", "first": "Smaller and slimmer", "second": "Bigger and stockier"},
+    {"what": "Head", "first": "No crest", "second": "A short crest, often raised"},
+    {"what": "Wings in flight", "first": "Plain", "second": "A white back edge"}
+  ]},
+  {"first": "skylark", "second": "woodlark", "checks": [
+    {"what": "The tail", "first": "Medium long, with white sides", "second": "Very short, with no white sides"},
+    {"what": "Eyebrow", "first": "Weak", "second": "Pale, meeting at the back of the head"},
+    {"what": "Song", "first": "Nonstop and hurried", "second": "Sweet, falling phrases with gaps"}
+  ]},
+  {"first": "chaffinch", "second": "brambling", "note": "Bramblings are here from about October to April.", "checks": [
+    {"what": "The rump in flight", "first": "Greenish", "second": "White"},
+    {"what": "Shoulder", "first": "White bars", "second": "Orange"},
+    {"what": "Breast", "first": "Pink on males, grey-brown on females", "second": "Orange, with a white belly"}
+  ]},
+  {"first": "greenfinch", "second": "siskin", "checks": [
+    {"what": "Size", "first": "Chunky, sparrow-sized", "second": "Tiny"},
+    {"what": "Side", "first": "Plain", "second": "Dark streaks"},
+    {"what": "Male's head", "first": "Green", "second": "A black cap"}
+  ]},
+  {"first": "linnet", "second": "redpoll", "checks": [
+    {"what": "The bill", "first": "Grey", "second": "Small and yellow"},
+    {"what": "Chin", "first": "Pale", "second": "A small black bib"},
+    {"what": "Where", "first": "Gorse, hedges and rough fields", "second": "Birch and alder trees"}
+  ]},
+  {"first": "linnet", "second": "twite", "note": "In winter.", "checks": [
+    {"what": "The bill", "first": "Grey", "second": "Yellow"},
+    {"what": "Throat", "first": "Pale, with faint streaks", "second": "Plain warm buff"}
+  ]},
+  {"first": "yellowhammer", "second": "cirl-bunting", "note": "Cirl buntings live only in south Devon and Cornwall.", "checks": [
+    {"what": "Male's face", "first": "Mostly plain yellow", "second": "Black throat and a black stripe through the eye"},
+    {"what": "Rump", "first": "Chestnut", "second": "Olive-grey"}
+  ]},
+  {"first": "reed-bunting", "second": "house-sparrow", "checks": [
+    {"what": "The male's head", "first": "All black, with a white collar", "second": "Grey cap and a black bib"},
+    {"what": "Tail", "first": "White sides, often flicked", "second": "Plain brown"},
+    {"what": "Female", "first": "Streaky, with a dark stripe down each side of the throat", "second": "Plain underneath, with no streaks"}
+  ]},
+  {"first": "carrion-crow", "second": "rook", "checks": [
+    {"what": "The face", "first": "Black feathers right up to the bill", "second": "Bare and grey-white, on adults"},
+    {"what": "Shape", "first": "Neat, with a flat crown", "second": "Peaked crown and shaggy \"trousers\""},
+    {"what": "Company", "first": "Often alone or in a pair", "second": "Usually in a flock"}
+  ]},
+  {"first": "carrion-crow", "second": "raven", "checks": [
+    {"what": "The tail in flight", "first": "Rounded", "second": "Shaped like a diamond"},
+    {"what": "Size", "first": "Like a rook", "second": "Huge, as big as a buzzard"},
+    {"what": "Sound", "first": "A harsh \"caw\"", "second": "A deep, croaking \"cronk\""}
+  ]},
+  {"first": "carrion-crow", "second": "jackdaw", "checks": [
+    {"what": "Eye", "first": "Dark", "second": "Pale, almost white"},
+    {"what": "Head", "first": "All black", "second": "Grey at the back of the neck"},
+    {"what": "Size", "first": "Big", "second": "Small and quick"}
+  ]},
+  {"first": "great-spotted-woodpecker", "second": "green-woodpecker", "checks": [
+    {"what": "Colour", "first": "Black and white", "second": "Green"},
+    {"what": "Where", "first": "On trunks and at feeders", "second": "Often on the ground, eating ants"},
+    {"what": "Sound", "first": "Drums on wood in spring, calls \"kick\"", "second": "A loud laugh"}
+  ]},
+  {"first": "nuthatch", "second": "treecreeper", "checks": [
+    {"what": "How it climbs", "first": "Up, down and headfirst", "second": "Only upwards, in a spiral"},
+    {"what": "Colour", "first": "Blue-grey and orange", "second": "Streaky brown and white"},
+    {"what": "Bill", "first": "Straight, like a chisel", "second": "Thin and curved"}
+  ]},
+  {"first": "grey-partridge", "second": "red-legged-partridge", "checks": [
+    {"what": "The face", "first": "Orange", "second": "White, with a black edge"},
+    {"what": "Throat and breast", "first": "Plain grey", "second": "A necklace of black streaks"},
+    {"what": "Side", "first": "Chestnut bars", "second": "Bold black, white and chestnut stripes"}
+  ]},
+  {"first": "spotted-flycatcher", "second": "pied-flycatcher", "note": "Females are the hard ones: both are grey-brown.", "checks": [
+    {"what": "The wing", "first": "Plain", "second": "A white patch"},
+    {"what": "Breast", "first": "Streaked", "second": "Plain"}
+  ]},
+  {"first": "glossy-ibis", "second": "curlew", "checks": [
+    {"what": "Colour", "first": "Dark all over, glossy up close", "second": "Streaky brown"},
+    {"what": "Legs", "first": "Very long", "second": "Medium"},
+    {"what": "In flight", "first": "Neck and legs stretched out", "second": "Neck short, with a white rump"}
+  ]},
+  {"first": "common-scoter", "second": "velvet-scoter", "checks": [
+    {"what": "The wing", "first": "All dark", "second": "A white patch, obvious when it flaps"},
+    {"what": "Bill", "first": "Black with a yellow patch on top on males", "second": "Yellow at the sides on males"}
+  ]},
+  {"first": "bittern", "second": "grey-heron", "note": "Young grey herons can look brownish, but never golden.", "checks": [
+    {"what": "Colour", "first": "Golden brown, streaked black", "second": "Grey, white and black"},
+    {"what": "Where", "first": "Deep in the reeds", "second": "In the open, at the water's edge"}
+  ]},
+  {"first": "great-white-egret", "second": "spoonbill", "checks": [
+    {"what": "The bill", "first": "Pointed", "second": "Long and flat, with a wide tip"},
+    {"what": "In flight", "first": "Neck pulled back", "second": "Neck stretched out"},
+    {"what": "How it feeds", "first": "Stands still, then stabs", "second": "Sweeps its bill from side to side"}
+  ]},
+  {"first": "wren", "second": "dunnock", "checks": [
+    {"what": "The tail", "first": "Short, usually cocked up", "second": "Medium long, held level"},
+    {"what": "Size", "first": "Tiny and round", "second": "Robin-sized"},
+    {"what": "Head", "first": "Pale eyebrow", "second": "Blue-grey"}
+  ]},
+  {"first": "cettis-warbler", "second": "reed-warbler", "checks": [
+    {"what": "The song", "first": "A sudden, very loud burst, then silence", "second": "A long, steady chatter"},
+    {"what": "When", "first": "All year", "second": "April to September"},
+    {"what": "Where", "first": "Thick bushes near water", "second": "Reeds"}
+  ]},
+  {"first": "kingfisher", "second": "nuthatch", "checks": [
+    {"what": "Where", "first": "Low over water", "second": "On a tree trunk"},
+    {"what": "Back", "first": "Electric blue", "second": "Soft blue-grey"},
+    {"what": "Bill", "first": "Long, like a dagger", "second": "Shorter, like a chisel"}
+  ]}
+]

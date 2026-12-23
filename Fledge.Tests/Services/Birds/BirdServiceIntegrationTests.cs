@@ -1,4 +1,5 @@
 using Fledge.Domain.Database.Models;
+using Fledge.Domain.DTOs.Birds;
 using Fledge.Domain.Results;
 using Fledge.Domain.Services.Birds;
 using Fledge.Tests.Infrastructure;
@@ -6,6 +7,7 @@ using Hangfire;
 using Hangfire.Common;
 using Hangfire.States;
 using Moq;
+using MockFactory = Fledge.Tests.Infrastructure.MockFactory;
 
 namespace Fledge.Tests.Services.Birds
 {
@@ -18,7 +20,8 @@ namespace Fledge.Tests.Services.Birds
         protected override Task CustomSetUp()
         {
             _jobClient = new Mock<IBackgroundJobClient>();
-            _birdService = new BirdService(DbContext, _jobClient.Object);
+            var lookalikes = new ListedLookalikesDto { First = "robin", Second = "redstart", Checks = [] };
+            _birdService = new BirdService(DbContext, MockFactory.CreateLookalikeListHelper(lookalikes).Object, _jobClient.Object);
             return Task.CompletedTask;
         }
 
@@ -87,11 +90,13 @@ namespace Fledge.Tests.Services.Birds
             await TestDatabaseSeedHelper.SeedSpecies(DbContext, "wren", "Wren");
             await TestDatabaseSeedHelper.SeedSpecies(DbContext, "robin", "Robin");
 
-            var birds = (await _birdService.GetBirds()).Birds;
+            var result = await _birdService.GetBirds();
+            var birds = result.Birds;
 
             Assert.That(birds.Select(bird => bird.Code), Is.EqualTo(new[] { "robin", "wren" }));
             Assert.That(birds[0].Tip, Is.EqualTo("Orange-red face and breast"));
             Assert.That(birds[0].ScientificName, Is.EqualTo("Erithacus rubecula"));
+            Assert.That(result.Lookalikes.Single().Second, Is.EqualTo("redstart"));
         }
 
         [Test]

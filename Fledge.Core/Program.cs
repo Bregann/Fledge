@@ -107,6 +107,7 @@ builder.Services.AddScoped<IReserveService, ReserveService>();
 
 // Birds. Each reserve's list is made from GBIF's records
 builder.Services.AddSingleton<ISpeciesListHelper, SpeciesListHelper>();
+builder.Services.AddSingleton<ILookalikeListHelper, LookalikeListHelper>();
 builder.Services.AddSingleton<IBirdListHelper, BirdListHelper>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddTransient<GbifPacingHandler>();

@@ -33,6 +33,20 @@ namespace Fledge.Domain.Services.Trips
                     Method = sighting.Method,
                     FoundAt = sighting.FoundAt
                 })
+                .ToList(),
+            Unsure = trip.UnsureSightings
+                .OrderBy(unsure => unsure.FoundAt)
+                .ThenBy(unsure => unsure.Id)
+                .Select(unsure => new UnsureSightingDto
+                {
+                    Id = unsure.Id,
+                    FoundAt = unsure.FoundAt,
+                    Size = unsure.Size,
+                    Place = unsure.Place,
+                    Action = unsure.Action,
+                    Colours = unsure.Colours,
+                    Candidates = unsure.Candidates
+                })
                 .ToList()
         };
 
@@ -74,7 +88,11 @@ namespace Fledge.Domain.Services.Trips
             }
 
             var userId = userContextHelper.GetUserId();
-            var trip = await context.Trips.Include(trip => trip.Sightings).FirstOrDefaultAsync(trip => trip.Id == request.Id);
+            var trip = await context.Trips
+                .Include(trip => trip.Sightings)
+                .Include(trip => trip.UnsureSightings)
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(trip => trip.Id == request.Id);
 
             if (trip != null && trip.UserId != userId)
             {
@@ -107,7 +125,10 @@ namespace Fledge.Domain.Services.Trips
                 return Result.NotFoundFail("That reserve doesn't exist");
             }
 
-            var codes = request.Sightings.Select(sighting => sighting.Code).ToList();
+            var codes = request.Sightings.Select(sighting => sighting.Code)
+                .Concat(request.Unsure.SelectMany(unsure => unsure.Candidates))
+                .Distinct()
+                .ToList();
             var speciesIds = await context.Species
                 .Where(species => codes.Contains(species.Code))
                 .ToDictionaryAsync(species => species.Code, species => species.Id);
@@ -129,6 +150,7 @@ namespace Fledge.Domain.Services.Trips
             trip.Notes = request.Notes;
             trip.ChangedAt = request.ChangedAt.ToUniversalTime();
             SetSightings(trip, request.Sightings, speciesIds);
+            SetUnsureSightings(trip, request.Unsure);
 
             try
             {
@@ -166,6 +188,33 @@ namespace Fledge.Domain.Services.Trips
             }
         }
 
+        private static void SetUnsureSightings(Trip trip, List<SaveUnsureSightingRequest> requested)
+        {
+            var saved = trip.UnsureSightings.ToDictionary(unsure => unsure.Id);
+            var keptIds = requested.Select(unsure => unsure.Id).ToHashSet();
+
+            foreach (var settled in saved.Values.Where(unsure => !keptIds.Contains(unsure.Id)))
+            {
+                trip.UnsureSightings.Remove(settled);
+            }
+
+            foreach (var request in requested)
+            {
+                if (!saved.TryGetValue(request.Id, out var unsure))
+                {
+                    unsure = new UnsureSighting { Id = request.Id };
+                    trip.UnsureSightings.Add(unsure);
+                }
+
+                unsure.FoundAt = request.FoundAt.ToUniversalTime();
+                unsure.Size = request.Size;
+                unsure.Place = request.Place;
+                unsure.Action = request.Action;
+                unsure.Colours = request.Colours;
+                unsure.Candidates = request.Candidates;
+            }
+        }
+
         /// <summary>What's wrong with a trip, or null. Only things the app never sends, as it can't put a trip right by itself</summary>
         private static string? FindProblem(SaveTripRequest request)
         {
@@ -187,6 +236,11 @@ namespace Fledge.Domain.Services.Trips
             if (request.Sightings.Any(sighting => !Enum.IsDefined(sighting.Method)))
             {
                 return "Birds can be heard or seen";
+            }
+
+            if (request.Unsure.Any(unsure => unsure.Id == Guid.Empty) || request.Unsure.DistinctBy(unsure => unsure.Id).Count() != request.Unsure.Count)
+            {
+                return "Each bird you're not sure of needs its own id";
             }
 
             return request.Sightings.DistinctBy(sighting => sighting.Code).Count() == request.Sightings.Count

@@ -19,5 +19,9 @@ namespace Fledge.Domain.DTOs.Trips.Requests
 
         [MaxLength(1000)]
         public required List<SaveTripSightingRequest> Sightings { get; set; }
+
+        /// <summary>Birds they couldn't put a name to</summary>
+        [MaxLength(100)]
+        public List<SaveUnsureSightingRequest> Unsure { get; set; } = [];
     }
 }

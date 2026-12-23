@@ -1,4 +1,5 @@
 using Fledge.Domain.DTOs.Birds;
+using Fledge.Domain.Enums;
 
 namespace Fledge.Tests.Infrastructure
 {
@@ -15,7 +16,11 @@ namespace Fledge.Tests.Infrastructure
                 GbifKey = $"key-{code}",
                 Tip = $"How to spot a {code}",
                 Description = $"All about the {code}.",
-                Sensitive = sensitive
+                Sensitive = sensitive,
+                Sizes = [BirdSize.Robin],
+                Colours = [BirdColour.Brown, BirdColour.Orange],
+                Places = [BirdPlace.Trees, BirdPlace.Ground],
+                Actions = [BirdAction.Walking]
             };
         }
     }

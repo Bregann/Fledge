@@ -14,6 +14,7 @@ namespace Fledge.Domain.Database.Context
         public DbSet<BirdDataset> BirdDatasets { get; set; } = null!;
         public DbSet<Trip> Trips { get; set; } = null!;
         public DbSet<Sighting> Sightings { get; set; } = null!;
+        public DbSet<UnsureSighting> UnsureSightings { get; set; } = null!;
         public DbSet<Photo> Photos { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

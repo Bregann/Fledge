@@ -41,5 +41,6 @@ namespace Fledge.Domain.Database.Models
         public DateTime ChangedAt { get; set; }
 
         public virtual ICollection<Sighting> Sightings { get; set; } = [];
+        public virtual ICollection<UnsureSighting> UnsureSightings { get; set; } = [];
     }
 }

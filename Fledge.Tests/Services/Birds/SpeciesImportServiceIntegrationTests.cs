@@ -1,3 +1,4 @@
+using Fledge.Domain.Enums;
 using Fledge.Domain.Services.Birds;
 using Fledge.Tests.Infrastructure;
 using Microsoft.EntityFrameworkCore;
@@ -32,6 +33,10 @@ namespace Fledge.Tests.Services.Birds
             var species = await DbContext.Species.SingleAsync();
             Assert.That(species.Id, Is.EqualTo(saved.Id));
             Assert.That(species.Name, Is.EqualTo("Robin"));
+            Assert.That(species.Sizes, Is.EqualTo(new[] { BirdSize.Robin }));
+            Assert.That(species.Colours, Is.EqualTo(new[] { BirdColour.Brown, BirdColour.Orange }));
+            Assert.That(species.Places, Is.EqualTo(new[] { BirdPlace.Trees, BirdPlace.Ground }));
+            Assert.That(species.Actions, Is.EqualTo(new[] { BirdAction.Walking }));
         }
     }
 }

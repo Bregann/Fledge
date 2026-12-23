@@ -57,6 +57,13 @@ namespace Fledge.Tests.Infrastructure
             return mock;
         }
 
+        public static Mock<ILookalikeListHelper> CreateLookalikeListHelper(params ListedLookalikesDto[] lookalikes)
+        {
+            var mock = new Mock<ILookalikeListHelper>();
+            mock.Setup(x => x.GetListedLookalikes()).Returns(lookalikes);
+            return mock;
+        }
+
         /// <summary>Gives every month the same species counts, and the dataset enough records unless told otherwise</summary>
         public static Mock<IGbifClient> CreateGbifClient(Dictionary<string, int> speciesCounts, Guid datasetKey, int records = 50_000)
         {

@@ -1,3 +1,5 @@
+using Fledge.Domain.Enums;
+
 namespace Fledge.Domain.DTOs.Birds
 {
     /// <summary>One line of the species list (Data/species.json)</summary>
@@ -15,5 +17,14 @@ namespace Fledge.Domain.DTOs.Birds
 
         /// <summary>Nests need keeping quiet, so records from the breeding season are never used</summary>
         public bool Sensitive { get; set; }
+
+        /// <summary>Two when it's between them</summary>
+        public required List<BirdSize> Sizes { get; set; }
+
+        /// <summary>What stands out on either sex, in summer or winter</summary>
+        public required List<BirdColour> Colours { get; set; }
+
+        public required List<BirdPlace> Places { get; set; }
+        public required List<BirdAction> Actions { get; set; }
     }
 }

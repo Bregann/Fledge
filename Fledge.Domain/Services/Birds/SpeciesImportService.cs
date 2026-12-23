@@ -32,6 +32,10 @@ namespace Fledge.Domain.Services.Birds
                 species.Tip = listed.Tip;
                 species.Description = listed.Description;
                 species.IsSensitive = listed.Sensitive;
+                species.Sizes = listed.Sizes;
+                species.Colours = listed.Colours;
+                species.Places = listed.Places;
+                species.Actions = listed.Actions;
             }
 
             await context.SaveChangesAsync();
