@@ -47,6 +47,8 @@ Each bird also has what someone might notice about it (`sizes`, `colours`, `plac
 filters by. [lookalikes.json](Fledge.Domain/Data/lookalikes.json) has the pairs that are easily mixed up, with the difference to
 check first at the top.
 
+[seasonalSets.json](Fledge.Domain/Data/seasonalSets.json) has the birds to find at each time of year.
+
 To add a bird's photo, put a square `<code>.webp` in `fledge.app/assets/birds` and a line in `fledge.app/constants/birdPhotos.ts`.
 Only use a photo that's CC0 or CC BY, and pick it by eye.
 

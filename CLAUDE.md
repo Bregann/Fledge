@@ -22,7 +22,7 @@ Fledge.sln
 ├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (ResultExtensions), Program.cs. Thin
 ├── Fledge.Domain/     Everything else
 │   ├── Database/      Context, Models, Migrations
-│   ├── Data/          reserves.json, species.json and lookalikes.json, written by hand
+│   ├── Data/          reserves.json, species.json, lookalikes.json and seasonalSets.json, written by hand
 │   ├── DTOs/<Feature>/Requests | Responses
 │   ├── Enums/
 │   ├── Helpers/<Area>/          with Interfaces/Helpers/<Area>/
@@ -102,6 +102,9 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   sending it. The rules are plain functions in `helpers/trips`, with unit tests: `tripChanges` makes a changed trip, `deviceTrips` is
   what's waiting, `tripSender` sends it. Never write to the trips query from a screen. Photos wait in the same place, with their files in
   `helpers/photos`, and go after the trip they belong to.
+- **The game** (`helpers/game`, `components/game`) is worked out from the trips too: badges, rarity, seasonal sets, what one find did
+  (`measureFind`) and what a trip did (`summariseTrip`). `useCollected` gives them what they need. Don't store any of it.
+- **`found` is the only full-blue page.** Its colours are `eventColours`, and `AppShell` takes a phone's tabs away for it.
 - **Working out a bird** is `identify`, `compare` and the bird's page, joined by `useIdentifying`. They take the trip it's for, and the
   unsure sighting if they're going back to one, as route params. With no trip they only look things up.
 - **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too.

@@ -1,6 +1,6 @@
 # Fledge: brief (v0 draft)
 
-"Fledge" is a working title. Slices 1 to 6 of the build order are built. Data sources were checked on 23 December 2026; see Data.
+"Fledge" is a working title. Slices 1 to 7 of the build order are built. Data sources were checked on 23 December 2026; see Data.
 
 ---
 
@@ -45,7 +45,7 @@ A photo upgrades a card; it is never needed to complete a collection.
 | Seasonal sets | Winter wildfowl, spring arrivals and so on: a reason to go back |
 | Life list | Every species, once, with where and when you first saw it |
 | Rarity | Set per reserve from how often it's recorded there, so a bird can be common at one and scarce at another |
-| Reserve badges | Bronze / silver / gold by share of the collection found (mockups assume 25%, 50% and 75%) |
+| Reserve badges | Bronze / silver / gold at 25%, 50% and 75% of the collection found, rounded up |
 | Trips | A dated visit to a reserve: birds, counts, photos, notes, and a summary at the end |
 
 How trips work:
@@ -54,6 +54,13 @@ How trips work:
 - A finished trip can still be changed or deleted, and everything in the collection is worked out from the trips.
 - A bird is "new" the first time it's found at that reserve. The best way it's been found is what its card shows.
 - A trip left running for over a day ends when its last bird was ticked.
+
+How badges and sets work:
+- Nothing is stored: badges, sets and the trip summary are all worked out from the trips, so changing an old trip changes them too.
+- A set's birds count when they're found in its months, at any reserve and in any year. Sensitive species are never in one.
+- Rarity goes by a bird's best month at the reserve: common, fairly common, scarce or rare there.
+- The full-blue page shows when a new bird has been *worked out*, or when a tick earns a badge or finishes a set. Other new birds
+  don't stop you, because a first trip would show it twenty times over.
 
 How photos work:
 - A photo belongs to a bird on a trip. Adding one ticks the bird, and changes heard to seen.
