@@ -74,6 +74,11 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
     // The border shows focus, so the web's own focus ring is turned off
     ...({ outlineStyle: 'none' } as object),
   },
+  inputMultiline: {
+    height: 104,
+    paddingVertical: 14,
+    textAlignVertical: 'top',
+  },
   // Thicker as well as bluer; the padding makes up for it so the text doesn't move
   inputFocused: {
     borderWidth: 2,
@@ -101,6 +106,37 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: 15,
     color: theme.colours.link,
+  },
+
+  // Search field
+  searchField: {
+    flex: 1,
+    minWidth: 0,
+    height: 50,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingLeft: 16,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: theme.colours.border,
+    backgroundColor: theme.colours.surface,
+  },
+  searchInput: {
+    flex: 1,
+    minWidth: 0,
+    height: 48,
+    padding: 0,
+    fontFamily: theme.fonts.body,
+    fontSize: 16,
+    color: theme.colours.text,
+    ...({ outlineStyle: 'none' } as object),
+  },
+  searchClear: {
+    width: 44,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   // Segmented control
@@ -135,6 +171,16 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
   photoRingImage: {
     flex: 1,
     overflow: 'hidden',
+  },
+
+  // Progress ring
+  progressRing: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  progressRingDrawing: {
+    position: 'absolute',
+    inset: 0,
   },
 
   // Loading, error and empty

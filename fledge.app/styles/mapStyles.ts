@@ -60,35 +60,6 @@ export const makeMapStyles = (theme: Theme) => StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  searchField: {
-    flex: 1,
-    minWidth: 0,
-    height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingLeft: 16,
-    borderRadius: 25,
-    borderWidth: 1,
-    borderColor: theme.colours.border,
-    backgroundColor: theme.colours.surface,
-  },
-  searchInput: {
-    flex: 1,
-    minWidth: 0,
-    height: 48,
-    padding: 0,
-    fontFamily: theme.fonts.body,
-    fontSize: 16,
-    color: theme.colours.text,
-    ...({ outlineStyle: 'none' } as object),
-  },
-  searchClear: {
-    width: 44,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   floatingButton: {
     width: 50,
     height: 50,
@@ -115,17 +86,6 @@ export const makeMapStyles = (theme: Theme) => StyleSheet.create({
   },
   pinDiscSelected: {
     backgroundColor: theme.colours.primary,
-  },
-  pinRing: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: PIN_SIZE / 2,
-    borderWidth: 5,
-    borderColor: theme.colours.ringTrack,
-  },
-  pinRingSelected: {
-    borderColor: theme.colours.ringTrackSelected,
   },
   pinDot: {
     width: 10,

@@ -30,6 +30,38 @@ export const makeBirdStyles = (theme: Theme) => StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: theme.colours.missing,
   },
+  photoSeen: {
+    padding: 4,
+    borderWidth: 3,
+    borderColor: theme.colours.seen,
+  },
+  photoHeard: {
+    padding: 4,
+    borderWidth: 3,
+    borderStyle: 'dotted',
+    borderColor: theme.colours.seen,
+  },
+  badgeOnPhoto: {
+    position: 'absolute',
+    right: -5,
+    bottom: -4,
+  },
+  badge: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badgeSeen: {
+    borderColor: theme.colours.surface,
+    backgroundColor: theme.colours.primary,
+  },
+  badgeHeard: {
+    borderColor: theme.colours.seen,
+    backgroundColor: theme.colours.surface,
+  },
   photoGrey: {
     // Not the array form, which react-native-web leaves out
     filter: 'grayscale(1)',
@@ -144,6 +176,59 @@ export const makeBirdStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colours.text,
     textAlign: 'center',
   },
+
+  // Progress
+  progress: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 20,
+  },
+  progressCount: {
+    fontFamily: theme.fonts.heading,
+    fontSize: 44,
+    lineHeight: 46,
+    letterSpacing: -1,
+    color: theme.colours.text,
+  },
+  progressTotal: {
+    fontFamily: theme.fonts.bodyMedium,
+    fontSize: 14,
+    color: theme.colours.text,
+  },
+  progressKey: {
+    flex: 1,
+    gap: 9,
+  },
+  progressKeyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  progressDot: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  progressDotSeen: {
+    backgroundColor: theme.colours.seen,
+  },
+  progressDotHeard: {
+    backgroundColor: theme.colours.heard,
+  },
+  progressDotMissing: {
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: theme.colours.fieldBorder,
+  },
+  progressKeyText: {
+    fontFamily: theme.fonts.body,
+    fontSize: 16,
+    color: theme.colours.text,
+  },
+  progressKeyNumber: {
+    fontFamily: theme.fonts.bodyBold,
+  },
+
 
   // One bird
   scientificName: {

@@ -10,14 +10,32 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 
 export const Missing: Story = {
-  args: { look: 'missing' },
+  args: { look: 'Missing' },
   play: async ({ canvasElement }) => {
     const filters = [...canvasElement.querySelectorAll('*')].map((element) => getComputedStyle(element).filter)
     await expect(filters).toContain('grayscale(1)')
   },
 }
 
-export const MissingDark: Story = { args: { look: 'missing' }, globals: { theme: 'dark' } }
+export const MissingDark: Story = { args: { look: 'Missing' }, globals: { theme: 'dark' } }
+
+export const Seen: Story = {
+  args: { look: 'Seen' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Seen' })).toBeVisible()
+  },
+}
+
+export const SeenDark: Story = { args: { look: 'Seen' }, globals: { theme: 'dark' } }
+
+export const Heard: Story = {
+  args: { look: 'Heard' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('img', { name: 'Heard' })).toBeVisible()
+  },
+}
+
+export const HeardDark: Story = { args: { look: 'Heard' }, globals: { theme: 'dark' } }
 
 /** A bird added to the list before it has a photo */
 export const NoPhoto: Story = {

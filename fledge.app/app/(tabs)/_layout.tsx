@@ -1,5 +1,7 @@
+import TabScene from '@/components/layout/TabScene'
 import { useTheme } from '@/context/themeContext'
-import { Tabs } from 'expo-router'
+import { Tabs, useIsFocused } from 'expo-router'
+import { ReactNode } from 'react'
 
 /**
  * Map, Trip and Collection keep their own state while you switch between them. The visible navigation (desktop rail or
@@ -10,10 +12,22 @@ export default function TabsLayout() {
   const { theme } = useTheme()
 
   return (
-    <Tabs tabBar={() => null} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.colours.background } }}>
+    <Tabs
+      tabBar={() => null}
+      screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: theme.colours.background } }}
+      screenLayout={({ children }) => <Tab>{children}</Tab>}
+    >
       <Tabs.Screen name="index" options={{ title: 'Map' }} />
       <Tabs.Screen name="trip" options={{ title: 'Trip' }} />
       <Tabs.Screen name="collection" options={{ title: 'Collection' }} />
     </Tabs>
   )
+}
+
+interface TabProps {
+  children: ReactNode
+}
+
+function Tab({ children }: TabProps) {
+  return <TabScene isFocused={useIsFocused()}>{children}</TabScene>
 }

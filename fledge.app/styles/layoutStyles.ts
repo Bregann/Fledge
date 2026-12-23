@@ -89,8 +89,25 @@ export const makeLayoutStyles = (theme: Theme) => StyleSheet.create({
     gap: 12,
     paddingTop: 20,
   },
-  pageTitle: {
+  tabScene: {
     flex: 1,
+  },
+  // Web only: Android takes a tab's screen away itself
+  tabSceneHidden: {
+    ...({ visibility: 'hidden' } as object),
+  },
+  pageTitles: {
+    flex: 1,
+    minWidth: 0,
+    gap: 2,
+  },
+  pageSubtitle: {
+    fontFamily: theme.fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: theme.colours.muted,
+  },
+  pageTitle: {
     fontFamily: theme.fonts.heading,
     fontSize: 34,
     lineHeight: 40,

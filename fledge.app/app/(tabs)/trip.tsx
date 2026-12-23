@@ -1,10 +1,104 @@
+import Button from '@/components/common/Button'
 import StateView from '@/components/common/StateView'
 import Page from '@/components/layout/Page'
+import SendStatus from '@/components/trips/SendStatus'
+import StartTrip from '@/components/trips/StartTrip'
+import TripBirdList from '@/components/trips/TripBirdList'
+import TripList from '@/components/trips/TripList'
+import TripNotes from '@/components/trips/TripNotes'
+import { useTrips } from '@/context/tripContext'
+import { queryErrorMessage } from '@/helpers/api/apiError'
+import { birdsQuery, reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
+import { findBirdsBefore } from '@/helpers/trips/collectionHelper'
+import { addToCount, finishTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
+import { formatDate, formatWhen } from '@/helpers/ui/dateHelper'
+import { listLikelyBirds } from '@/helpers/ui/likelihoodHelper'
+import { monthNames } from '@/helpers/ui/monthHelper'
+import { listReserves } from '@/helpers/ui/reserveListHelper'
+import { useNames } from '@/hooks/ui/useNames'
+import { usePosition } from '@/hooks/ui/usePosition'
+import { TripDto } from '@/interfaces/api/trips/TripDto'
+import { useQuery } from '@tanstack/react-query'
+import { useRouter } from 'expo-router'
+import { useMemo, useState } from 'react'
 
 export default function TripScreen() {
+  const { openTrip } = useTrips()
+  return openTrip === null ? <NoTripOpen /> : <OpenTrip key={openTrip.id} trip={openTrip} />
+}
+
+function NoTripOpen() {
+  const router = useRouter()
+  const { trips, isComplete, error, retry, startTrip, waitingCount, isCutOff, problem } = useTrips()
+  const { reserveName } = useNames()
+  const { position, locating, locate } = usePosition()
+  const [search, setSearch] = useState('')
+  const reserves = useQuery(reservesQuery())
+  const items = useMemo(() => listReserves(reserves.data?.reserves ?? [], search, position), [reserves.data, search, position])
+
   return (
     <Page title="Trip">
-      <StateView kind="empty" title="Trips aren't here yet" message="You'll start a trip at a reserve and tick off what you see and hear." />
+      {reserves.data && <StartTrip items={items} search={search} locating={locating} onSearchChange={setSearch} onLocate={locate} onStart={(reserve) => startTrip(reserve.id)} />}
+      {!reserves.data && (reserves.error
+        ? <StateView kind="error" title="The reserves didn't load" message={queryErrorMessage(reserves.error)} onRetry={reserves.refetch} />
+        : <StateView kind="loading" />)}
+      <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
+      <TripList trips={trips} reserveName={reserveName} onSelect={(trip) => router.push({ pathname: '/trip/[id]', params: { id: trip.id } })} />
+      {reserves.data && !isComplete && (error
+        ? <StateView kind="error" title="Your earlier trips didn't load" message={queryErrorMessage(error)} onRetry={retry} />
+        : <StateView kind="loading" />)}
+    </Page>
+  )
+}
+
+interface OpenTripProps {
+  trip: TripDto
+}
+
+function OpenTrip({ trip }: OpenTripProps) {
+  const router = useRouter()
+  const { trips, changeOpenTrip, closeOpenTrip, waitingCount, isCutOff, problem } = useTrips()
+  const { reserveName } = useNames()
+  const { data: birds } = useQuery(birdsQuery())
+  const { data: reserveBirds } = useQuery(reserveBirdsQuery(trip.reserveId))
+  // Not shown here, but its page may be wanted once there's no signal
+  useQuery(reserveQuery(trip.reserveId))
+  const foundBefore = useMemo(() => findBirdsBefore(trip, trips), [trip, trips])
+
+  // An old trip shows what was about at the time
+  const month = new Date(trip.startedAt).getMonth()
+  const usual = useMemo(() => listLikelyBirds(reserveBirds?.birds ?? [], month), [reserveBirds, month])
+  const isFinished = trip.endedAt !== null
+  const count = `${trip.sightings.length} ${trip.sightings.length === 1 ? 'bird' : 'birds'}`
+
+  const close = () => {
+    if (!isFinished) {
+      changeOpenTrip(finishTrip)
+    }
+
+    closeOpenTrip()
+    router.push({ pathname: '/trip/[id]', params: { id: trip.id } })
+  }
+
+  return (
+    <Page
+      title={reserveName(trip.reserveId)}
+      subtitle={isFinished ? `Changing your trip on ${formatDate(trip.startedAt)}, ${count}` : `Started ${formatWhen(trip.startedAt)}, ${count}`}
+      action={<Button label={isFinished ? 'Done' : 'Finish'} variant="primary" onPress={close} />}
+    >
+      <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
+      <TripBirdList
+        sightings={trip.sightings}
+        usual={usual}
+        month={monthNames[month]}
+        birds={birds?.birds ?? []}
+        foundBefore={foundBefore}
+        onAdd={(code, by) => changeOpenTrip((current) => addToCount(current, code, by))}
+        onSetCount={(code, total) => changeOpenTrip((current) => setCount(current, code, total))}
+        onSetMethod={(code, method) => changeOpenTrip((current) => setMethod(current, code, method))}
+        onOpen={(code) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })}
+      />
+      <TripNotes notes={trip.notes} onChange={(notes) => changeOpenTrip((current) => setNotes(current, notes))} />
     </Page>
   )
 }

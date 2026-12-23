@@ -1,6 +1,7 @@
 import LikelyBirdItem from '@/components/birds/LikelyBirdItem'
 import Button from '@/components/common/Button'
 import IconButton from '@/components/common/IconButton'
+import { FoundBirds } from '@/helpers/trips/collectionHelper'
 import { listLikelyBirds } from '@/helpers/ui/likelihoodHelper'
 import { currentMonth, monthNames, moveMonth } from '@/helpers/ui/monthHelper'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
@@ -11,13 +12,15 @@ import { Text, View } from 'react-native'
 
 interface LikelyBirdsProps {
   birds: ReserveBirdDto[]
+  /** What's been found at this reserve */
+  found: FoundBirds
   onSelect: (_bird: ReserveBirdDto) => void
 }
 
 const SHORT_LIST = 8
 
 /** What someone could find at a reserve this month, or in any other month to plan a trip */
-export default function LikelyBirds({ birds, onSelect }: LikelyBirdsProps) {
+export default function LikelyBirds({ birds, found, onSelect }: LikelyBirdsProps) {
   const styles = useThemedStyles(makeBirdStyles)
   const [month, setMonth] = useState(currentMonth)
   const [showAll, setShowAll] = useState(false)
@@ -41,7 +44,7 @@ export default function LikelyBirds({ birds, onSelect }: LikelyBirdsProps) {
         : (
           <View style={styles.card}>
             {(showAll ? likely : likely.slice(0, SHORT_LIST)).map((bird) => (
-              <LikelyBirdItem key={bird.code} bird={bird} month={month} onPress={() => onSelect(bird)} />
+              <LikelyBirdItem key={bird.code} bird={bird} method={found.get(bird.code)?.method} month={month} onPress={() => onSelect(bird)} />
             ))}
           </View>
         )}

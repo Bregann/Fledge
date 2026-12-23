@@ -1,4 +1,5 @@
 import ReserveBirds from '@/components/birds/ReserveBirds'
+import Button from '@/components/common/Button'
 import StateView from '@/components/common/StateView'
 import MapAttribution from '@/components/map/MapAttribution'
 import MapSearchBar from '@/components/map/MapSearchBar'
@@ -6,9 +7,13 @@ import ReserveMap from '@/components/map/ReserveMap'
 import ReserveList from '@/components/reserves/ReserveList'
 import ReservePanel from '@/components/reserves/ReservePanel'
 import ReserveSheet from '@/components/reserves/ReserveSheet'
+import TripList from '@/components/trips/TripList'
+import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
+import { listReserveCollections } from '@/helpers/trips/reserveCollectionHelper'
 import { listReserves } from '@/helpers/ui/reserveListHelper'
+import { useReserveVisit } from '@/hooks/trips/useReserveVisit'
 import { usePosition } from '@/hooks/ui/usePosition'
 import { useResponsive } from '@/hooks/ui/useResponsive'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
@@ -39,6 +44,10 @@ export default function MapScreen() {
   const details = useQuery({ ...reserveQuery(selectedId ?? 0), enabled: selectedId !== null })
   // Only the wide screen's panel shows them, and asking for a list can start the server making it
   const birds = useQuery({ ...reserveBirdsQuery(selectedId ?? 0), enabled: selectedId !== null && isDesktop })
+
+  const { trips, reserves: visited } = useTrips()
+  const visit = useReserveVisit(selectedId ?? 0)
+  const progress = useMemo(() => new Map(listReserveCollections(trips, visited).map((collection) => [collection.reserveId, collection.progress])), [trips, visited])
 
   const reserves = data?.reserves ?? NO_RESERVES
   const items = useMemo(() => listReserves(reserves, search, position), [reserves, search, position])
@@ -78,6 +87,7 @@ export default function MapScreen() {
       <View style={styles.mapArea}>
         <ReserveMap
           reserves={reserves}
+          progress={progress}
           selectedId={selectedId}
           boundary={details.data?.boundary ?? null}
           position={position}
@@ -113,14 +123,17 @@ export default function MapScreen() {
                 onRetry={details.refetch}
                 onClose={() => setSelectedId(null)}
               >
+                <Button label={visit.tripButtonLabel} variant="primary" size="large" onPress={visit.goToTrip} />
                 <ReserveBirds
                   // Starts again at this month for each reserve
                   key={selected.reserve.id}
                   list={birds.data}
+                  found={visit.found}
                   error={birds.error && queryErrorMessage(birds.error)}
                   onRetry={birds.refetch}
                   onSelect={(bird) => router.push({ pathname: '/bird/[code]', params: { code: bird.code, reserve: selected.reserve.id } })}
                 />
+                <TripList trips={visit.trips} onSelect={(trip) => router.push({ pathname: '/trip/[id]', params: { id: trip.id } })} />
               </ReservePanel>
             )
             : list}

@@ -4,7 +4,7 @@ import AccountPanel from './AccountPanel'
 
 const meta = {
   component: AccountPanel,
-  args: { username: 'wren', themePreference: 'light', signingOut: false, onThemeChange: fn(), onOpenCredits: fn(), onSignOut: fn() },
+  args: { username: 'wren', waitingCount: 0, themePreference: 'light', signingOut: false, onThemeChange: fn(), onOpenCredits: fn(), onSignOut: fn() },
 } satisfies Meta<typeof AccountPanel>
 
 export default meta
@@ -19,6 +19,13 @@ export const Default: Story = {
     await expect(args.onOpenCredits).toHaveBeenCalledOnce()
     await userEvent.click(canvas.getByRole('button', { name: 'Sign out' }))
     await expect(args.onSignOut).toHaveBeenCalledOnce()
+  },
+}
+
+export const TripsWaiting: Story = {
+  args: { waitingCount: 2 },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/2 changes to your trips are still only on this device/)).toBeVisible()
   },
 }
 

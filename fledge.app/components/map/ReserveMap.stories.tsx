@@ -7,7 +7,7 @@ import ReserveMap from './ReserveMap'
 const meta = {
   component: ReserveMap,
   args: {
-    reserves: storyReserves, selectedId: null, boundary: null, position: null, focus: null, onFocusChange: fn(), onSelect: fn(), onPressMap: fn(),
+    reserves: storyReserves, progress: new Map([[5, { seen: 12, heard: 3, total: 40 }]]), selectedId: null, boundary: null, position: null, focus: null, onFocusChange: fn(), onSelect: fn(), onPressMap: fn(),
   },
   decorators: [(Story) => <View style={{ height: 760 }}><Story /></View>],
 } satisfies Meta<typeof ReserveMap>
@@ -18,7 +18,7 @@ type Story = StoryObj<typeof meta>
 /** The whole UK, with the Yorkshire reserves close enough together to share a pin */
 export const Uk: Story = {
   play: async ({ args, canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole('button', { name: 'Loch Garten' }))
+    await userEvent.click(await canvas.findByRole('button', { name: 'Loch Garten, 15 of 40 birds' }))
     await expect(args.onSelect).toHaveBeenCalledWith(storyReserves[4])
     await expect(args.onPressMap).not.toHaveBeenCalled()
 

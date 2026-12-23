@@ -26,6 +26,15 @@ export const AnotherMonth: Story = {
   },
 }
 
+/** Found here before */
+export const Found: Story = {
+  args: { method: 'Heard' },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: /Goosander/ })).toBeVisible()
+    await expect(canvas.getByRole('img', { name: 'Heard' })).toBeVisible()
+  },
+}
+
 export const Dark: Story = { globals: { theme: 'dark' } }
 
 export const Phone: Story = { globals: { viewport: { value: 'phone' } } }

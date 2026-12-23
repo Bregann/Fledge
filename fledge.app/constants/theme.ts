@@ -26,6 +26,10 @@ interface ThemeColours {
   primarySoft: string
   /** A bird you've seen: the solid ring */
   seen: string
+  /** Breast orange: a bird that's new */
+  fresh: string
+  /** The part of a progress ring that's only been heard */
+  heard: string
   /** A bird you haven't found: the dashed ring */
   missing: string
   /** A chart's other bars, beside one in `seen` */
@@ -63,6 +67,8 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     link: '#00587A',
     primarySoft: '#D5E6ED',
     seen: '#00587A',
+    fresh: '#B34000',
+    heard: '#3F8FAE',
     missing: '#9DB1B9',
     chartBar: '#6A9DB3',
     segmentTrack: '#D3DFE4',
@@ -92,6 +98,8 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     link: '#7CC7E3',
     primarySoft: '#1C3B49',
     seen: '#4FB0D6',
+    fresh: '#F2743A',
+    heard: '#C3E4F0',
     missing: '#6F8791',
     chartBar: '#557480',
     segmentTrack: '#1C333D',

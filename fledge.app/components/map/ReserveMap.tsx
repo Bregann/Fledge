@@ -4,6 +4,7 @@ import MapMarker from '@/components/map/MapMarker'
 import PositionDot from '@/components/map/PositionDot'
 import ReservePin from '@/components/map/ReservePin'
 import { makeReserveIndex, reservesInRegion } from '@/helpers/geo/reserveClusterHelper'
+import { CollectionProgress } from '@/helpers/trips/collectionHelper'
 import { LngLat, MapBoundary, MapBounds, MapFocus, MapRegion } from '@/interfaces/Map'
 import { ReserveSummaryDto } from '@/interfaces/api/reserves/ReserveSummaryDto'
 import { CLUSTER_SIZE, PIN_SIZE, POSITION_DOT_SIZE } from '@/styles/mapStyles'
@@ -11,6 +12,8 @@ import { useMemo, useState } from 'react'
 
 interface ReserveMapProps {
   reserves: ReserveSummaryDto[]
+  /** How far they've got at the reserves they've been to, by id */
+  progress: ReadonlyMap<number, CollectionProgress>
   selectedId: number | null
   /** The selected reserve's, once it's loaded */
   boundary: MapBoundary | null
@@ -25,7 +28,7 @@ interface ReserveMapProps {
 
 const UK_BOUNDS: MapBounds = [-8.2, 49.9, 1.8, 58.8]
 
-export default function ReserveMap({ reserves, selectedId, boundary, position, focus, onFocusChange, onSelect, onPressMap }: ReserveMapProps) {
+export default function ReserveMap({ reserves, progress, selectedId, boundary, position, focus, onFocusChange, onSelect, onPressMap }: ReserveMapProps) {
   const [region, setRegion] = useState<MapRegion | null>(null)
   // The selected reserve is always drawn, never folded into a cluster
   const selected = reserves.find((reserve) => reserve.id === selectedId)
@@ -51,7 +54,7 @@ export default function ReserveMap({ reserves, selectedId, boundary, position, f
           anchorY={PIN_SIZE / 2}
           raised={reserve.id === selectedId}
         >
-          <ReservePin name={reserve.name} selected={reserve.id === selectedId} onPress={() => onSelect(reserve)} />
+          <ReservePin name={reserve.name} selected={reserve.id === selectedId} progress={progress.get(reserve.id)} onPress={() => onSelect(reserve)} />
         </MapMarker>
       ))}
     </MapCanvas>

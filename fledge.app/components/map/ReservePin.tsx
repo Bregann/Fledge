@@ -1,23 +1,30 @@
+import ProgressRing from '@/components/common/ProgressRing'
+import { CollectionProgress } from '@/helpers/trips/collectionHelper'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
-import { makeMapStyles } from '@/styles/mapStyles'
+import { PIN_SIZE, makeMapStyles } from '@/styles/mapStyles'
 import { Pressable, Text, View } from 'react-native'
 
 interface ReservePinProps {
   name: string
   selected: boolean
+  /** Undefined until they've been */
+  progress?: CollectionProgress
   onPress: () => void
 }
 
-/** A reserve on the map: an empty ring, ready to fill as its birds are found */
-export default function ReservePin({ name, selected, onPress }: ReservePinProps) {
+const NOT_STARTED: CollectionProgress = { seen: 0, heard: 0, total: 0 }
+
+/** A reserve on the map, in a ring that fills as its birds are found */
+export default function ReservePin({ name, selected, progress = NOT_STARTED, onPress }: ReservePinProps) {
   const styles = useThemedStyles(makeMapStyles)
+  const label = progress.total === 0 ? name : `${name}, ${progress.seen + progress.heard} of ${progress.total} birds`
 
   return (
-    <Pressable onPress={onPress} role="button" aria-label={name} aria-pressed={selected} style={({ pressed }) => [styles.pin, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} role="button" aria-label={label} aria-pressed={selected} style={({ pressed }) => [styles.pin, pressed && styles.pressed]}>
       <View style={[styles.pinDisc, selected && styles.pinDiscSelected]}>
-        <View style={[styles.pinRing, selected && styles.pinRingSelected]}>
+        <ProgressRing size={PIN_SIZE - 6} thickness={5} {...progress} isOnPrimary={selected}>
           <View style={[styles.pinDot, selected && styles.pinDotSelected]} />
-        </View>
+        </ProgressRing>
       </View>
       <Text style={[styles.pinLabel, selected && styles.pinLabelSelected]} numberOfLines={2}>{name}</Text>
     </Pressable>

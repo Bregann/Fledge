@@ -1,13 +1,13 @@
 import PhotoCredit from '@/components/birds/PhotoCredit'
 import { birdPhotos } from '@/constants/birdPhotos'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
-import { GetBirdDto } from '@/interfaces/api/birds/GetBirdDto'
+import { BirdDto } from '@/interfaces/api/birds/BirdDto'
 import { makeBirdStyles } from '@/styles/birdStyles'
 import { Image } from 'expo-image'
 import { Text, View } from 'react-native'
 
 interface BirdDetailsProps {
-  bird: GetBirdDto
+  bird: BirdDto
 }
 
 /** What a bird looks like and how to tell it from others. Its name goes above */

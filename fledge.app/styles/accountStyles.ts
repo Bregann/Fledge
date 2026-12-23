@@ -18,6 +18,12 @@ export const makeAccountStyles = (theme: Theme) => StyleSheet.create({
     fontSize: 15,
     color: theme.colours.muted,
   },
+  note: {
+    fontFamily: theme.fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: theme.colours.text,
+  },
   username: {
     fontFamily: theme.fonts.heading,
     fontSize: 26,

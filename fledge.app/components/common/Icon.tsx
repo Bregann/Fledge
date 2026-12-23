@@ -1,12 +1,13 @@
 import { ReactNode } from 'react'
 import Svg, { Circle, Path } from 'react-native-svg'
 
-export type IconName = 'map' | 'trip' | 'collection' | 'person' | 'chevronLeft' | 'chevronRight' | 'signOut' | 'search' | 'locate' | 'close' | 'external'
+export type IconName = 'map' | 'trip' | 'collection' | 'person' | 'chevronLeft' | 'chevronRight' | 'signOut' | 'search' | 'locate' | 'close' | 'external' | 'plus' | 'minus' | 'check' | 'sound'
 
 interface IconProps {
   name: IconName
   size?: number
   colour: string
+  strokeWidth?: number
 }
 
 // Line icons on a 24 × 24 grid, sharing one stroke style
@@ -23,12 +24,16 @@ const shapes: Record<IconName, ReactNode> = {
   locate: <><Circle cx={12} cy={12} r={6.5} /><Circle cx={12} cy={12} r={1.5} /><Path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" /></>,
   close: <Path d="M6 6l12 12M18 6 6 18" />,
   external: <Path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  plus: <Path d="M5 12h14M12 5v14" />,
+  minus: <Path d="M5 12h14" />,
+  check: <Path d="m5 12.5 4.5 4.5L19 7.5" />,
+  sound: <Path d="M5 10v4M10 6v12M15 3.5v17M20 9v6" />,
   signOut: <Path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9" />,
 }
 
-export default function Icon({ name, size = 24, colour }: IconProps) {
+export default function Icon({ name, size = 24, colour, strokeWidth = 2 }: IconProps) {
   return (
-    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={colour} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={colour} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
       {shapes[name]}
     </Svg>
   )

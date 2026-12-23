@@ -4,9 +4,10 @@ import { expect, fn } from 'storybook/test'
 import ReserveBirds from '@/components/birds/ReserveBirds'
 import { storyBirds } from '../../.storybook/world/birds'
 import { storyReserve } from '../../.storybook/world/reserves'
+import { storyFound } from '../../.storybook/world/trips'
 import ReservePanel from './ReservePanel'
 
-const birds = <ReserveBirds list={{ isReady: true, includesSurroundings: false, birds: storyBirds }} error={null} onRetry={fn()} onSelect={fn()} />
+const birds = <ReserveBirds found={storyFound} list={{ isReady: true, includesSurroundings: false, birds: storyBirds }} error={null} onRetry={fn()} onSelect={fn()} />
 
 const meta = {
   component: ReservePanel,

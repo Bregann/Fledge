@@ -28,7 +28,7 @@ export default function TextField({ label, hint, ref, trailing, ...inputProps }:
           aria-label={hint === undefined ? label : `${label}. ${hint}`}
           placeholderTextColor={theme.colours.muted}
           selectionColor={theme.colours.link}
-          style={[styles.input, focused && styles.inputFocused, trailing !== undefined && styles.inputWithTrailing]}
+          style={[styles.input, inputProps.multiline && styles.inputMultiline, focused && styles.inputFocused, trailing !== undefined && styles.inputWithTrailing]}
           onFocus={(event) => {
             setFocused(true)
             inputProps.onFocus?.(event)

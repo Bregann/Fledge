@@ -1,9 +1,9 @@
-import Icon from '@/components/common/Icon'
 import IconButton from '@/components/common/IconButton'
+import SearchField from '@/components/common/SearchField'
 import { useTheme } from '@/context/themeContext'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { makeMapStyles } from '@/styles/mapStyles'
-import { ActivityIndicator, Pressable, TextInput, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 
 interface MapSearchBarProps {
   search: string
@@ -20,26 +20,7 @@ export default function MapSearchBar({ search, locating, onSearchChange, onLocat
 
   return (
     <View style={styles.searchBar}>
-      <View style={styles.searchField}>
-        <Icon name="search" size={20} colour={theme.colours.muted} />
-        <TextInput
-          value={search}
-          onChangeText={onSearchChange}
-          placeholder="Find a reserve"
-          aria-label="Find a reserve by name or county"
-          placeholderTextColor={theme.colours.muted}
-          selectionColor={theme.colours.link}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          style={styles.searchInput}
-        />
-        {search !== '' && (
-          <Pressable onPress={() => onSearchChange('')} role="button" aria-label="Clear the search" style={styles.searchClear}>
-            <Icon name="close" size={18} colour={theme.colours.muted} />
-          </Pressable>
-        )}
-      </View>
+      <SearchField value={search} onChange={onSearchChange} placeholder="Find a reserve" label="Find a reserve by name or county" />
       {locating
         ? <View style={styles.floatingButton}><ActivityIndicator color={theme.colours.link} aria-label="Finding where you are" /></View>
         : <IconButton icon="locate" label="Reserves near me" onPress={onLocate} style={styles.floatingButton} />}

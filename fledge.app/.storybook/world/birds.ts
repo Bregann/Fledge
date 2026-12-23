@@ -1,4 +1,4 @@
-import { GetBirdDto } from '@/interfaces/api/birds/GetBirdDto'
+import { BirdDto } from '@/interfaces/api/birds/BirdDto'
 import { ReserveBirdDto } from '@/interfaces/api/birds/ReserveBirdDto'
 
 // Fairburn Ings, roughly. Every month differs, so the stories don't depend on today's date
@@ -24,7 +24,7 @@ export const storyBirds: ReserveBirdDto[] = [
   bird('wren', 'Wren', 'Tiny, with a cocked tail', allYear.map((frequency) => frequency - 20)),
 ]
 
-export const storyBird: GetBirdDto = {
+export const storyBird: BirdDto = {
   code: 'kingfisher',
   name: 'Kingfisher',
   scientificName: 'Alcedo atthis',

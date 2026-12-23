@@ -2,9 +2,10 @@ import { currentMonth, monthNames, moveMonth } from '@/helpers/ui/monthHelper'
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
 import { expect, fn } from 'storybook/test'
 import { storyBirds } from '../../.storybook/world/birds'
+import { storyFound } from '../../.storybook/world/trips'
 import LikelyBirds from './LikelyBirds'
 
-const meta = { component: LikelyBirds, args: { birds: storyBirds, onSelect: fn() } } satisfies Meta<typeof LikelyBirds>
+const meta = { component: LikelyBirds, args: { birds: storyBirds, found: storyFound, onSelect: fn() } } satisfies Meta<typeof LikelyBirds>
 
 export default meta
 type Story = StoryObj<typeof meta>
