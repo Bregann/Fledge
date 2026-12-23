@@ -4,6 +4,13 @@ import { sessionEvents } from '@/helpers/auth/sessionEvents'
 import { sessionTransport } from '@/helpers/auth'
 import axios, { AxiosError } from 'axios'
 
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    /** Don't say when it can't get through: nobody is waiting for it, or the screen says so */
+    isQuiet?: boolean
+  }
+}
+
 const TIMEOUT_MS = 20000
 const UNREACHABLE_STATUSES = [502, 503, 504]
 
@@ -91,7 +98,10 @@ authApiClient.interceptors.response.use(
   reachable,
   async (error: AxiosError) => {
     if (isUnreachable(error)) {
-      notifyUnreachable()
+      if (!error.config?.isQuiet) {
+        notifyUnreachable()
+      }
+
       return Promise.reject(error)
     }
 

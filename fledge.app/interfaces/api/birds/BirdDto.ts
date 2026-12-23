@@ -1,4 +1,4 @@
-export interface GetBirdDto {
+export interface BirdDto {
   code: string
   name: string
   scientificName: string

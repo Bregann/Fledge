@@ -2,14 +2,16 @@ import { QueryKeys } from '@/helpers/api/QueryKeys'
 import { authApiClient } from '@/helpers/api/apiClient'
 import { throwIfFailed } from '@/helpers/api/apiError'
 import { GetBirdDatasetsDto } from '@/interfaces/api/birds/GetBirdDatasetsDto'
-import { GetBirdDto } from '@/interfaces/api/birds/GetBirdDto'
+import { GetBirdsDto } from '@/interfaces/api/birds/GetBirdsDto'
 import { GetReserveBirdsDto } from '@/interfaces/api/birds/GetReserveBirdsDto'
 import { GetReserveDto } from '@/interfaces/api/reserves/GetReserveDto'
 import { GetReservesDto } from '@/interfaces/api/reserves/GetReservesDto'
+import { GetTripsDto } from '@/interfaces/api/trips/GetTripsDto'
 import { queryOptions } from '@tanstack/react-query'
 
+/** Quiet, because a screen with nothing to show says so itself, and one with a copy from earlier is still useful */
 const getData = async <T>(url: string): Promise<T> => {
-  const response = await authApiClient.get<T>(url)
+  const response = await authApiClient.get<T>(url, { isQuiet: true })
   throwIfFailed(response)
   return response.data
 }
@@ -46,9 +48,10 @@ export const reserveBirdsQuery = (reserveId: number) => queryOptions({
   refetchInterval: ({ state }) => state.data?.isReady === false ? MAKING_LIST_INTERVAL : false,
 })
 
-export const birdQuery = (code: string) => queryOptions({
-  queryKey: [QueryKeys.Bird, code],
-  queryFn: () => getData<GetBirdDto>(`/api/Birds/GetBird/${encodeURIComponent(code)}`),
+/** Every bird and how to know it, in one go, so any of them can be looked up with no signal */
+export const birdsQuery = () => queryOptions({
+  queryKey: [QueryKeys.Birds],
+  queryFn: () => getData<GetBirdsDto>('/api/Birds/GetBirds'),
   staleTime: BIRDS_STALE_TIME,
 })
 
@@ -56,4 +59,15 @@ export const birdDatasetsQuery = () => queryOptions({
   queryKey: [QueryKeys.BirdDatasets],
   queryFn: () => getData<GetBirdDatasetsDto>('/api/Birds/GetBirdDatasets'),
   staleTime: BIRDS_STALE_TIME,
+})
+
+// ── Trips ──
+// Use these through useTrips, which adds the trips that are still on the device
+
+/** By username, so a copy kept on the device can never be shown to someone else */
+export const tripsQuery = (username: string) => queryOptions({
+  queryKey: [QueryKeys.Trips, username],
+  queryFn: () => getData<GetTripsDto>('/api/Trips/GetTrips'),
+  // Asked for each time the app's opened, in case another device has added some
+  staleTime: 0,
 })

@@ -1,4 +1,5 @@
 import { authApiClient, isUnreachableError, noAuthApiClient, resetAuthState } from '@/helpers/api/apiClient'
+import { forgetAnswers } from '@/helpers/api/queryPersistence'
 import { sessionTransport } from '@/helpers/auth'
 import { sessionEvents } from '@/helpers/auth/sessionEvents'
 import { preferenceStorage } from '@/helpers/storage'
@@ -42,7 +43,7 @@ const rememberedUser = async (): Promise<GetCurrentUserDto | null> => {
 /** The signed-in user; with no answer from the server, whoever was signed in last (a rejected session is null) */
 const fetchCurrentUser = async (): Promise<GetCurrentUserDto | null> => {
   try {
-    const response = await authApiClient.get<GetCurrentUserDto>('/api/Auth/GetCurrentUser')
+    const response = await authApiClient.get<GetCurrentUserDto>('/api/Auth/GetCurrentUser', { isQuiet: true })
     const user = response.status === 200 ? response.data : null
     await rememberUser(user)
     return user
@@ -68,7 +69,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   useEffect(() => sessionEvents.onExpired(() => {
     void rememberUser(null)
     setUser(null)
-    queryClient.clear()
+    void forgetAnswers(queryClient)
   }), [queryClient])
 
   const value = useMemo<AuthContextType>(() => {
@@ -120,7 +121,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         await sessionTransport.clear()
         await rememberUser(null)
         setUser(null)
-        queryClient.clear()
+        await forgetAnswers(queryClient)
       },
     }
   }, [user, isLoading, queryClient])

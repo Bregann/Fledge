@@ -4,7 +4,8 @@ import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular'
 import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium'
 import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold'
 import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClient } from '@tanstack/react-query'
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
@@ -16,7 +17,9 @@ import ToastHost from '@/components/common/ToastHost'
 import AppShell from '@/components/layout/AppShell'
 import { AuthProvider, useAuth } from '@/context/authContext'
 import { ThemeProvider, useTheme } from '@/context/themeContext'
+import { TripProvider } from '@/context/tripContext'
 import { isUnreachableError } from '@/helpers/api/apiClient'
+import { queryPersistence } from '@/helpers/api/queryPersistence'
 import { useResponsive } from '@/hooks/ui/useResponsive'
 
 export { ErrorBoundary } from 'expo-router'
@@ -30,6 +33,11 @@ const queryClient = new QueryClient({
       // No answer from the server isn't tried again, so the page says so straight away
       retry: (failureCount, error) => failureCount < 1 && !isUnreachableError(error),
       refetchOnWindowFocus: false,
+      // Kept on the device too (see queryPersistence), so there's no hurry to forget anything
+      gcTime: Infinity,
+      // Ask even when the browser says it's offline: a failure can be shown and retried, but a paused query only spins
+      networkMode: 'always',
+      refetchOnReconnect: true,
     },
   },
 })
@@ -37,13 +45,15 @@ const queryClient = new QueryClient({
 export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <QueryClientProvider client={queryClient}>
+      <PersistQueryClientProvider client={queryClient} persistOptions={queryPersistence}>
         <ThemeProvider>
           <AuthProvider>
-            <RootNavigator />
+            <TripProvider>
+              <RootNavigator />
+            </TripProvider>
           </AuthProvider>
         </ThemeProvider>
-      </QueryClientProvider>
+      </PersistQueryClientProvider>
     </GestureHandlerRootView>
   )
 }
@@ -88,6 +98,7 @@ function RootNavigator() {
             <Stack.Screen name="(tabs)" options={{ title: 'Fledge' }} />
             <Stack.Screen name="(stack)/reserve/[id]" options={{ title: 'Reserve' }} />
             <Stack.Screen name="(stack)/bird/[code]" options={{ title: 'Bird' }} />
+            <Stack.Screen name="(stack)/trip/[id]" options={{ title: 'Trip' }} />
             <Stack.Screen name="(stack)/account" options={{ title: 'Account' }} />
             <Stack.Screen name="(stack)/credits" options={{ title: 'Credits' }} />
           </Stack.Protected>
