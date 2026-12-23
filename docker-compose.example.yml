@@ -3,7 +3,8 @@
 #   docker build -f Dockerfile.web --build-arg API_URL=https://fledge-api.example.com -t fledgeweb .
 # The database is created and migrated on first start. The API then stops until its settings are in the
 # EnvironmentalSettings table: WebAppUrl (the web app's address, for CORS), HangfireUsername, HangfirePassword and
-# OverpassUrl (where reserve boundaries come from, https://overpass-api.de/).
+# OverpassUrl (where reserve boundaries come from, https://overpass-api.de/). GeminiApiKey is optional: it turns on
+# suggestions from a photo. See the README before adding one.
 # Put a reverse proxy with HTTPS in front of both: sign-in cookies are only sent over HTTPS, and the two addresses must be
 # subdomains of the same domain.
 services:

@@ -1,6 +1,6 @@
 # Fledge: brief (v0 draft)
 
-"Fledge" is a working title. Slices 1 to 7 of the build order are built. Data sources were checked on 23 December 2026; see Data.
+"Fledge" is a working title. All eight slices of the build order are built. Data sources were checked on 23 December 2026; see Data.
 
 ---
 
@@ -83,12 +83,12 @@ In build order. Each step is useful without the next.
 2. **Narrow it down.** Size against a known bird, main colours, where it was (water, reeds, tree, sky), what it was doing.
    Filters the list from step 1, and shows lookalikes side by side with the one difference to check. A bird has to fit every answer,
    and any question can be skipped. The answers for each bird cover both sexes, in summer and winter.
-3. **Listen.** BirdNET recognises birds by sound on the device. The BirdNET Live README gives MIT for its code and Apache 2.0 for
-   its model weights (audio about 69 MB, location model about 8 MB, both ONNX). That app is Flutter, so we'd reuse the models, not
-   the code. Its acceptable-use policy allows this, but the app can't use
-   the BirdNET name as branding. Older BirdNET models are non-commercial.
-4. **Photo.** Send the photo with the reserve's shortlist to a vision model and get up to three suggestions with reasons.
-   ShutterStream already has a Gemini image helper. Accuracy needs testing on real, distant, blurry photos.
+3. **Listen.** BirdNET+ V3.0 recognises birds by sound on the device: 69 MB, downloaded the first time it's used, and it works without
+   signal after that. Sound is never kept or sent. The model's weights are Apache 2.0, so credit it, but don't use the BirdNET name as
+   branding. Older BirdNET models are non-commercial. The reserve's list takes the place of BirdNET's own location model: a bird that's usual there that
+   month needs less convincing. Any bird has to be heard twice, close together. What's added from here counts as heard.
+4. **Photo.** The photo goes to Gemini with the names of the birds usual at the reserve that month, and up to three suggestions come
+   back with reasons. Nothing is chosen to begin with. Accuracy still needs testing on real, distant, blurry photos.
 
 The app always suggests and you always confirm. "Not sure" is a valid sighting and can be settled later: it's kept on the
 trip with what was noticed, or the two birds it was between, and counts for nothing until it has a name.

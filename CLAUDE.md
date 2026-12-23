@@ -22,7 +22,7 @@ Fledge.sln
 ├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (ResultExtensions), Program.cs. Thin
 ├── Fledge.Domain/     Everything else
 │   ├── Database/      Context, Models, Migrations
-│   ├── Data/          reserves.json, species.json, lookalikes.json and seasonalSets.json, written by hand
+│   ├── Data/          reserves.json, species.json, lookalikes.json, seasonalSets.json and soundModel.json, written by hand
 │   ├── DTOs/<Feature>/Requests | Responses
 │   ├── Enums/
 │   ├── Helpers/<Area>/          with Interfaces/Helpers/<Area>/
@@ -34,9 +34,11 @@ Fledge.sln
     ├── components/<feature>/    each with <Component>.stories.tsx beside it
     ├── constants/theme.ts       the only file with colours in it
     ├── context/                 auth, theme, trips
-    ├── helpers/api | auth | geo | photos | storage | trips | ui
-    ├── hooks/trips | ui
+    ├── helpers/api | auth | game | geo | photos | sounds | storage | trips | ui
+    ├── hooks/game | sounds | trips | ui
     ├── interfaces/api/<feature>/   mirror the API's DTOs
+    ├── modules/sound-model/     Fledge's own native module, in Kotlin: runs the listening model on Android
+    ├── public/listen/           the same for browsers, plus the microphone. Plain JavaScript, because Metro doesn't bundle it
     └── styles/<feature>Styles.ts   StyleSheet factories
 ```
 
@@ -73,6 +75,10 @@ Fledge.sln
 - **Photos** are files on disk (`IPhotoFileHelper`), two sizes each, with only their details in the database. `PhotoResizeHelper` always
   re-encodes what it's sent, so nothing about the camera or the place is kept. `GetPhoto` needs no sign-in because an image tag can't
   send a token: the photo's random `Key` is the secret, so never log it or show it to anyone else.
+- **The listening model** is a file beside the API (`Sounds/model.onnx`), fetched and checked by `Dockerfile.api`. `Data/soundModel.json` maps
+  our birds to places in its answer, so a new model needs a new map, a new `version` and a new checksum. Only its credit may name BirdNET.
+- **Photo suggestions** go through `IGeminiClient`. `BirdSuggestionService` sends the photo and the reserve's shortlist, and nothing about
+  the person or the place. Take only birds from that shortlist out of the answer: a model can make things up.
 - Logs: `Log.Information($"[Area] What happened")`. Never log a password, email address or token.
 
 ### Sign-in
@@ -107,6 +113,10 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
 - **`found` is the only full-blue page.** Its colours are `eventColours`, and `AppShell` takes a phone's tabs away for it.
 - **Working out a bird** is `identify`, `compare` and the bird's page, joined by `useIdentifying`. They take the trip it's for, and the
   unsure sighting if they're going back to one, as route params. With no trip they only look things up.
+- **Listening** (`helpers/sounds`): `listener` joins the microphone to the model, and the rest are plain functions: `resampler`,
+  `soundWindows`, `soundPicture` and `heardHelper`, which has the rules for believing a bird was heard. The model and the microphone
+  each have a native and a web version. Sound never leaves the device and is never written down.
+- **Suggestions never choose.** Whether it's from a photo, a sound or their answers, they pick the bird.
 - **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too.
 - **Queries a trip needs are kept on the device** (`queryPersistence`). Add a key there only if it's useful on a reserve, and change
   the `buster` when a kept answer's shape changes. Show an error only when there's no data: old data is still useful.

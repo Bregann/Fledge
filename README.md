@@ -4,7 +4,8 @@ A birdwatching app for the UK, on the web and Android: find a reserve, tick off 
 what you're looking at. Each reserve is a collection to fill.
 
 It's early days. The map, the reserves and their bird lists work, and you can take it on a walk: start a trip, tick off what you
-see and hear, add your photos, and watch your collection fill. When you don't know what you're looking at, it narrows it down. The plan is in
+see and hear, add your photos, and watch your collection fill. When you don't know what you're looking at, it narrows it down by what you
+noticed, by listening, or from a photo. The plan is in
 [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
@@ -22,7 +23,8 @@ cd fledge.app && npm install && npm run web
 ```
 
 Open http://localhost:8081 and create an account. The first one is the admin. For Android, use `npm run android` with a phone or
-emulator connected. The map, location, camera and storage are native modules, so a build from before they were added needs making again.
+emulator connected. The map, location, camera, microphone, storage and the listening model all use native code, so a build from before
+they were added needs making again.
 
 The reserves fill in a few seconds after the API starts, from OpenStreetMap's Overpass server. It refuses some networks: point
 the `OverpassUrl` setting at another Overpass server if yours is one.
@@ -60,11 +62,36 @@ the database.** On your own machine they're in `Fledge.Core/bin`.
 
 Photos are only listed for whoever took them, but anyone with a photo's exact address can open it. The address has a long random key.
 
+## Listening
+
+Fledge recognises birds by their sound on the device itself, so it works without signal, and the sound is never kept or sent. The first
+time someone listens, the app downloads a 69 MB model from your API. The Docker image has the model in it. To listen on your own machine,
+fetch it first (it's too big for this repository), then build the API again:
+
+```bash
+curl --create-dirs -o Fledge.Core/Sounds/model.onnx https://media.githubusercontent.com/media/birdnet-team/birdnet-live-app/f5ae29275b89f453c2b265d1c3768703bfc9f700/assets/models/BirdNET%2B_V3.0_Global_10K_FP16_BNL.onnx
+```
+
+[soundModel.json](Fledge.Domain/Data/soundModel.json) says which of the model's answers is which of our birds. It knows all of them but the
+Balearic shearwater. A bird is only shown once it's been heard twice within ten seconds, and one that isn't usual at the reserve that
+month has to sound a lot more like itself.
+
+## Suggestions from a photo
+
+This is off until you add a `GeminiApiKey` row to the `EnvironmentalSettings` table, with a key from
+[Google AI Studio](https://aistudio.google.com/apikey). The API sends Google the photo and the names of the birds usual at that reserve that
+month. It never sends who took it or where. **On Gemini's free tier, Google can use what it's sent to improve its products**, so use a key
+with billing turned on if other people use your server. Each account can ask 30 times an hour.
+
+`GeminiModel` is optional, and picks another of Gemini's models.
+
 ## Trips without signal
 
 Reserves often have none, so every tick is saved on the device first and sent when it can be. The app also keeps a copy of the
 reserves, every bird's description, your trips, and the bird list of each reserve you've opened. **Open the reserve before you
 lose signal**, or you'll have to add birds by name.
+
+Listening works too, once its model has been downloaded. Suggestions from a photo need a connection.
 
 That covers Android, and a browser tab that's already open. A web page can't be opened from scratch without a connection, and only shows
 the photos it had already loaded. The map itself needs a connection on both.
@@ -89,6 +116,12 @@ The map is served by [OpenFreeMap](https://openfreemap.org) in the [OpenMapTiles
 ## Bird record credits
 
 The bird lists come from records shared through GBIF under CC0 and CC BY 4.0. The app's Credits page names every dataset used.
+
+## Listening credits
+
+Birds are recognised with the BirdNET+ V3.0 model by the BirdNET Team (Lasseck, Eibl, Klinck and Kahl, 2026,
+[doi:10.5281/zenodo.24362980](https://doi.org/10.5281/zenodo.24362980)), under the Apache License 2.0. Its licence is in the API's image beside
+it. Fledge isn't connected with or endorsed by the BirdNET project. The model runs on [ONNX Runtime](https://onnxruntime.ai) (MIT).
 
 ## Photo credits
 
