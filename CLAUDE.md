@@ -22,7 +22,7 @@ Fledge.sln
 ├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (ResultExtensions), Program.cs. Thin
 ├── Fledge.Domain/     Everything else
 │   ├── Database/      Context, Models, Migrations
-│   ├── Data/          reserves.json, the hand-picked list
+│   ├── Data/          reserves.json and species.json, the hand-picked lists
 │   ├── DTOs/<Feature>/Requests | Responses
 │   ├── Enums/
 │   ├── Helpers/<Area>/          with Interfaces/Helpers/<Area>/
@@ -61,6 +61,10 @@ Fledge.sln
 - Places are PostGIS geometry (SRID 4326, longitude first) through NetTopologySuite. Every database image is `postgis/postgis`.
 - **Reserves come from `Data/reserves.json`**, a hand-picked list of OpenStreetMap references. `ReserveImportService` fetches their
   boundaries from the Overpass server in the `OverpassUrl` setting. Get references from OpenStreetMap; never guess one.
+- **Birds come from `Data/species.json`**, keyed to GBIF's taxonomy. `BirdListImportService` makes each reserve's list from GBIF's
+  counts per species and month; `BirdListHelper` holds the rules (regulars, monthly frequency, what's hidden while breeding).
+  Only CC0 and CC BY records. The numbers are how often a bird is reported compared with that month's most reported one: say
+  "likely", never "% of visits".
 - Logs: `Log.Information($"[Area] What happened")`. Never log a password, email address or token.
 
 ### Sign-in
@@ -88,6 +92,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   `helpers/api/queryHelper.ts` with keys from the `QueryKeys` enum.
 - **The map** is MapLibre: `components/map/MapCanvas` and `MapMarker` each have a `.web.tsx`, a `.native.tsx` and a `.d.ts` with the
   shared props. Everything above them is the same on both. Its colours are in `theme.ts` and its layers in `helpers/ui/mapStyle.ts`.
+- **Bird photos** ship with the app: `assets/birds/<code>.webp` and its credit in `constants/birdPhotos.ts`. CC0 or CC BY only, and the
+  credit shows wherever the photo is large.
 - **Accessibility:** use `role` and `aria-*`. A state never differs by colour alone. Text is 13 px at the smallest, and anything
   you tap is at least 44 px.
 - **Every component has stories**, including dark where the colours change. Each story runs in Chromium as a test, with

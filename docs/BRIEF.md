@@ -87,14 +87,18 @@ GBIF bird records since 2015, inside a rough rectangle around each reserve (not 
 | Sandwell Valley | 59,926 | 158 | 56 | 48 | 49 |
 | Rye Meads | 56,429 | 166 | 56 | 47 | 50 |
 
-All four are well-watched. Small, little-visited reserves haven't been tested; the fallback is the surrounding area's list,
-labelled as such.
+All 139 reserves have been checked over the last ten years, and 133 have over 3,000 records. The six quietest use the area about 3
+miles around them instead, and say so.
+
+**How likely a bird is** comes from how often it's reported that month compared with the month's most reported bird, which is on
+nearly every visit's list. GBIF doesn't say how many visits there were, so the app uses words (very likely, likely, possible,
+unlikely) and a bar rather than a percentage.
 
 ### Sources
 
 | Need | Use | Notes |
 |---|---|---|
-| Birds per reserve and month | GBIF | About 98% of the records above are CC BY or CC0; leave out the CC BY-NC ones. Import with GBIF's bulk downloads, not the search API, and credit the datasets |
+| Birds per reserve and month | GBIF | About 98% of the records above are CC BY or CC0; leave out the CC BY-NC ones. Import counts from the search API, not the records themselves: about 14 small requests per reserve, once a month. Bulk downloads need a GBIF account. Credit the datasets |
 | Reserve boundaries | OpenStreetMap | Credit required (ODbL). Has many places that aren't birding sites, so start from a hand-picked list |
 | Species photos | iNaturalist, CC0 and CC BY only | Over 20,000 such robin observations. Default species photos are often all rights reserved, so always filter by licence and store the credit. Pick each photo by hand: the top results include hybrids and unclear birds |
 | Bird names | A British names list | GBIF returns American names ("Gray Wagtail") and merged entries ("Great Cormorant/European Shag"), so species need a mapping table |
