@@ -1,6 +1,6 @@
 namespace Fledge.Domain.DTOs.Birds.Responses
 {
-    public class GetBirdDto
+    public class BirdDto
     {
         public required string Code { get; set; }
         public required string Name { get; set; }

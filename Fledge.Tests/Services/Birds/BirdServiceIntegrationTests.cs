@@ -82,20 +82,16 @@ namespace Fledge.Tests.Services.Birds
         }
 
         [Test]
-        public async Task GetBird_KnownCode_ReturnsIt()
+        public async Task GetBirds_Birds_AreInOrderOfName()
         {
+            await TestDatabaseSeedHelper.SeedSpecies(DbContext, "wren", "Wren");
             await TestDatabaseSeedHelper.SeedSpecies(DbContext, "robin", "Robin");
 
-            var result = await _birdService.GetBird("robin");
+            var birds = (await _birdService.GetBirds()).Birds;
 
-            Assert.That(result.Value!.Name, Is.EqualTo("Robin"));
-            Assert.That(result.Value.ScientificName, Is.EqualTo("Erithacus rubecula"));
-        }
-
-        [Test]
-        public async Task GetBird_UnknownCode_IsNotFound()
-        {
-            Assert.That((await _birdService.GetBird("dodo")).ErrorType, Is.EqualTo(ResultErrorType.NotFound));
+            Assert.That(birds.Select(bird => bird.Code), Is.EqualTo(new[] { "robin", "wren" }));
+            Assert.That(birds[0].Tip, Is.EqualTo("Orange-red face and breast"));
+            Assert.That(birds[0].ScientificName, Is.EqualTo("Erithacus rubecula"));
         }
 
         [Test]

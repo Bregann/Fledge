@@ -18,11 +18,10 @@ namespace Fledge.Core.Controllers
             return result.ToActionResult();
         }
 
-        [HttpGet("{code}")]
-        public async Task<ActionResult<GetBirdDto>> GetBird([FromRoute] string code)
+        [HttpGet]
+        public async Task<GetBirdsDto> GetBirds()
         {
-            var result = await birdService.GetBird(code);
-            return result.ToActionResult();
+            return await birdService.GetBirds();
         }
 
         [HttpGet]

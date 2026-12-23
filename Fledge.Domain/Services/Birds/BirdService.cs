@@ -51,11 +51,11 @@ namespace Fledge.Domain.Services.Birds
             });
         }
 
-        public async Task<Result<GetBirdDto>> GetBird(string code)
+        public async Task<GetBirdsDto> GetBirds()
         {
-            var bird = await context.Species
-                .Where(species => species.Code == code)
-                .Select(species => new GetBirdDto
+            var birds = await context.Species
+                .OrderBy(species => species.Name)
+                .Select(species => new BirdDto
                 {
                     Code = species.Code,
                     Name = species.Name,
@@ -64,9 +64,9 @@ namespace Fledge.Domain.Services.Birds
                     Description = species.Description,
                     IsSensitive = species.IsSensitive
                 })
-                .FirstOrDefaultAsync();
+                .ToListAsync();
 
-            return bird == null ? Result<GetBirdDto>.NotFoundFail("That bird isn't in Fledge") : Result<GetBirdDto>.Ok(bird);
+            return new GetBirdsDto { Birds = birds };
         }
 
         public async Task<GetBirdDatasetsDto> GetBirdDatasets()

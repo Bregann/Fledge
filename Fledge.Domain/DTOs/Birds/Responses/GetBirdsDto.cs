@@ -1,0 +1,7 @@
+namespace Fledge.Domain.DTOs.Birds.Responses
+{
+    public class GetBirdsDto
+    {
+        public required List<BirdDto> Birds { get; set; }
+    }
+}
