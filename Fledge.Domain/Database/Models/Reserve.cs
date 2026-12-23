@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fledge.Domain.Database.Models
 {
-    /// <summary>A bird reserve. Everything but the name and county comes from OpenStreetMap (ODbL, credited in the app)</summary>
+    /// <summary>A bird reserve. Everything but the name, county and operator comes from OpenStreetMap (ODbL, credited in the app)</summary>
     [Index(nameof(OsmReference), IsUnique = true)]
     public class Reserve
     {

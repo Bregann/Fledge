@@ -8,5 +8,8 @@ namespace Fledge.Domain.DTOs.Reserves
 
         public required string Name { get; set; }
         public required string County { get; set; }
+
+        /// <summary>Who looks after it, e.g. "RSPB". OpenStreetMap mostly doesn't say</summary>
+        public required string Operator { get; set; }
     }
 }

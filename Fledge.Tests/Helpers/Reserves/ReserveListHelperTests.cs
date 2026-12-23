@@ -10,10 +10,10 @@ namespace Fledge.Tests.Helpers.Reserves
         private readonly IReadOnlyList<ListedReserveDto> _reserves = new ReserveListHelper().GetListedReserves();
 
         [Test]
-        public void GetListedReserves_EveryReserve_HasANameACountyAndAReference()
+        public void GetListedReserves_EveryReserve_HasEveryDetail()
         {
             Assert.That(_reserves, Is.Not.Empty);
-            Assert.That(_reserves.Where(reserve => reserve.Name.Trim() == "" || reserve.County.Trim() == "").Select(reserve => reserve.Osm), Is.Empty);
+            Assert.That(_reserves.Where(reserve => reserve.Name.Trim() == "" || reserve.County.Trim() == "" || reserve.Operator.Trim() == "").Select(reserve => reserve.Osm), Is.Empty);
             Assert.That(_reserves.Select(reserve => reserve.Osm), Has.All.Match("^(way|relation)/[0-9]+$"));
         }
 

@@ -67,7 +67,7 @@ namespace Fledge.Domain.Services.Reserves
 
                 reserve.Name = listed.Name;
                 reserve.County = listed.County;
-                reserve.Operator = GetTag(element, "operator", 200);
+                reserve.Operator = listed.Operator;
                 reserve.Website = GetWebsite(element);
                 reserve.Location = boundary.InteriorPoint;
                 reserve.Boundary = boundary;

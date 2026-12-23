@@ -32,14 +32,15 @@ the `OverpassUrl` setting at another Overpass server if yours is one.
 ## Reserves
 
 [Fledge.Domain/Data/reserves.json](Fledge.Domain/Data/reserves.json) is the hand-picked list. To add one, find it on
-[openstreetmap.org](https://www.openstreetmap.org), and add its `way/…` or `relation/…` number with the name and county to show.
+[openstreetmap.org](https://www.openstreetmap.org), and add its `way/…` or `relation/…` number with the name and county to show, and
+who looks after it.
 New ones are imported when the API next starts, and every boundary is refreshed once a month.
 
 ## Birds
 
 [Fledge.Domain/Data/species.json](Fledge.Domain/Data/species.json) holds the birds the app knows, with how to spot each one.
-Each has its key in [GBIF](https://www.gbif.org)'s taxonomy. A bird marked `sensitive` is left out of the lists from March to
-August, to keep its nests safe.
+Each has its key in [GBIF](https://www.gbif.org)'s taxonomy. Two also have a `gbifGenusKey`, because GBIF files many of their
+records under the genus alone. A bird marked `sensitive` is left out of the lists from March to August, to keep its nests safe.
 
 Each reserve's list is made from ten years of GBIF records. In release the API makes them all in the background, which takes about
 half an hour the first time, then remakes each one monthly. In debug a list is made the first time its reserve is opened,

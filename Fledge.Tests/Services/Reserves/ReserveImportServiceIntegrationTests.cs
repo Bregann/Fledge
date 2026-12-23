@@ -13,20 +13,20 @@ namespace Fledge.Tests.Services.Reserves
     [TestFixture]
     public class ReserveImportServiceIntegrationTests : DatabaseIntegrationTestBase
     {
-        private static readonly ListedReserveDto Marsh = new() { Osm = "way/1", Name = "Avocet Marsh", County = "Norfolk" };
-        private static readonly ListedReserveDto Wood = new() { Osm = "way/2", Name = "Wren Wood", County = "Kent" };
+        private static readonly ListedReserveDto Marsh = new() { Osm = "way/1", Name = "Avocet Marsh", County = "Norfolk", Operator = "RSPB" };
+        private static readonly ListedReserveDto Wood = new() { Osm = "way/2", Name = "Wren Wood", County = "Kent", Operator = "Kent Wildlife Trust" };
 
         [Test]
         public async Task ImportReserves_NewReserve_SavesItsDetailsFromTheMap()
         {
-            var tags = new Dictionary<string, string> { ["name"] = "RSPB Avocet Marsh", ["operator"] = "RSPB", ["website"] = "https://example.com/marsh" };
+            var tags = new Dictionary<string, string> { ["name"] = "RSPB Avocet Marsh", ["operator"] = "The Royal Society", ["website"] = "https://example.com/marsh" };
 
             await CreateService([Marsh], OsmTestData.CreateSquareWay(1, tags: tags)).ImportReserves();
 
             var reserve = await DbContext.Reserves.SingleAsync();
             using (Assert.EnterMultipleScope())
             {
-                // Our own name, not OpenStreetMap's
+                // Our own name and operator, not OpenStreetMap's
                 Assert.That(reserve.Name, Is.EqualTo("Avocet Marsh"));
                 Assert.That(reserve.County, Is.EqualTo("Norfolk"));
                 Assert.That(reserve.Operator, Is.EqualTo("RSPB"));
@@ -51,7 +51,7 @@ namespace Fledge.Tests.Services.Reserves
                 Assert.That(reserve.Id, Is.EqualTo(existing.Id));
                 Assert.That(reserve.Name, Is.EqualTo("Avocet Marsh"));
                 Assert.That(reserve.Boundary.Area, Is.EqualTo(0.0004).Within(1e-9));
-                Assert.That(reserve.Operator, Is.Null);
+                Assert.That(reserve.Website, Is.Null);
             }
         }
 
