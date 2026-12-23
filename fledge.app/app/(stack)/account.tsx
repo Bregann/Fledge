@@ -2,11 +2,13 @@ import AccountPanel from '@/components/account/AccountPanel'
 import Page from '@/components/layout/Page'
 import { useAuth } from '@/context/authContext'
 import { useTheme } from '@/context/themeContext'
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 
 export default function AccountScreen() {
   const { user, logout } = useAuth()
   const { preference, setPreference } = useTheme()
+  const router = useRouter()
   const [signingOut, setSigningOut] = useState(false)
 
   const signOut = () => {
@@ -21,7 +23,14 @@ export default function AccountScreen() {
 
   return (
     <Page title="Account" kind="stack">
-      <AccountPanel username={user.username} themePreference={preference} signingOut={signingOut} onThemeChange={setPreference} onSignOut={signOut} />
+      <AccountPanel
+        username={user.username}
+        themePreference={preference}
+        signingOut={signingOut}
+        onThemeChange={setPreference}
+        onOpenCredits={() => router.push('/credits')}
+        onSignOut={signOut}
+      />
     </Page>
   )
 }

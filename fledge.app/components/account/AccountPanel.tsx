@@ -10,6 +10,7 @@ interface AccountPanelProps {
   themePreference: ThemePreference
   signingOut: boolean
   onThemeChange: (_preference: ThemePreference) => void
+  onOpenCredits: () => void
   onSignOut: () => void
 }
 
@@ -19,7 +20,7 @@ const themeOptions: { value: ThemePreference, label: string }[] = [
   { value: 'system', label: 'Same as device' },
 ]
 
-export default function AccountPanel({ username, themePreference, signingOut, onThemeChange, onSignOut }: AccountPanelProps) {
+export default function AccountPanel({ username, themePreference, signingOut, onThemeChange, onOpenCredits, onSignOut }: AccountPanelProps) {
   const styles = useThemedStyles(makeAccountStyles)
 
   return (
@@ -32,6 +33,7 @@ export default function AccountPanel({ username, themePreference, signingOut, on
         <Text style={styles.label}>Theme</Text>
         <SegmentedControl label="Theme" options={themeOptions} value={themePreference} onChange={onThemeChange} />
       </View>
+      <Button label="Credits" onPress={onOpenCredits} />
       <Button label="Sign out" icon="signOut" onPress={onSignOut} loading={signingOut} />
     </View>
   )

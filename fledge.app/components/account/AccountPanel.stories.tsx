@@ -4,7 +4,7 @@ import AccountPanel from './AccountPanel'
 
 const meta = {
   component: AccountPanel,
-  args: { username: 'wren', themePreference: 'light', signingOut: false, onThemeChange: fn(), onSignOut: fn() },
+  args: { username: 'wren', themePreference: 'light', signingOut: false, onThemeChange: fn(), onOpenCredits: fn(), onSignOut: fn() },
 } satisfies Meta<typeof AccountPanel>
 
 export default meta
@@ -15,6 +15,8 @@ export const Default: Story = {
     await expect(canvas.getByText('wren')).toBeVisible()
     await userEvent.click(canvas.getByRole('radio', { name: 'Same as device' }))
     await expect(args.onThemeChange).toHaveBeenCalledWith('system')
+    await userEvent.click(canvas.getByRole('button', { name: 'Credits' }))
+    await expect(args.onOpenCredits).toHaveBeenCalledOnce()
     await userEvent.click(canvas.getByRole('button', { name: 'Sign out' }))
     await expect(args.onSignOut).toHaveBeenCalledOnce()
   },

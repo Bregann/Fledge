@@ -1,3 +1,4 @@
+import ReserveBirds from '@/components/birds/ReserveBirds'
 import StateView from '@/components/common/StateView'
 import MapAttribution from '@/components/map/MapAttribution'
 import MapSearchBar from '@/components/map/MapSearchBar'
@@ -6,7 +7,7 @@ import ReserveList from '@/components/reserves/ReserveList'
 import ReservePanel from '@/components/reserves/ReservePanel'
 import ReserveSheet from '@/components/reserves/ReserveSheet'
 import { queryErrorMessage } from '@/helpers/api/apiError'
-import { reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
+import { reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
 import { listReserves } from '@/helpers/ui/reserveListHelper'
 import { usePosition } from '@/hooks/ui/usePosition'
 import { useResponsive } from '@/hooks/ui/useResponsive'
@@ -36,6 +37,8 @@ export default function MapScreen() {
 
   const { data, error, isLoading, refetch } = useQuery(reservesQuery())
   const details = useQuery({ ...reserveQuery(selectedId ?? 0), enabled: selectedId !== null })
+  // Only the wide screen's panel shows them, and asking for a list can start the server making it
+  const birds = useQuery({ ...reserveBirdsQuery(selectedId ?? 0), enabled: selectedId !== null && isDesktop })
 
   const reserves = data?.reserves ?? NO_RESERVES
   const items = useMemo(() => listReserves(reserves, search, position), [reserves, search, position])
@@ -109,7 +112,16 @@ export default function MapScreen() {
                 error={details.error && queryErrorMessage(details.error)}
                 onRetry={details.refetch}
                 onClose={() => setSelectedId(null)}
-              />
+              >
+                <ReserveBirds
+                  // Starts again at this month for each reserve
+                  key={selected.reserve.id}
+                  list={birds.data}
+                  error={birds.error && queryErrorMessage(birds.error)}
+                  onRetry={birds.refetch}
+                  onSelect={(bird) => router.push({ pathname: '/bird/[code]', params: { code: bird.code, reserve: selected.reserve.id } })}
+                />
+              </ReservePanel>
             )
             : list}
         </View>

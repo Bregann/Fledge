@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 import Svg, { Circle, Path } from 'react-native-svg'
 
-export type IconName = 'map' | 'trip' | 'collection' | 'person' | 'chevronLeft' | 'signOut' | 'search' | 'locate' | 'close' | 'external'
+export type IconName = 'map' | 'trip' | 'collection' | 'person' | 'chevronLeft' | 'chevronRight' | 'signOut' | 'search' | 'locate' | 'close' | 'external'
 
 interface IconProps {
   name: IconName
@@ -18,6 +18,7 @@ const shapes: Record<IconName, ReactNode> = {
   collection: <><Circle cx={12} cy={12} r={9} /><Circle cx={12} cy={12} r={4.5} /></>,
   person: <><Circle cx={12} cy={8.5} r={4} /><Path d="M4.5 20c1-4 4-6 7.5-6s6.5 2 7.5 6" /></>,
   chevronLeft: <Path d="m15 6-6 6 6 6" />,
+  chevronRight: <Path d="m9 6 6 6-6 6" />,
   search: <><Circle cx={11} cy={11} r={7} /><Path d="m20 20-3.8-3.8" /></>,
   locate: <><Circle cx={12} cy={12} r={6.5} /><Circle cx={12} cy={12} r={1.5} /><Path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" /></>,
   close: <Path d="M6 6l12 12M18 6 6 18" />,

@@ -87,7 +87,9 @@ function RootNavigator() {
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" options={{ title: 'Fledge' }} />
             <Stack.Screen name="(stack)/reserve/[id]" options={{ title: 'Reserve' }} />
+            <Stack.Screen name="(stack)/bird/[code]" options={{ title: 'Bird' }} />
             <Stack.Screen name="(stack)/account" options={{ title: 'Account' }} />
+            <Stack.Screen name="(stack)/credits" options={{ title: 'Credits' }} />
           </Stack.Protected>
           <Stack.Protected guard={!signedIn}>
             <Stack.Screen name="(auth)/login" options={{ title: 'Sign in to Fledge' }} />

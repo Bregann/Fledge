@@ -1,0 +1,55 @@
+import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
+import { expect, fn } from 'storybook/test'
+import { storyBirds } from '../../.storybook/world/birds'
+import ReserveBirds from './ReserveBirds'
+
+const list = { isReady: true, includesSurroundings: false, birds: storyBirds }
+
+const meta = { component: ReserveBirds, args: { list, error: null, onRetry: fn(), onSelect: fn() } } satisfies Meta<typeof ReserveBirds>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Loaded: Story = {
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('heading', { name: 'Likely now' })).toBeVisible()
+    // The smew isn't a regular, so it isn't one to collect
+    await expect(canvas.getByText('11 birds regularly found here')).toBeInTheDocument()
+    await expect(canvas.queryByText(/around the reserve/)).toBeNull()
+  },
+}
+
+export const IncludesSurroundings: Story = {
+  args: { list: { ...list, includesSurroundings: true } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText(/3 miles around the reserve/)).toBeVisible()
+  },
+}
+
+export const Loading: Story = { args: { list: undefined } }
+
+export const BeingMade: Story = {
+  args: { list: { isReady: false, includesSurroundings: false, birds: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('status')).toHaveTextContent(/Making this reserve's bird list/)
+  },
+}
+
+export const NoRecords: Story = {
+  args: { list: { ...list, birds: [] } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('No bird list yet')).toBeVisible()
+  },
+}
+
+export const Failed: Story = {
+  args: { list: undefined, error: "Can't reach Fledge. Check your connection and try again" },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Try again' }))
+    await expect(args.onRetry).toHaveBeenCalledOnce()
+  },
+}
+
+export const Dark: Story = { globals: { theme: 'dark' } }
+
+export const Phone: Story = { globals: { viewport: { value: 'phone' } } }

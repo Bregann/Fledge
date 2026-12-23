@@ -7,6 +7,7 @@ describe('activeDestination', () => {
     ['/trip', 'trip'],
     ['/collection', 'collection'],
     ['/reserve/12', 'map'],
+    ['/bird/robin', 'map'],
     ['/account', null],
   ])('highlights the right button on %s', (pathname, expected) => {
     expect(activeDestination(pathname)).toBe(expected)
