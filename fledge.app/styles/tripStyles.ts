@@ -149,6 +149,12 @@ export const makeTripStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colours.muted,
   },
 
+  unsureAction: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: 15,
+    color: theme.colours.link,
+  },
+
   // What was found on one
   foundGrid: {
     flexDirection: 'row',

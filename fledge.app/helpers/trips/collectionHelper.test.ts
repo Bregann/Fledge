@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 const makeTrip = (id: string, reserveId: number, day: string, birds: Record<string, SightingMethod>): TripDto => ({
   id, reserveId, startedAt: `${day}T10:00:00Z`, endedAt: `${day}T12:00:00Z`, notes: '', changedAt: `${day}T12:00:00Z`,
+  unsure: [],
   sightings: Object.entries(birds).map(([code, method]) => ({ code, method, count: 1, foundAt: `${day}T11:00:00Z` })),
 })
 

@@ -39,6 +39,13 @@ describe('trip store', () => {
     expect((await here.update(add(5))).trips.map((entry) => entry.trip.reserveId)).toEqual([1, 2, 3, 4, 5])
   })
 
+  it('fills in what a trip from an earlier version of the app is missing', async () => {
+    const { storage, items } = makeStorage()
+    const { unsure, ...older } = newTrip(1)
+    items.set(tripStoreKey('wren'), JSON.stringify({ trips: [{ trip: older, savedAt: null, problem: null }] }))
+    expect((await createTripStore(storage, 'wren', vi.fn()).read()).trips[0].trip).toEqual({ ...older, unsure })
+  })
+
   it("keeps each account's trips apart", async () => {
     const { storage } = makeStorage()
     await createTripStore(storage, 'wren', vi.fn()).update(add(1))

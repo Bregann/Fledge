@@ -6,12 +6,14 @@ import PhotoGrid from '@/components/photos/PhotoGrid'
 import SendStatus from '@/components/trips/SendStatus'
 import TripBirdGrid from '@/components/trips/TripBirdGrid'
 import TripNotes from '@/components/trips/TripNotes'
+import UnsureList from '@/components/trips/UnsureList'
 import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { findNewBirds } from '@/helpers/trips/collectionHelper'
 import { canCarryOn, carryOnTrip, setNotes } from '@/helpers/trips/tripChanges'
 import { formatSpan } from '@/helpers/ui/dateHelper'
 import { notificationHelper } from '@/helpers/ui/notificationHelper'
+import { useWorkOut } from '@/hooks/trips/useWorkOut'
 import { useNames } from '@/hooks/ui/useNames'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
 import { useLocalSearchParams, useRouter } from 'expo-router'
@@ -40,6 +42,7 @@ export default function TripDetailScreen() {
   const { trips, photos, isComplete, error, retry, openTrip, changeTrip, reopenTrip, removeTrip, waitingCount, isCutOff, problem } = useTrips()
   const { birdName, reserveName } = useNames()
   const trip = trips.find((existing) => existing.id === id)
+  const workOut = useWorkOut(trip)
 
   if (trip === undefined) {
     return (
@@ -87,6 +90,7 @@ export default function TripDetailScreen() {
           onOpen={(code) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })}
         />
       )}
+      <UnsureList unsure={trip.unsure} birdName={birdName} onSelect={workOut} />
       {tripPhotos.length > 0 && (
         <PhotoGrid title="Photos" photos={tripPhotos} caption={(photo) => birdName(photo.code)} onSelect={(photo) => router.push({ pathname: '/photo/[id]', params: { id: photo.id } })} />
       )}

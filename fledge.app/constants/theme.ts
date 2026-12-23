@@ -1,3 +1,5 @@
+import { BirdColour } from '@/interfaces/api/birds/BirdTraits'
+
 /**
  * Every colour in the app lives in this file. They come from the design canvas and the tokens in docs/BRIEF.md.
  * Light is the default, so it can be read outdoors in daylight.
@@ -125,6 +127,18 @@ export const themeColours: Record<ThemeName, ThemeColours> = {
     mapRoad: '#33505B',
     mapLabel: '#A3B8C0',
   },
+}
+
+/** Dots beside the names of birds' colours, the same in both themes */
+export const birdColours: Record<BirdColour, string> = {
+  Black: '#1C1C1E',
+  White: '#FFFFFF',
+  Brown: '#7A5230',
+  Grey: '#8E979B',
+  Orange: '#D9531E',
+  Yellow: '#EFC62F',
+  Green: '#4E8A3E',
+  Blue: '#2F7FC1',
 }
 
 export const fonts = {

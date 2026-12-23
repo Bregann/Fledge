@@ -12,4 +12,9 @@ describe('activeDestination', () => {
   ])('highlights the right button on %s', (pathname, expected) => {
     expect(activeDestination(pathname)).toBe(expected)
   })
+
+  it('is the trip while working out a bird', () => {
+    expect(activeDestination('/identify')).toBe('trip')
+    expect(activeDestination('/compare')).toBe('trip')
+  })
 })

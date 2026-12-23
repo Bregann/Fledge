@@ -8,7 +8,12 @@ export const navDestinations: { id: NavDestination, label: string, icon: IconNam
   { id: 'collection', label: 'Collection', icon: 'collection', path: '/collection' },
 ]
 
-/** Which navigation button to highlight for the current route, if any. Reserves and their birds are found on the map */
-export const activeDestination = (pathname: string): NavDestination | null => /^\/(reserve|bird)\//.test(pathname)
-  ? 'map'
-  : navDestinations.find((item) => item.path === '/' ? pathname === '/' : pathname.startsWith(item.path))?.id ?? null
+/** The pages that belong to a tab without being on it: reserves and their birds are found on the map, and trips have the rest */
+const pagesOf: Partial<Record<NavDestination, RegExp>> = {
+  map: /^\/(reserve|bird)\//,
+  trip: /^\/(identify|compare)$/,
+}
+
+/** Which navigation button to highlight for the current route, if any */
+export const activeDestination = (pathname: string): NavDestination | null => navDestinations
+  .find(({ id, path }) => pagesOf[id]?.test(pathname) || (path === '/' ? pathname === '/' : pathname.startsWith(path)))?.id ?? null

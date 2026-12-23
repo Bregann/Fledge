@@ -1,4 +1,7 @@
+import { nameFromCode } from '@/helpers/ui/birdNameHelper'
 import { BirdDto } from '@/interfaces/api/birds/BirdDto'
+import { BirdAction, BirdColour, BirdPlace, BirdSize } from '@/interfaces/api/birds/BirdTraits'
+import { LookalikesDto } from '@/interfaces/api/birds/LookalikesDto'
 import { ReserveBirdDto } from '@/interfaces/api/birds/ReserveBirdDto'
 
 // Fairburn Ings, roughly. Every month differs, so the stories don't depend on today's date
@@ -31,4 +34,42 @@ export const storyBird: BirdDto = {
   tip: 'A blue streak, low over the water',
   description: 'Bright blue above and orange below, barely bigger than a sparrow, with a long dagger bill.',
   isSensitive: false,
+  sizes: ['Robin'],
+  colours: ['White', 'Orange', 'Blue'],
+  places: ['WatersEdge', 'Reeds', 'Sky'],
+  actions: ['Diving', 'Perched', 'Hovering'],
 }
+
+const looks = (code: string, sizes: BirdSize[], colours: BirdColour[], places: BirdPlace[], actions: BirdAction[]): BirdDto => ({
+  code, name: nameFromCode(code), scientificName: '', tip: `How to know a ${code}`, description: '', isSensitive: false, sizes, colours, places, actions,
+})
+
+/** The same birds and a goldeneye, with what someone might notice about them */
+export const storyLooks: BirdDto[] = [
+  looks('avocet', ['Pigeon'], ['Black', 'White'], ['Water', 'WatersEdge', 'Sky'], ['Wading', 'Flocking']),
+  looks('blackbird', ['Blackbird'], ['Black', 'Brown', 'Orange', 'Yellow'], ['Trees', 'Ground'], ['Walking', 'Perched']),
+  looks('coot', ['Pigeon'], ['Black', 'White'], ['Water', 'WatersEdge'], ['Swimming', 'Diving', 'Flocking']),
+  looks('goldeneye', ['Pigeon'], ['Black', 'White', 'Brown', 'Grey', 'Green'], ['Water'], ['Swimming', 'Diving', 'Flocking']),
+  looks('goosander', ['Goose'], ['Black', 'White', 'Grey', 'Orange', 'Green'], ['Water', 'WatersEdge'], ['Swimming', 'Diving']),
+  looks('kingfisher', ['Robin'], ['White', 'Orange', 'Blue'], ['WatersEdge', 'Reeds', 'Sky'], ['Diving', 'Perched', 'Hovering']),
+  looks('mute-swan', ['Goose'], ['Black', 'White', 'Orange'], ['Water', 'WatersEdge', 'Ground', 'Sky'], ['Swimming', 'Flocking']),
+  looks('reed-warbler', ['Robin'], ['Brown'], ['Reeds'], ['Climbing', 'Hiding']),
+  looks('robin', ['Robin'], ['Brown', 'Grey', 'Orange'], ['Trees', 'Ground'], ['Walking', 'Perched']),
+  looks('smew', ['Pigeon'], ['Black', 'White', 'Grey', 'Orange'], ['Water'], ['Swimming', 'Diving']),
+  looks('teal', ['Pigeon'], ['White', 'Brown', 'Grey', 'Orange', 'Green', 'Yellow'], ['Water', 'WatersEdge'], ['Swimming', 'Flocking']),
+  looks('tufted-duck', ['Pigeon'], ['Black', 'White', 'Brown', 'Grey'], ['Water'], ['Swimming', 'Diving', 'Flocking']),
+  looks('wren', ['Robin'], ['Brown'], ['Reeds', 'Trees', 'Ground'], ['Walking', 'Hiding']),
+]
+
+export const storyLookalikes: LookalikesDto[] = [
+  {
+    first: 'tufted-duck',
+    second: 'goldeneye',
+    note: 'Both dive, and both have yellow eyes.',
+    checks: [
+      { what: 'The face', first: 'All dark, with a tuft hanging off the back', second: 'A round white spot between eye and bill' },
+      { what: 'Body', first: 'Black, with one clean white panel on the side', second: 'Mostly white, with black lines on the back' },
+    ],
+  },
+  { first: 'robin', second: 'wren', note: null, checks: [{ what: 'Tail', first: 'Held level', second: 'Cocked up' }] },
+]

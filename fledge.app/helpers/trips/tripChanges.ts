@@ -1,4 +1,5 @@
 import { newId } from '@/helpers/trips/newId'
+import { Noticed } from '@/interfaces/Noticed'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
 import { SightingMethod, TripSightingDto } from '@/interfaces/api/trips/TripSightingDto'
 
@@ -16,7 +17,7 @@ const change = (trip: TripDto, changes: Partial<TripDto>, now: Date): TripDto =>
 })
 
 export const newTrip = (reserveId: number, now = new Date()): TripDto => ({
-  id: newId(), reserveId, startedAt: now.toISOString(), endedAt: null, notes: '', changedAt: now.toISOString(), sightings: [],
+  id: newId(), reserveId, startedAt: now.toISOString(), endedAt: null, notes: '', changedAt: now.toISOString(), sightings: [], unsure: [],
 })
 
 /** How many of a bird there were. None takes it off the trip; a new one is seen, unless they say it was only heard */
@@ -57,12 +58,34 @@ export const markPhotographed = (trip: TripDto, code: string, now = new Date()):
   return sighting.method === 'Seen' ? trip : setMethod(trip, code, 'Seen', now)
 }
 
+/** Keeps a bird they can't put a name to, or changes what's known about one that's kept already */
+export const saveUnsure = (trip: TripDto, noticed: Noticed, candidates: string[], id: string | null = null, now = new Date()): TripDto => {
+  const kept = trip.unsure.find((unsure) => unsure.id === id)
+  const { size, place, action, colours } = noticed
+  const saved = { id: kept?.id ?? newId(), foundAt: kept?.foundAt ?? trip.endedAt ?? now.toISOString(), size, place, action, colours, candidates }
+
+  return change(trip, { unsure: kept ? trip.unsure.map((unsure) => unsure === kept ? saved : unsure) : [...trip.unsure, saved] }, now)
+}
+
+export const forgetUnsure = (trip: TripDto, id: string, now = new Date()): TripDto => change(trip, { unsure: trip.unsure.filter((unsure) => unsure.id !== id) }, now)
+
+/** Puts a name to one. It was found when they saw it, not when they worked it out */
+export const settleUnsure = (trip: TripDto, id: string, code: string, now = new Date()): TripDto => {
+  const unsure = trip.unsure.find((existing) => existing.id === id)
+  const isNew = countOf(trip, code) === 0
+  const settled = forgetUnsure(addToCount(trip, code, 1, now), id, now)
+
+  return unsure === undefined || !isNew
+    ? settled
+    : { ...settled, sightings: settled.sightings.map((sighting) => sighting.code === code ? { ...sighting, foundAt: unsure.foundAt } : sighting) }
+}
+
 export const setNotes = (trip: TripDto, notes: string, now = new Date()): TripDto => change(trip, { notes }, now)
 
 /** Ends it now, unless it was left running since the day before: then it ended with the last bird */
 export const finishTrip = (trip: TripDto, now = new Date()): TripDto => {
   const isForgotten = now.getTime() - Date.parse(trip.startedAt) > FORGOTTEN_AFTER
-  const lastFound = trip.sightings.map((sighting) => sighting.foundAt).sort().at(-1) ?? trip.startedAt
+  const lastFound = [...trip.sightings, ...trip.unsure].map((found) => found.foundAt).sort().at(-1) ?? trip.startedAt
   // The clock could have gone back since it started, and a trip can't end first
   const endedAt = isForgotten ? lastFound : new Date(Math.max(now.getTime(), Date.parse(trip.startedAt))).toISOString()
 

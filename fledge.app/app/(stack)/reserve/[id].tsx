@@ -27,6 +27,7 @@ export default function ReserveScreen() {
       {data && (
         <>
           <Button label={tripButtonLabel} variant="primary" size="large" onPress={goToTrip} />
+          <Button label="What's that bird?" onPress={() => router.push({ pathname: '/identify', params: { reserve: id } })} />
           <ReserveBirds
             list={birds.data}
             found={found}

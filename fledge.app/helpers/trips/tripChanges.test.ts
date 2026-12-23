@@ -1,4 +1,4 @@
-import { addToCount, canCarryOn, carryOnTrip, countOf, finishTrip, markPhotographed, newTrip, setCount, setMethod, setNotes } from '@/helpers/trips/tripChanges'
+import { addToCount, canCarryOn, carryOnTrip, countOf, finishTrip, forgetUnsure, markPhotographed, newTrip, saveUnsure, setCount, setMethod, setNotes, settleUnsure } from '@/helpers/trips/tripChanges'
 import { describe, expect, it } from 'vitest'
 
 const at = (time: string) => new Date(`2026-12-23T${time}:00.000Z`)
@@ -50,6 +50,33 @@ describe('photographing a bird', () => {
   it('changes nothing when it says so already', () => {
     const seen = setCount(trip, 'coot', 1)
     expect(markPhotographed(seen, 'coot')).toBe(seen)
+  })
+})
+
+describe("a bird they aren't sure of", () => {
+  const noticed = { size: 'Robin' as const, place: null, action: null, colours: ['Brown' as const] }
+  const unsure = saveUnsure(trip, noticed, [], null, at('10:40'))
+  const id = unsure.unsure[0].id
+
+  it('is kept with what they noticed, and can be changed', () => {
+    expect(unsure.unsure).toEqual([{ id, foundAt: '2026-12-23T10:40:00.000Z', ...noticed, candidates: [] }])
+    const changed = saveUnsure(unsure, { ...noticed, place: 'Reeds' }, ['wren', 'dunnock'], id, at('11:00'))
+    expect(changed.unsure).toEqual([{ id, foundAt: '2026-12-23T10:40:00.000Z', ...noticed, place: 'Reeds', candidates: ['wren', 'dunnock'] }])
+  })
+
+  it('becomes a sighting from when they saw it', () => {
+    const settled = settleUnsure(unsure, id, 'wren', at('12:00'))
+    expect(settled.unsure).toEqual([])
+    expect(settled.sightings).toEqual([{ code: 'wren', count: 1, method: 'Seen', foundAt: '2026-12-23T10:40:00.000Z' }])
+  })
+
+  it('is one more of a bird they had already', () => {
+    const settled = settleUnsure(setCount(unsure, 'wren', 2, at('10:20')), id, 'wren', at('12:00'))
+    expect(settled.sightings).toMatchObject([{ count: 3, foundAt: '2026-12-23T10:20:00.000Z' }])
+  })
+
+  it('can be given up on', () => {
+    expect(forgetUnsure(unsure, id).unsure).toEqual([])
   })
 })
 

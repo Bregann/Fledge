@@ -1,11 +1,13 @@
 import Button from '@/components/common/Button'
 import StateView from '@/components/common/StateView'
+import IdentifyBanner from '@/components/identify/IdentifyBanner'
 import Page from '@/components/layout/Page'
 import SendStatus from '@/components/trips/SendStatus'
 import StartTrip from '@/components/trips/StartTrip'
 import TripBirdList from '@/components/trips/TripBirdList'
 import TripList from '@/components/trips/TripList'
 import TripNotes from '@/components/trips/TripNotes'
+import UnsureList from '@/components/trips/UnsureList'
 import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { birdsQuery, reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
@@ -16,6 +18,7 @@ import { listLikelyBirds } from '@/helpers/ui/likelihoodHelper'
 import { monthNames } from '@/helpers/ui/monthHelper'
 import { notificationHelper } from '@/helpers/ui/notificationHelper'
 import { listReserves } from '@/helpers/ui/reserveListHelper'
+import { useWorkOut } from '@/hooks/trips/useWorkOut'
 import { useNames } from '@/hooks/ui/useNames'
 import { usePosition } from '@/hooks/ui/usePosition'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
@@ -84,6 +87,8 @@ function OpenTrip({ trip }: OpenTripProps) {
     changeOpenTrip((current) => addToCount(current, code, by))
   }
 
+  const workOut = useWorkOut(trip)
+
   const close = () => {
     if (!isFinished) {
       changeOpenTrip(finishTrip)
@@ -100,6 +105,7 @@ function OpenTrip({ trip }: OpenTripProps) {
       action={<Button label={isFinished ? 'Done' : 'Finish'} variant="primary" onPress={close} />}
     >
       <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
+      <IdentifyBanner onPress={() => router.push({ pathname: '/identify', params: { reserve: trip.reserveId, trip: trip.id } })} />
       <Button label="Add a photo" icon="camera" onPress={() => router.push({ pathname: '/photo/new', params: { trip: trip.id } })} />
       <TripBirdList
         sightings={trip.sightings}
@@ -113,6 +119,7 @@ function OpenTrip({ trip }: OpenTripProps) {
         onSetMethod={(code, method) => changeOpenTrip((current) => setMethod(current, code, method))}
         onOpen={(code) => router.push({ pathname: '/bird/[code]', params: { code, reserve: trip.reserveId } })}
       />
+      <UnsureList unsure={trip.unsure} birdName={birdName} onSelect={workOut} />
       <TripNotes notes={trip.notes} onChange={(notes) => changeOpenTrip((current) => setNotes(current, notes))} />
     </Page>
   )

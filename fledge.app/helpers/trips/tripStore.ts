@@ -10,7 +10,9 @@ export interface TripStore {
 
 const parse = (saved: string | null): DeviceTrips => {
   try {
-    return saved === null ? noDeviceTrips : { ...noDeviceTrips, ...JSON.parse(saved) as Partial<DeviceTrips> }
+    const device = saved === null ? noDeviceTrips : { ...noDeviceTrips, ...JSON.parse(saved) as Partial<DeviceTrips> }
+    // A trip saved by an earlier version of the app doesn't have everything a trip has now
+    return { ...device, trips: device.trips.map((entry) => ({ ...entry, trip: { ...entry.trip, unsure: entry.trip.unsure ?? [] } })) }
   } catch {
     return noDeviceTrips
   }
