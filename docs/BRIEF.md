@@ -1,6 +1,6 @@
 # Fledge: brief (v0 draft)
 
-"Fledge" is a working title. Slices 1 to 4 of the build order are built. Data sources were checked on 23 December 2026; see Data.
+"Fledge" is a working title. Slices 1 to 5 of the build order are built. Data sources were checked on 23 December 2026; see Data.
 
 ---
 
@@ -54,6 +54,11 @@ How trips work:
 - A finished trip can still be changed or deleted, and everything in the collection is worked out from the trips.
 - A bird is "new" the first time it's found at that reserve. The best way it's been found is what its card shows.
 - A trip left running for over a day ends when its last bird was ticked.
+
+How photos work:
+- A photo belongs to a bird on a trip. Adding one ticks the bird, and changes heard to seen.
+- Only you see them, and Fledge doesn't keep where they were taken.
+- Your latest photo of a bird replaces the app's own on your cards, but not in the lists that help you identify one.
 
 Rules:
 - **Honesty-based.** No location checks on ticks. It's your own list.

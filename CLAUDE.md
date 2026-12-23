@@ -34,7 +34,7 @@ Fledge.sln
     ├── components/<feature>/    each with <Component>.stories.tsx beside it
     ├── constants/theme.ts       the only file with colours in it
     ├── context/                 auth, theme, trips
-    ├── helpers/api | auth | geo | storage | trips | ui
+    ├── helpers/api | auth | geo | photos | storage | trips | ui
     ├── hooks/trips | ui
     ├── interfaces/api/<feature>/   mirror the API's DTOs
     └── styles/<feature>Styles.ts   StyleSheet factories
@@ -67,6 +67,9 @@ Fledge.sln
   "likely", never "% of visits".
 - **Trips are saved whole.** The device makes a trip's id and `SaveTrip` takes all of it, so sending one twice does no harm. The
   latest `ChangedAt` wins, and the answer is the trip as it's now stored.
+- **Photos** are files on disk (`IPhotoFileHelper`), two sizes each, with only their details in the database. `PhotoResizeHelper` always
+  re-encodes what it's sent, so nothing about the camera or the place is kept. `GetPhoto` needs no sign-in because an image tag can't
+  send a token: the photo's random `Key` is the secret, so never log it or show it to anyone else.
 - Logs: `Log.Information($"[Area] What happened")`. Never log a password, email address or token.
 
 ### Sign-in
@@ -94,7 +97,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   `helpers/api/queryHelper.ts` with keys from the `QueryKeys` enum.
 - **Trips work with no signal.** Every change goes through `useTrips` (`context/tripContext`), which saves it on the device before
   sending it. The rules are plain functions in `helpers/trips`, with unit tests: `tripChanges` makes a changed trip, `deviceTrips` is
-  what's waiting, `tripSender` sends it. A new kind of change needs no new endpoint. Never write to the trips query from a screen.
+  what's waiting, `tripSender` sends it. Never write to the trips query from a screen. Photos wait in the same place, with their files in
+  `helpers/photos`, and go after the trip they belong to.
 - **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too.
 - **Queries a trip needs are kept on the device** (`queryPersistence`). Add a key there only if it's useful on a reserve, and change
   the `buster` when a kept answer's shape changes. Show an error only when there's no data: old data is still useful.
@@ -103,6 +107,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   shared props. Everything above them is the same on both. Its colours are in `theme.ts` and its layers in `helpers/ui/mapStyle.ts`.
 - **Bird photos** ship with the app: `assets/birds/<code>.webp` and its credit in `constants/birdPhotos.ts`. CC0 or CC BY only, and the
   credit shows wherever the photo is large.
+- **Their own photos** are shown with `OwnImage`, which tries again when the signal's back. They replace the app's photo on cards, but never
+  where someone's working out what a bird is.
 - **Accessibility:** use `role` and `aria-*`. A state never differs by colour alone. Text is 13 px at the smallest, and anything
   you tap is at least 44 px.
 - **Every component has stories**, including dark where the colours change. Each story runs in Chromium as a test, with

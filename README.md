@@ -4,7 +4,7 @@ A birdwatching app for the UK, on the web and Android: find a reserve, tick off 
 what you're looking at. Each reserve is a collection to fill.
 
 It's early days. The map, the reserves and their bird lists work, and you can take it on a walk: start a trip, tick off what you
-see and hear, and watch your collection fill. Adding your own photos is next. The plan is in
+see and hear, add your photos, and watch your collection fill. The plan is in
 [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in [CLAUDE.md](CLAUDE.md).
 
 ## Run it
@@ -22,7 +22,7 @@ cd fledge.app && npm install && npm run web
 ```
 
 Open http://localhost:8081 and create an account. The first one is the admin. For Android, use `npm run android` with a phone or
-emulator connected. The map, location and trip storage are native modules, so a build from before they were added needs making again.
+emulator connected. The map, location, camera and storage are native modules, so a build from before they were added needs making again.
 
 The reserves fill in a few seconds after the API starts, from OpenStreetMap's Overpass server. It refuses some networks: point
 the `OverpassUrl` setting at another Overpass server if yours is one.
@@ -45,6 +45,14 @@ which takes about half a minute.
 
 To add a bird's photo, put a square `<code>.webp` in `fledge.app/assets/birds` and a line in `fledge.app/constants/birdPhotos.ts`.
 Only use a photo that's CC0 or CC BY, and pick it by eye.
+
+## Your photos
+
+The API shrinks each photo to two sizes and saves them as files, without where or when they were taken. In Docker they're in
+`/app/Photos`, which [docker-compose.example.yml](docker-compose.example.yml) keeps in a folder beside it. **Back that folder up along with
+the database.** On your own machine they're in `Fledge.Core/bin`.
+
+Photos are only listed for whoever took them, but anyone with a photo's exact address can open it. The address has a long random key.
 
 ## Trips without signal
 
