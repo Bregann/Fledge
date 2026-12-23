@@ -79,5 +79,38 @@ namespace Fledge.Tests.Infrastructure
             await context.SaveChangesAsync();
             return reserve;
         }
+
+        public static async Task<Species> SeedSpecies(AppDbContext context, string code = "robin", string name = "Robin")
+        {
+            var species = new Species
+            {
+                Code = code,
+                Name = name,
+                ScientificName = "Erithacus rubecula",
+                Tip = "Orange-red face and breast",
+                Description = "A plump, upright brown bird."
+            };
+
+            context.Species.Add(species);
+            await context.SaveChangesAsync();
+            return species;
+        }
+
+        /// <summary>Puts a bird on a reserve's list, reported equally often in every month</summary>
+        public static async Task<ReserveSpecies> SeedReserveSpecies(
+            AppDbContext context, int reserveId, int speciesId, bool isRegular = true, int frequency = 50)
+        {
+            var reserveSpecies = new ReserveSpecies
+            {
+                ReserveId = reserveId,
+                SpeciesId = speciesId,
+                IsRegular = isRegular,
+                MonthlyFrequency = [.. Enumerable.Repeat(frequency, 12)]
+            };
+
+            context.ReserveSpecies.Add(reserveSpecies);
+            await context.SaveChangesAsync();
+            return reserveSpecies;
+        }
     }
 }

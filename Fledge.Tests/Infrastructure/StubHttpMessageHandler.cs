@@ -7,9 +7,11 @@ namespace Fledge.Tests.Infrastructure
     public class StubHttpMessageHandler(HttpStatusCode statusCode, string body) : HttpMessageHandler
     {
         public List<string> RequestBodies { get; } = [];
+        public List<Uri> RequestUris { get; } = [];
 
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            RequestUris.Add(request.RequestUri!);
             RequestBodies.Add(request.Content == null ? "" : await request.Content.ReadAsStringAsync(cancellationToken));
             return new HttpResponseMessage(statusCode) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
         }

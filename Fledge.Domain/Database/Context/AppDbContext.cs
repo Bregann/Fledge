@@ -9,6 +9,9 @@ namespace Fledge.Domain.Database.Context
         public DbSet<User> Users { get; set; } = null!;
         public DbSet<UserRefreshToken> UserRefreshTokens { get; set; } = null!;
         public DbSet<Reserve> Reserves { get; set; } = null!;
+        public DbSet<Species> Species { get; set; } = null!;
+        public DbSet<ReserveSpecies> ReserveSpecies { get; set; } = null!;
+        public DbSet<BirdDataset> BirdDatasets { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

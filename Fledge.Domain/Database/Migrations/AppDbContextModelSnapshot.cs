@@ -17,7 +17,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223140728_AddReserves";
+    public override string LastMigrationId => "20261223144837_AddBirds";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -31,6 +31,21 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
         NpgsqlModelBuilderExtensions.HasPostgresExtension(modelBuilder, "postgis");
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.BirdDataset", b =>
+            {
+                b.Property<Guid>("Key")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.HasKey("Key");
+
+                b.ToTable("BirdDatasets");
+            });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.EnvironmentalSetting", b =>
             {
@@ -63,6 +78,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<double>("AreaHectares")
                     .HasColumnType("double precision");
+
+                b.Property<DateTime?>("BirdsImportedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<bool>("BirdsIncludeSurroundings")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime?>("BirdsRequestedAt")
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<MultiPolygon>("Boundary")
                     .IsRequired()
@@ -104,6 +128,81 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Reserves");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.ReserveSpecies", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<bool>("IsRegular")
+                    .HasColumnType("boolean");
+
+                b.PrimitiveCollection<int[]>("MonthlyFrequency")
+                    .IsRequired()
+                    .HasColumnType("integer[]");
+
+                b.Property<int>("ReserveId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("SpeciesId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SpeciesId");
+
+                b.HasIndex("ReserveId", "SpeciesId")
+                    .IsUnique();
+
+                b.ToTable("ReserveSpecies");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Species", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(400)
+                    .HasColumnType("character varying(400)");
+
+                b.Property<bool>("IsSensitive")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("ScientificName")
+                    .IsRequired()
+                    .HasMaxLength(80)
+                    .HasColumnType("character varying(80)");
+
+                b.Property<string>("Tip")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.ToTable("Species");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.User", b =>
@@ -179,6 +278,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserRefreshTokens");
             });
 
+        modelBuilder.Entity("Fledge.Domain.Database.Models.ReserveSpecies", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.Reserve", "Reserve")
+                    .WithMany("Species")
+                    .HasForeignKey("ReserveId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Fledge.Domain.Database.Models.Species", "Species")
+                    .WithMany()
+                    .HasForeignKey("SpeciesId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Reserve");
+
+                b.Navigation("Species");
+            });
+
         modelBuilder.Entity("Fledge.Domain.Database.Models.UserRefreshToken", b =>
             {
                 b.HasOne("Fledge.Domain.Database.Models.User", "User")
@@ -188,6 +306,11 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("User");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Reserve", b =>
+            {
+                b.Navigation("Species");
             });
 #pragma warning restore 612, 618
     }

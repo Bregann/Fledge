@@ -1,0 +1,37 @@
+using Fledge.Domain.DTOs.Birds;
+using Fledge.Domain.Helpers.Birds;
+
+namespace Fledge.Tests.Helpers.Birds
+{
+    /// <summary>Checks the list itself, which is edited by hand</summary>
+    [TestFixture]
+    public class SpeciesListHelperTests
+    {
+        private readonly IReadOnlyList<ListedSpeciesDto> _species = new SpeciesListHelper().GetListedSpecies();
+
+        [Test]
+        public void GetListedSpecies_CodesNamesAndKeys_AppearOnce()
+        {
+            Assert.That(_species, Is.Not.Empty);
+            Assert.That(_species.Select(species => species.Code), Is.Unique);
+            Assert.That(_species.Select(species => species.Name), Is.Unique);
+            Assert.That(_species.Select(species => species.GbifKey), Is.Unique);
+        }
+
+        [Test]
+        public void GetListedSpecies_CodesAndKeys_AreWellFormed()
+        {
+            Assert.That(_species.Select(species => species.Code), Has.All.Match("^[a-z]+(-[a-z]+)*$"));
+            Assert.That(_species.Select(species => species.GbifKey), Has.All.Match("^[0-9]+$"));
+            Assert.That(_species.Select(species => species.ScientificName), Has.All.Match("^[A-Z][a-z]+ [a-z]+$"));
+        }
+
+        [Test]
+        public void GetListedSpecies_Text_IsThereAndFitsItsPlace()
+        {
+            // A tip has one line of a phone's list
+            Assert.That(_species.Select(species => species.Tip.Length), Has.All.InRange(1, 45));
+            Assert.That(_species.Select(species => species.Description.Length), Has.All.InRange(1, 400));
+        }
+    }
+}

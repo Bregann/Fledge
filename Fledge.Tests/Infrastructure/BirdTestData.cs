@@ -1,0 +1,22 @@
+using Fledge.Domain.DTOs.Birds;
+
+namespace Fledge.Tests.Infrastructure
+{
+    public static class BirdTestData
+    {
+        /// <summary>A listed species whose GBIF key is its code with "key-" in front</summary>
+        public static ListedSpeciesDto CreateListedSpecies(string code, bool sensitive = false)
+        {
+            return new ListedSpeciesDto
+            {
+                Code = code,
+                Name = char.ToUpperInvariant(code[0]) + code[1..],
+                ScientificName = $"Avis {code}",
+                GbifKey = $"key-{code}",
+                Tip = $"How to spot a {code}",
+                Description = $"All about the {code}.",
+                Sensitive = sensitive
+            };
+        }
+    }
+}

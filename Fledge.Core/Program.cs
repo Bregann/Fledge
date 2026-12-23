@@ -3,19 +3,25 @@ using Fledge.Core.Controllers;
 using Fledge.Domain.Database.Context;
 using Fledge.Domain.Enums;
 using Fledge.Domain.Helpers.Auth;
+using Fledge.Domain.Helpers.Birds;
+using Fledge.Domain.Helpers.Gbif;
 using Fledge.Domain.Helpers.Http;
 using Fledge.Domain.Helpers.OpenStreetMap;
 using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Helpers.Settings;
 using Fledge.Domain.Helpers.Startup;
 using Fledge.Domain.Interfaces.Api.Auth;
+using Fledge.Domain.Interfaces.Api.Birds;
 using Fledge.Domain.Interfaces.Api.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Auth;
+using Fledge.Domain.Interfaces.Helpers.Birds;
+using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Fledge.Domain.Interfaces.Helpers.Http;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Services.Auth;
+using Fledge.Domain.Services.Birds;
 using Fledge.Domain.Services.Reserves;
 using Hangfire;
 using Hangfire.Dashboard.BasicAuthorization;
@@ -59,6 +65,9 @@ Log.Information("Logger Setup");
 
 var builder = WebApplication.CreateBuilder(args);
 
+// It writes four lines for every request to another server, and making the bird lists takes thousands of requests
+builder.Logging.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
+
 // Add services to the container.
 
 // Enums go over the wire as names ("Seen", "Heard") so the app's types read naturally
@@ -89,6 +98,22 @@ builder.Services.AddHttpClient<IOverpassClient, OverpassClient>((services, c) =>
 });
 builder.Services.AddScoped<IReserveImportService, ReserveImportService>();
 builder.Services.AddScoped<IReserveService, ReserveService>();
+
+// Birds. Each reserve's list is made from GBIF's records
+builder.Services.AddSingleton<ISpeciesListHelper, SpeciesListHelper>();
+builder.Services.AddSingleton<IBirdListHelper, BirdListHelper>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddTransient<GbifPacingHandler>();
+builder.Services.AddHttpClient<IGbifClient, GbifClient>(c =>
+{
+    c.BaseAddress = new Uri("https://api.gbif.org/");
+    // Includes the pacing handler's waits
+    c.Timeout = TimeSpan.FromMinutes(5);
+    c.DefaultRequestHeaders.UserAgent.ParseAdd("BirdListImport/1.0");
+}).AddHttpMessageHandler<GbifPacingHandler>();
+builder.Services.AddScoped<ISpeciesImportService, SpeciesImportService>();
+builder.Services.AddScoped<IBirdListImportService, BirdListImportService>();
+builder.Services.AddScoped<IBirdService, BirdService>();
 
 // Add in the auth
 builder.Services.AddAuthorization();
@@ -229,6 +254,11 @@ using (var scope = app.Services.CreateScope())
 }
 #endif
 
+using (var scope = app.Services.CreateScope())
+{
+    await scope.ServiceProvider.GetRequiredService<ISpeciesImportService>().ImportSpecies();
+}
+
 var environmentalSettingHelper = app.Services.GetRequiredService<IEnvironmentalSettingHelper>();
 await environmentalSettingHelper.LoadEnvironmentalSettings();
 
@@ -286,6 +316,12 @@ HangfireJobSetup.SetupRecurringJobs();
 #endif
 
 // Fills an empty database, and picks up reserves added to the list by a new version (quick when there are none)
-BackgroundJob.Enqueue<IReserveImportService>(service => service.ImportNewReserves());
+var reservesJobId = BackgroundJob.Enqueue<IReserveImportService>(service => service.ImportNewReserves());
+
+#if !DEBUG
+// Takes about three quarters of an hour the first time. In debug the database is new each time, so there each list is made when its
+// reserve is first opened instead
+BackgroundJob.ContinueJobWith<IBirdListImportService>(reservesJobId, service => service.ImportBirdLists());
+#endif
 
 app.Run();

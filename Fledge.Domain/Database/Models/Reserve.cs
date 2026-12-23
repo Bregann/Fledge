@@ -46,5 +46,17 @@ namespace Fledge.Domain.Database.Models
 
         [Required]
         public DateTime ImportedAt { get; set; }
+
+        /// <summary>When its bird list was last made. Null until it has one</summary>
+        public DateTime? BirdsImportedAt { get; set; }
+
+        /// <summary>When someone last opened it with no bird list, so that only one job is started to make it</summary>
+        public DateTime? BirdsRequestedAt { get; set; }
+
+        /// <summary>Too few people report birds here, so its list also covers the countryside around it</summary>
+        [Required]
+        public bool BirdsIncludeSurroundings { get; set; }
+
+        public virtual ICollection<ReserveSpecies> Species { get; set; } = null!;
     }
 }

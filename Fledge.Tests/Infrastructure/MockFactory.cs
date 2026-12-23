@@ -1,11 +1,15 @@
+using Fledge.Domain.DTOs.Birds;
 using Fledge.Domain.DTOs.OpenStreetMap;
 using Fledge.Domain.DTOs.Reserves;
 using Fledge.Domain.Enums;
 using Fledge.Domain.Interfaces.Helpers.Auth;
+using Fledge.Domain.Interfaces.Helpers.Birds;
+using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Moq;
+using NetTopologySuite.Geometries;
 
 namespace Fledge.Tests.Infrastructure
 {
@@ -43,6 +47,25 @@ namespace Fledge.Tests.Infrastructure
             var mock = new Mock<IOverpassClient>();
             mock.Setup(x => x.GetElements(It.IsAny<IReadOnlyCollection<string>>()))
                 .ReturnsAsync((IReadOnlyCollection<string> references) => [.. elements.Where(element => references.Contains(element.Reference))]);
+            return mock;
+        }
+
+        public static Mock<ISpeciesListHelper> CreateSpeciesListHelper(params ListedSpeciesDto[] species)
+        {
+            var mock = new Mock<ISpeciesListHelper>();
+            mock.Setup(x => x.GetListedSpecies()).Returns(species);
+            return mock;
+        }
+
+        /// <summary>Gives every month the same species counts, and the dataset enough records unless told otherwise</summary>
+        public static Mock<IGbifClient> CreateGbifClient(Dictionary<string, int> speciesCounts, Guid datasetKey, int records = 50_000)
+        {
+            var mock = new Mock<IGbifClient>();
+            mock.Setup(x => x.GetDatasetCounts(It.IsAny<Envelope>(), It.IsAny<int>(), It.IsAny<int>()))
+                .ReturnsAsync(new Dictionary<Guid, int> { [datasetKey] = records });
+            mock.Setup(x => x.GetSpeciesCounts(It.IsAny<Envelope>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>()))
+                .ReturnsAsync(speciesCounts);
+            mock.Setup(x => x.GetDatasetTitle(It.IsAny<Guid>())).ReturnsAsync((Guid key) => $"Dataset {key}");
             return mock;
         }
     }

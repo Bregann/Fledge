@@ -1,0 +1,41 @@
+using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Fledge.Domain.Database.Models
+{
+    /// <summary>A bird the app knows, copied from Data/species.json at startup</summary>
+    [Index(nameof(Code), IsUnique = true)]
+    public class Species
+    {
+        [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int Id { get; set; }
+
+        /// <summary>Its name in links and the app's photo files, e.g. "grey-heron"</summary>
+        [Required]
+        [MaxLength(60)]
+        public required string Code { get; set; }
+
+        /// <summary>The British name, e.g. "Grey heron"</summary>
+        [Required]
+        [MaxLength(60)]
+        public required string Name { get; set; }
+
+        [Required]
+        [MaxLength(80)]
+        public required string ScientificName { get; set; }
+
+        /// <summary>The one thing to look or listen for</summary>
+        [Required]
+        [MaxLength(60)]
+        public required string Tip { get; set; }
+
+        [Required]
+        [MaxLength(400)]
+        public required string Description { get; set; }
+
+        /// <summary>Its nests need keeping quiet, so the lists leave it out from March to August</summary>
+        [Required]
+        public bool IsSensitive { get; set; }
+    }
+}
