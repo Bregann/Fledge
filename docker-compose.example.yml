@@ -2,13 +2,13 @@
 #   docker build -f Dockerfile.api -t fledgeapi .
 #   docker build -f Dockerfile.web -t fledgeweb .
 # The database is created and migrated on first start. The API then stops until its settings are in the
-# EnvironmentalSettings table: WebAppUrl (the web app's address, for CORS), HangfireUsername, HangfirePassword and
+# EnvironmentalSettings table: WebAppUrl (the web app's address), HangfireUsername, HangfirePassword and
 # OverpassUrl (where reserve boundaries come from, https://overpass-api.de/). ClaudeApiKey is optional: it turns on
 # suggestions from a photo. See the README before adding one. AllowSignUps is optional too: "false" stops new accounts.
 # So is ProjectMonitorApiKey, for a heartbeat to Project Monitor: its container has to be called ProjectMonitor, on the same network.
 # /health on the API answers "Healthy" when it can reach the database.
-# Put a reverse proxy with HTTPS in front of both: sign-in cookies are only sent over HTTPS, and the two addresses must be
-# subdomains of the same domain.
+# Put a reverse proxy with HTTPS in front of the web app: sign-in cookies are only sent over HTTPS. The web app passes requests on to the
+# API, so the API only needs an address of its own for the Android app.
 services:
   fledgeapi:
     image: fledgeapi
@@ -35,8 +35,8 @@ services:
     ports:
       - "8081:8080"
     environment:
-      # The API's public address, as browsers call it themselves
-      API_BASE_URL: "https://fledge-api.example.com"
+      # Where this container finds the API
+      API_BASE_URL: "http://fledgeapi:8080"
 
   postgres:
     image: postgis/postgis:17-3.6

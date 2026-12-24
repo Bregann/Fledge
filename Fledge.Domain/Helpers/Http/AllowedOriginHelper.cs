@@ -5,8 +5,8 @@ using Fledge.Domain.Interfaces.Helpers.Settings;
 namespace Fledge.Domain.Helpers.Http
 {
     /// <summary>
-    /// The web app is served from its own address (fledge.example.com) and calls the API on another
-    /// (fledge-api.example.com), so the browser needs CORS to let it. Only the addresses in the WebAppUrl setting are
+    /// A page that calls the API at another address, as the Expo dev server's does, needs CORS for the browser to let it.
+    /// The web app's own container passes requests on instead. Only the addresses in the WebAppUrl setting are
     /// allowed: CORS with credentials lets that origin act as the signed-in user. Read on each request, so a changed
     /// setting applies once the settings reload.
     /// </summary>

@@ -69,7 +69,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     options.KnownProxies.Clear();
 });
 
-// The web app is served from its own address (its own container) and calls this API on another, so it needs CORS
+// The web app's container passes its requests on to here, but the Expo dev server's page calls this API itself, so it needs CORS
 // with cookies. The allowed origins come from the WebAppUrl setting (see AllowedOriginHelper); the policy is applied
 // in the pipeline once the settings have loaded
 builder.Services.AddCors();

@@ -80,7 +80,8 @@ Pushing to `main` builds both images on GitHub's runners and publishes them as `
 `ghcr.io/bregann/fledgeweb:latest` (the Actions tab also has a Run workflow button).
 [docker-compose.example.yml](docker-compose.example.yml) shows how to run them.
 
-The web container's `API_BASE_URL` says where the API is. It has to be the API's public address, because browsers call it themselves.
+The web container passes the app's requests on to the API, at its `API_BASE_URL`. That can be an address on the Docker network, such as
+`http://fledgeapi:8080`. The Android app calls the API itself, so the API needs a public address too if you use that.
 
 ### Android
 

@@ -114,9 +114,8 @@ namespace Fledge.Core.Controllers
             return Ok();
         }
 
-        // Both HttpOnly: the web app never reads them. Lax stops other sites sending them (CSRF). The web app and the
-        // API are different origins on the same site (two subdomains of one domain), so Lax cookies still go with its
-        // requests and nothing needs SameSite=None
+        // Both HttpOnly: the web app never reads them. Lax stops other sites sending them (CSRF). The web app's
+        // container passes its requests on to here, so to the browser it's all one address
         private void SetAuthCookies(string accessToken, string refreshToken)
         {
             Response.Cookies.Append(AccessTokenCookie, accessToken, new CookieOptions
