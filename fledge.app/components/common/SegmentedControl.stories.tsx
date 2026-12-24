@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
+import { View } from 'react-native'
 import { expect, fn } from 'storybook/test'
 import SegmentedControl from './SegmentedControl'
 
@@ -24,6 +25,17 @@ export const Default: Story = {
 }
 
 export const Dark: Story = { args: { value: 'dark' }, globals: { theme: 'dark' } }
+
+/** As many as there's room for, on the narrowest phones */
+export const Five: Story = {
+  args: { label: 'Your collection by', options: ['Birds', 'Reserves', 'Sets', 'Photos', 'Stats'].map((label) => ({ value: label, label })), value: 'Reserves' },
+  decorators: [(Story) => <View style={{ width: 288 }}><Story /></View>],
+  play: async ({ canvas }) => {
+    const heights = canvas.getAllByRole('radio').map((option) => option.firstElementChild!.getBoundingClientRect().height)
+    await expect(Math.max(...heights)).toBeLessThan(26)
+    await expect(canvas.getByRole('radiogroup').scrollWidth).toBeLessThanOrEqual(288)
+  },
+}
 
 /** On the full blue page */
 export const Event: Story = { args: { isOnEvent: true } }

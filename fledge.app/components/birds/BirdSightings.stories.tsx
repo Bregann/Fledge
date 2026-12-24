@@ -13,6 +13,7 @@ type Story = StoryObj<typeof meta>
 
 export const Default: Story = {
   play: async ({ args, canvas, userEvent }) => {
+    await expect(canvas.getByText('3 counted, over 2 trips')).toBeVisible()
     const sightings = canvas.getAllByRole('button', { name: /Fairburn Ings/ })
     await expect(sightings).toHaveLength(2)
     await userEvent.click(sightings[1])

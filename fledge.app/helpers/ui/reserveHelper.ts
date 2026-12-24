@@ -1,3 +1,5 @@
+import { countWords } from '@/helpers/ui/wordsHelper'
+
 /** "124 hectares" */
 export const formatHectares = (hectares: number): string => {
   if (hectares < 1) {
@@ -5,8 +7,7 @@ export const formatHectares = (hectares: number): string => {
   }
 
   const rounded = Math.round(hectares)
-  // Not toLocaleString: Android's JavaScript engine can lack the locale
-  return `${String(rounded).replace(/\B(?=(\d{3})+$)/g, ',')} ${rounded === 1 ? 'hectare' : 'hectares'}`
+  return countWords(rounded, 'hectare')
 }
 
 /** Opens the Google Maps app where there is one, otherwise its website */
