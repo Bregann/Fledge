@@ -53,14 +53,14 @@ namespace Fledge.Tests.Helpers.Settings
         [Test]
         public async Task FindEnvironmentalSettingValue_MissingOrBlank_ReturnsNull()
         {
-            await TestDatabaseSeedHelper.SeedEnvironmentalSetting(DbContext, EnvironmentalSettingEnum.GeminiApiKey, " ");
+            await TestDatabaseSeedHelper.SeedEnvironmentalSetting(DbContext, EnvironmentalSettingEnum.ClaudeApiKey, " ");
             await _environmentalSettingHelper.LoadEnvironmentalSettings();
 
             using (Assert.EnterMultipleScope())
             {
                 Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.HangfireUsername), Is.EqualTo("admin"));
-                Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.GeminiApiKey), Is.Null);
-                Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.GeminiModel), Is.Null);
+                Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.ClaudeApiKey), Is.Null);
+                Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.ClaudeModel), Is.Null);
             }
         }
 

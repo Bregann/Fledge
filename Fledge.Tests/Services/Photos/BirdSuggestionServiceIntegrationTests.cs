@@ -3,7 +3,7 @@ using Fledge.Domain.DTOs.Photos.Requests;
 using Fledge.Domain.DTOs.Photos.Responses;
 using Fledge.Domain.Enums;
 using Fledge.Domain.Helpers.Photos;
-using Fledge.Domain.Interfaces.Helpers.Gemini;
+using Fledge.Domain.Interfaces.Helpers.Claude;
 using Fledge.Domain.Results;
 using Fledge.Domain.Services.Photos;
 using Fledge.Tests.Infrastructure;
@@ -16,9 +16,10 @@ namespace Fledge.Tests.Services.Photos
     public class BirdSuggestionServiceIntegrationTests : DatabaseIntegrationTestBase
     {
         private const int December = 12;
+        private const string NoSuggestions = """{ "suggestions": [] }""";
 
         private Reserve _reserve = null!;
-        private Mock<IGeminiClient> _geminiClient = null!;
+        private Mock<IClaudeClient> _claudeClient = null!;
         private string _question = "";
         private byte[] _photo = [];
 
@@ -31,15 +32,15 @@ namespace Fledge.Tests.Services.Photos
             await SeedBird("swift", "Swift", 0);
             await TestDatabaseSeedHelper.SeedSpecies(DbContext, "puffin", "Puffin");
 
-            _geminiClient = new Mock<IGeminiClient>();
-            _geminiClient.Setup(client => client.IsSetUp).Returns(true);
+            _claudeClient = new Mock<IClaudeClient>();
+            _claudeClient.Setup(client => client.IsSetUp).Returns(true);
         }
 
         [Test]
         public async Task SuggestBirds_Answer_ReturnsSuggestionsBestFirst()
         {
             SetAnswer("""
-                [{ "code": "teal", "match": "Unlikely", "reason": "Too big" }, { "code": "wigeon", "match": "Good", "reason": "Cream forehead" }]
+                { "suggestions": [{ "code": "teal", "match": "Unlikely", "reason": "Too big" }, { "code": "wigeon", "match": "Good", "reason": "Cream forehead" }] }
                 """);
 
             var result = await SuggestBirds();
@@ -57,7 +58,7 @@ namespace Fledge.Tests.Services.Photos
         [Test]
         public async Task SuggestBirds_Question_ListsTheMonthsBirdsLikeliestFirst()
         {
-            SetAnswer("[]");
+            SetAnswer(NoSuggestions);
 
             await SuggestBirds();
 
@@ -68,7 +69,7 @@ namespace Fledge.Tests.Services.Photos
         public async Task SuggestBirds_ReserveWithNoList_AsksAboutEveryBird()
         {
             var bare = await TestDatabaseSeedHelper.SeedReserve(DbContext, "Bare Marsh", "way/2");
-            SetAnswer("[]");
+            SetAnswer(NoSuggestions);
 
             var result = await SuggestBirds(bare.Id);
 
@@ -78,7 +79,7 @@ namespace Fledge.Tests.Services.Photos
         [Test]
         public async Task SuggestBirds_Photo_IsSentWithoutItsDetails()
         {
-            SetAnswer("[]");
+            SetAnswer(NoSuggestions);
 
             await SuggestBirds(_reserve.Id, PhotoTestData.CreateJpegWithExif("somewhere secret"));
 
@@ -89,8 +90,8 @@ namespace Fledge.Tests.Services.Photos
         public async Task SuggestBirds_BirdsNotOnTheListOrTwice_AreLeftOut()
         {
             SetAnswer("""
-                [{ "code": "puffin", "match": "Good", "reason": "a" }, { "code": "teal", "match": "Good", "reason": "b" },
-                 { "code": "teal", "match": "Possible", "reason": "c" }, { "code": "swift", "match": "Possible", "reason": "d" }]
+                { "suggestions": [{ "code": "puffin", "match": "Good", "reason": "a" }, { "code": "teal", "match": "Good", "reason": "b" },
+                 { "code": "teal", "match": "Possible", "reason": "c" }, { "code": "swift", "match": "Possible", "reason": "d" }] }
                 """);
 
             var result = await SuggestBirds();
@@ -100,7 +101,8 @@ namespace Fledge.Tests.Services.Photos
 
         [TestCase(null)]
         [TestCase("not json")]
-        [TestCase("""[{ "code": "teal" }]""")]
+        [TestCase("{}")]
+        [TestCase("""{ "suggestions": [{ "code": "teal" }] }""")]
         public async Task SuggestBirds_NoUsefulAnswer_SaysToTryAgain(string? answer)
         {
             SetAnswer(answer);
@@ -113,7 +115,7 @@ namespace Fledge.Tests.Services.Photos
         [Test]
         public async Task SuggestBirds_NotSetUp_ReturnsNotFoundWithoutAsking()
         {
-            _geminiClient.Setup(client => client.IsSetUp).Returns(false);
+            _claudeClient.Setup(client => client.IsSetUp).Returns(false);
 
             var result = await SuggestBirds();
 
@@ -141,19 +143,19 @@ namespace Fledge.Tests.Services.Photos
 
         private void SetAnswer(string? answer)
         {
-            _geminiClient.Setup(client => client.AskAboutPhoto(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>(), It.IsAny<object>()))
+            _claudeClient.Setup(client => client.AskAboutPhoto(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>(), It.IsAny<object>()))
                 .Callback((string _, string question, byte[] photo, object _) => (_question, _photo) = (question, photo))
                 .ReturnsAsync(answer);
         }
 
         private void VerifyNeverAsked()
         {
-            _geminiClient.Verify(client => client.AskAboutPhoto(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>(), It.IsAny<object>()), Times.Never);
+            _claudeClient.Verify(client => client.AskAboutPhoto(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<byte[]>(), It.IsAny<object>()), Times.Never);
         }
 
         private Task<Result<SuggestBirdsDto>> SuggestBirds(int? reserveId = null, byte[]? photo = null)
         {
-            var service = new BirdSuggestionService(DbContext, new PhotoResizeHelper(), _geminiClient.Object);
+            var service = new BirdSuggestionService(DbContext, new PhotoResizeHelper(), _claudeClient.Object);
             var request = new SuggestBirdsRequest { ReserveId = reserveId ?? _reserve.Id, Month = December };
             return service.SuggestBirds(request, new MemoryStream(photo ?? PhotoTestData.CreateJpeg()));
         }

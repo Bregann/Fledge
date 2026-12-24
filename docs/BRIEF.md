@@ -87,7 +87,7 @@ In build order. Each step is useful without the next.
    signal after that. Sound is never kept or sent. The model's weights are Apache 2.0, so credit it, but don't use the BirdNET name as
    branding. Older BirdNET models are non-commercial. The reserve's list takes the place of BirdNET's own location model: a bird that's usual there that
    month needs less convincing. Any bird has to be heard twice, close together. What's added from here counts as heard.
-4. **Photo.** The photo goes to Gemini with the names of the birds usual at the reserve that month, and up to three suggestions come
+4. **Photo.** The photo goes to Claude with the names of the birds usual at the reserve that month, and up to three suggestions come
    back with reasons. Nothing is chosen to begin with. Accuracy still needs testing on real, distant, blurry photos.
 
 The app always suggests and you always confirm. "Not sure" is a valid sighting and can be settled later: it's kept on the

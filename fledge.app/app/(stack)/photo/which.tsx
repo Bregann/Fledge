@@ -21,7 +21,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 
-const WHERE_IT_GOES = "To get suggestions, Fledge sends the photo to Google's Gemini, without your name or where it was taken. Fledge doesn't keep a copy unless you add it to a trip."
+const WHERE_IT_GOES = "To get suggestions, Fledge sends the photo to Claude, made by Anthropic, without your name or where it was taken. Fledge doesn't keep a copy unless you add it to a trip."
 
 /** Leaves room to see the first suggestion next to it on a phone */
 const PHOTO_HEIGHT = 300

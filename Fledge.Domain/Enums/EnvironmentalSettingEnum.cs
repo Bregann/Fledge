@@ -12,11 +12,11 @@ namespace Fledge.Domain.Enums
         // The Overpass server the reserves are imported from, e.g. https://overpass-api.de/. The public ones refuse some networks
         OverpassUrl,
 
-        // Optional: a key for Google's Gemini API, which suggests what's in a photo. Without it, that says it isn't set up
-        GeminiApiKey,
+        // Optional: a key for Anthropic's Claude API, which suggests what's in a photo. Without it, that says it isn't set up
+        ClaudeApiKey,
 
-        // Optional: which Gemini model to ask, e.g. gemini-flash-latest, which is what it uses without this
-        GeminiModel,
+        // Optional: which Claude model to ask, e.g. claude-haiku-5-5, which is what it uses without this
+        ClaudeModel,
 
         // Optional: "false" stops anyone else making an account. The first account can always be made
         AllowSignUps

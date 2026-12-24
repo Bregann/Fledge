@@ -35,7 +35,7 @@ The plan is in [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in 
 
 - **By what you noticed:** where it was, how big, its colours and what it was doing.
 - **By its song or call:** listens on the device itself, and the sound never leaves it.
-- **From a photo:** suggestions from Gemini, if you turn it on.
+- **From a photo:** suggestions from Claude, if you turn it on.
 - **Easily mixed up:** 166 pairs of similar birds, with the difference to check first.
 
 | What did you see? | Easily mixed up |
@@ -146,12 +146,13 @@ month has to sound a lot more like itself.
 
 ## Suggestions from a photo
 
-This is off until you add a `GeminiApiKey` row to the `EnvironmentalSettings` table, with a key from
-[Google AI Studio](https://aistudio.google.com/apikey). The API sends Google the photo and the names of the birds usual at that reserve that
-month. It never sends who took it or where. **On Gemini's free tier, Google can use what it's sent to improve its products**, so use a key
-with billing turned on if other people use your server. Each account can ask 30 times an hour.
+This is off until you add a `ClaudeApiKey` row to the `EnvironmentalSettings` table and restart the API. Make the key in the
+[Claude Console](https://platform.claude.com), which needs some credit on it. The API sends Claude the photo and the names of the birds
+usual at that reserve that month. It never sends who took it or where. Anthropic says it
+[doesn't train on what's sent through its API](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training) unless
+you agree to it. Each account can ask 30 times an hour.
 
-`GeminiModel` is optional, and picks another of Gemini's models.
+It asks Claude Haiku 5.5. `ClaudeModel` is optional, and picks another model.
 
 ## Trips without signal
 

@@ -1,8 +1,9 @@
 using Fledge.Domain.Database.Context;
+using Fledge.Domain.DTOs.Photos;
 using Fledge.Domain.DTOs.Photos.Requests;
 using Fledge.Domain.DTOs.Photos.Responses;
 using Fledge.Domain.Interfaces.Api.Photos;
-using Fledge.Domain.Interfaces.Helpers.Gemini;
+using Fledge.Domain.Interfaces.Helpers.Claude;
 using Fledge.Domain.Interfaces.Helpers.Photos;
 using Fledge.Domain.Results;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,7 @@ using System.Text.Json.Serialization;
 
 namespace Fledge.Domain.Services.Photos
 {
-    public class BirdSuggestionService(AppDbContext context, IPhotoResizeHelper photoResizeHelper, IGeminiClient geminiClient) : IBirdSuggestionService
+    public class BirdSuggestionService(AppDbContext context, IPhotoResizeHelper photoResizeHelper, IClaudeClient claudeClient) : IBirdSuggestionService
     {
         private const int MostSuggestions = 3;
         private const int LongestReason = 300;
@@ -30,26 +31,35 @@ namespace Fledge.Domain.Services.Photos
 
         private static readonly object _answerSchema = new
         {
-            type = "ARRAY",
-            maxItems = MostSuggestions,
-            items = new
+            type = "object",
+            properties = new
             {
-                type = "OBJECT",
-                properties = new
+                suggestions = new
                 {
-                    code = new { type = "STRING" },
-                    match = new { type = "STRING", @enum = new[] { "Good", "Possible", "Unlikely" } },
-                    reason = new { type = "STRING" }
-                },
-                required = new[] { "code", "match", "reason" }
-            }
+                    type = "array",
+                    items = new
+                    {
+                        type = "object",
+                        properties = new
+                        {
+                            code = new { type = "string" },
+                            match = new { type = "string", @enum = new[] { "Good", "Possible", "Unlikely" } },
+                            reason = new { type = "string" }
+                        },
+                        required = new[] { "code", "match", "reason" },
+                        additionalProperties = false
+                    }
+                }
+            },
+            required = new[] { "suggestions" },
+            additionalProperties = false
         };
 
         private static readonly JsonSerializerOptions _jsonOptions = new(JsonSerializerDefaults.Web) { Converters = { new JsonStringEnumConverter() } };
 
         public async Task<Result<SuggestBirdsDto>> SuggestBirds(SuggestBirdsRequest request, Stream file)
         {
-            if (!geminiClient.IsSetUp)
+            if (!claudeClient.IsSetUp)
             {
                 return Result<SuggestBirdsDto>.NotFoundFail("This server hasn't been set up to look at photos yet");
             }
@@ -71,7 +81,7 @@ namespace Fledge.Domain.Services.Photos
             var birds = await GetShortlist(request.ReserveId, request.Month);
             var question = $"Which of these birds is in the photo?\n{string.Join('\n', birds.Select(bird => $"{bird.Key}: {bird.Value}"))}";
 
-            var answer = await geminiClient.AskAboutPhoto(Instructions, question, resized.Large, _answerSchema);
+            var answer = await claudeClient.AskAboutPhoto(Instructions, question, resized.Large, _answerSchema);
 
             return ReadAnswer(answer) is { } suggestions
                 ? Result<SuggestBirdsDto>.Ok(new SuggestBirdsDto { BirdCount = birds.Count, Suggestions = Tidy(suggestions, birds) })
@@ -106,7 +116,7 @@ namespace Fledge.Domain.Services.Photos
 
             try
             {
-                return JsonSerializer.Deserialize<List<BirdSuggestionDto>>(answer, _jsonOptions);
+                return JsonSerializer.Deserialize<PhotoAnswerDto>(answer, _jsonOptions)?.Suggestions;
             }
             catch (JsonException ex)
             {

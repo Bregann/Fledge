@@ -1,9 +1,9 @@
 using Fledge.Domain.Enums;
 using Fledge.Domain.Helpers.Auth;
 using Fledge.Domain.Helpers.Birds;
+using Fledge.Domain.Helpers.Claude;
 using Fledge.Domain.Helpers.Database;
 using Fledge.Domain.Helpers.Gbif;
-using Fledge.Domain.Helpers.Gemini;
 using Fledge.Domain.Helpers.Http;
 using Fledge.Domain.Helpers.OpenStreetMap;
 using Fledge.Domain.Helpers.Photos;
@@ -18,9 +18,9 @@ using Fledge.Domain.Interfaces.Api.Reserves;
 using Fledge.Domain.Interfaces.Api.Trips;
 using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Interfaces.Helpers.Birds;
+using Fledge.Domain.Interfaces.Helpers.Claude;
 using Fledge.Domain.Interfaces.Helpers.Database;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
-using Fledge.Domain.Interfaces.Helpers.Gemini;
 using Fledge.Domain.Interfaces.Helpers.Http;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
 using Fledge.Domain.Interfaces.Helpers.Photos;
@@ -91,11 +91,7 @@ namespace Fledge.Core.Extensions
             services.AddScoped<IPhotoService, PhotoService>();
 
             // Suggestions for what's in a photo
-            services.AddHttpClient<IGeminiClient, GeminiClient>(c =>
-            {
-                c.BaseAddress = new Uri("https://generativelanguage.googleapis.com/");
-                c.Timeout = TimeSpan.FromSeconds(60);
-            });
+            services.AddHttpClient<IClaudeClient, ClaudeClient>();
             services.AddScoped<IBirdSuggestionService, BirdSuggestionService>();
 
             // The model that knows birds by sound, for devices to download

@@ -83,7 +83,7 @@ Fledge.sln
   send a token: the photo's random `Key` is the secret, so never log it or show it to anyone else.
 - **The listening model** is a file beside the API (`Sounds/model.onnx`), fetched and checked by `Dockerfile.api`. `Data/soundModel.json` maps
   our birds to places in its answer, so a new model needs a new map, a new `version` and a new checksum. Only its credit may name BirdNET.
-- **Photo suggestions** go through `IGeminiClient`. `BirdSuggestionService` sends the photo and the reserve's shortlist, and nothing about
+- **Photo suggestions** go through `IClaudeClient`. `BirdSuggestionService` sends the photo and the reserve's shortlist, and nothing about
   the person or the place. Take only birds from that shortlist out of the answer: a model can make things up.
 - Logs: `Log.Information($"[Area] What happened")`. Never log a password, email address or token.
 
