@@ -7,6 +7,7 @@ using Fledge.Domain.Helpers.Gbif;
 using Fledge.Domain.Helpers.Http;
 using Fledge.Domain.Helpers.OpenStreetMap;
 using Fledge.Domain.Helpers.Photos;
+using Fledge.Domain.Helpers.ProjectMonitor;
 using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Helpers.Settings;
 using Fledge.Domain.Helpers.Sounds;
@@ -24,6 +25,7 @@ using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Fledge.Domain.Interfaces.Helpers.Http;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
 using Fledge.Domain.Interfaces.Helpers.Photos;
+using Fledge.Domain.Interfaces.Helpers.ProjectMonitor;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Interfaces.Helpers.Sounds;
@@ -96,6 +98,9 @@ namespace Fledge.Core.Extensions
 
             // The model that knows birds by sound, for devices to download
             services.AddSingleton<ISoundModelHelper>(new SoundModelHelper(Path.Combine(AppContext.BaseDirectory, "Sounds", "model.onnx")));
+
+            // Says that Fledge is running, once a minute
+            services.AddHttpClient<IProjectMonitorClient, ProjectMonitorClient>(c => c.Timeout = TimeSpan.FromSeconds(10));
 
             return services;
         }

@@ -2,6 +2,7 @@ using Fledge.Domain.Interfaces.Api.Auth;
 using Fledge.Domain.Interfaces.Api.Birds;
 using Fledge.Domain.Interfaces.Api.Photos;
 using Fledge.Domain.Interfaces.Api.Reserves;
+using Fledge.Domain.Interfaces.Helpers.ProjectMonitor;
 using Hangfire;
 
 namespace Fledge.Domain.Helpers.Startup
@@ -19,6 +20,8 @@ namespace Fledge.Domain.Helpers.Startup
             RecurringJob.AddOrUpdate<IPhotoService>("DeleteUnusedPhotoFiles", service => service.DeleteUnusedFiles(), Cron.Daily(2));
 
             RecurringJob.AddOrUpdate<IAuthService>("DeleteOldRefreshTokens", service => service.DeleteOldRefreshTokens(), Cron.Daily(1));
+
+            RecurringJob.AddOrUpdate<IProjectMonitorClient>("ProjectMonitorHeartbeat", client => client.SendHeartbeat(), Cron.Minutely);
         }
     }
 }

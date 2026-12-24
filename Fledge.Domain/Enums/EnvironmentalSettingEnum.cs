@@ -19,6 +19,9 @@ namespace Fledge.Domain.Enums
         ClaudeModel,
 
         // Optional: "false" stops anyone else making an account. The first account can always be made
-        AllowSignUps
+        AllowSignUps,
+
+        // Optional: a key for reporting to Project Monitor (copy it from its Manage projects page). Without it, nothing is sent
+        ProjectMonitorApiKey
     }
 }

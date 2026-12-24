@@ -5,6 +5,7 @@
 # EnvironmentalSettings table: WebAppUrl (the web app's address, for CORS), HangfireUsername, HangfirePassword and
 # OverpassUrl (where reserve boundaries come from, https://overpass-api.de/). ClaudeApiKey is optional: it turns on
 # suggestions from a photo. See the README before adding one. AllowSignUps is optional too: "false" stops new accounts.
+# So is ProjectMonitorApiKey, for a heartbeat to Project Monitor: its container has to be called ProjectMonitor, on the same network.
 # /health on the API answers "Healthy" when it can reach the database.
 # Put a reverse proxy with HTTPS in front of both: sign-in cookies are only sent over HTTPS, and the two addresses must be
 # subdomains of the same domain.

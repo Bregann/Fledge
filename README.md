@@ -177,6 +177,12 @@ you agree to it. Each account can ask 30 times an hour.
 
 It asks Claude Haiku 5.5. `ClaudeModel` is optional, and picks another model.
 
+## Project Monitor
+
+Fledge can tell [Project Monitor](https://github.com/Bregann/ProjectMonitor) it's running, once a minute. Copy its key from Project
+Monitor's Manage projects page into a `ProjectMonitorApiKey` row in the `EnvironmentalSettings` table, and restart the API. The two
+containers need to be on the same Docker network, with Project Monitor's called `ProjectMonitor`.
+
 ## Trips without signal
 
 Reserves often have none, so every tick is saved on the device first and sent when it can be. The app also keeps a copy of the
