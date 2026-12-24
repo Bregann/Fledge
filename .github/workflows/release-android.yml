@@ -135,7 +135,8 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: .\gradlew.bat bundleRelease --no-daemon
 
-      - name: Keep the .aab as a build artifact
+      - name: Keep the .aab to upload by hand
+        if: ${{ inputs.first_upload }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: fledge-app-${{ steps.version.outputs.versionCode }}.aab
