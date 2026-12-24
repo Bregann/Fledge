@@ -3,9 +3,9 @@ package com.bregan.fledge.sound
 import android.net.Uri
 import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.functions.Coroutine
+import expo.modules.kotlin.jni.ArrayBuffer
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
-import expo.modules.kotlin.typedarray.Float32Array
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,8 +27,12 @@ class SoundModelModule : Module() {
       }
     }
 
-    AsyncFunction("score") Coroutine { samples: Float32Array, places: IntArray ->
-      val copy = FloatArray(samples.length) { index -> samples[index] }
+    AsyncFunction("score") Coroutine { samples: ArrayBuffer, places: IntArray ->
+      // Copied on JavaScript's own thread. Even asking a typed array its length from this one can crash the app
+      val copy = samples.withJSBytesAsync { bytes ->
+        val sound = bytes.asFloatBuffer()
+        FloatArray(sound.remaining()).also { sound.get(it) }
+      }
       withModel { model?.score(copy, places) ?: throw SoundModelNotLoadedException() }
     }
 
