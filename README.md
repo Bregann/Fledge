@@ -81,6 +81,22 @@ Pushing to `main` builds both images on GitHub's runners and publishes them as `
 the `API_URL` repository variable (Settings, then Secrets and variables, then Actions, then Variables). For your own copy, build the
 images yourself as [docker-compose.example.yml](docker-compose.example.yml) shows.
 
+### Android
+
+**Release Android** on the Actions tab (Run workflow) builds a signed app bundle and uploads it to the Google Play track you pick.
+Moving it on to production is done in Play Console. It uses the same `API_URL` variable, and these repository secrets:
+
+| Secret | What it is |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | The upload keystore, as base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | The keystore's password |
+| `ANDROID_KEY_ALIAS` | The key's name in the keystore |
+| `ANDROID_KEY_PASSWORD` | The key's password |
+| `PLAY_SERVICE_ACCOUNT_JSON` | The key of a Google Cloud service account that Play Console lets release the app. Not needed for the first upload |
+
+Google Play doesn't take an app's first bundle from a workflow. Tick **First upload** for that one, then download the bundle from the run
+and upload it in Play Console yourself.
+
 ## Accounts
 
 Anyone who can reach your server can make an account. To stop that, add an `AllowSignUps` row set to `false` to the
