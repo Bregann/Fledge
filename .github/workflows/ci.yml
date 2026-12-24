@@ -66,4 +66,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -f Dockerfile.api -t fledgeapi:ci .
-      - run: docker build -f Dockerfile.web --build-arg API_URL=https://api.example.com -t fledgeweb:ci .
+      - run: docker build -f Dockerfile.web -t fledgeweb:ci .
+      - name: The web container hands its API address to the app
+        run: |
+          docker run -d -p 8081:8080 -e API_BASE_URL=https://api.example.com fledgeweb:ci
+          curl -sS --retry 10 --retry-delay 1 --retry-all-errors http://localhost:8081/config.js | grep 'https://api.example.com"'

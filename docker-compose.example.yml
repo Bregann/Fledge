@@ -1,6 +1,6 @@
 # Example stack: the API, the web app and Postgres with PostGIS. Build the images first:
 #   docker build -f Dockerfile.api -t fledgeapi .
-#   docker build -f Dockerfile.web --build-arg API_URL=https://fledge-api.example.com -t fledgeweb .
+#   docker build -f Dockerfile.web -t fledgeweb .
 # The database is created and migrated on first start. The API then stops until its settings are in the
 # EnvironmentalSettings table: WebAppUrl (the web app's address, for CORS), HangfireUsername, HangfirePassword and
 # OverpassUrl (where reserve boundaries come from, https://overpass-api.de/). ClaudeApiKey is optional: it turns on
@@ -34,6 +34,9 @@ services:
     restart: unless-stopped
     ports:
       - "8081:8080"
+    environment:
+      # The API's public address, as browsers call it themselves
+      API_BASE_URL: "https://fledge-api.example.com"
 
   postgres:
     image: postgis/postgis:17-3.6

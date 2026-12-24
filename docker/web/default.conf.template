@@ -30,6 +30,13 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
+    # The API's address, from the container's API_BASE_URL. The page loads this before the app
+    location = /config.js {
+        add_header Cache-Control "no-store";
+        default_type application/javascript;
+        return 200 'window.fledgeConfig = { apiBaseUrl: "${API_BASE_URL}" }';
+    }
+
     location = /health {
         access_log off;
         default_type text/plain;

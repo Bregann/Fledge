@@ -1,4 +1,4 @@
-# fledgeweb: the Expo web export served by nginx
+# fledgeweb: the Expo web export served by nginx. The container's API_BASE_URL says where the API is
 
 FROM node:26-slim AS build
 ENV CI=1 EXPO_NO_TELEMETRY=1
@@ -6,14 +6,14 @@ WORKDIR /src/fledge.app
 COPY ["fledge.app/package.json", "fledge.app/package-lock.json", "./"]
 RUN npm ci
 COPY fledge.app/ ./
-# The API's address, baked into the bundle, e.g. --build-arg API_URL=https://fledge-api.example.com
-ARG API_URL
-ENV EXPO_PUBLIC_API_URL=$API_URL
-RUN test -n "$API_URL" || (echo "Set the API's address: --build-arg API_URL=https://..." && exit 1)
 RUN npx expo export -p web
+# Load the API's address before the app (see docker/web)
+RUN sed -i 's#<head>#<head><script src="/config.js"></script>#' dist/index.html && grep -q '/config.js' dist/index.html
 
 # Runs as a normal user and listens on 8080, like the API image
 FROM nginxinc/nginx-unprivileged:alpine AS final
-COPY docker/web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/web/16-api-base-url.envsh /docker-entrypoint.d/
+COPY docker/web/default.conf.template /etc/nginx/templates/
+ENV NGINX_ENVSUBST_FILTER=^API_BASE_URL$
 COPY --from=build /src/fledge.app/dist /usr/share/nginx/html
 EXPOSE 8080

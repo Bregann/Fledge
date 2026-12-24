@@ -1,0 +1,12 @@
+# Run by the nginx image when the container starts, before it fills in default.conf.template
+# The address without a trailing slash or /api, which the app adds itself
+API_BASE_URL="${API_BASE_URL:-}"
+API_BASE_URL="${API_BASE_URL%/}"
+API_BASE_URL="${API_BASE_URL%/api}"
+
+if ! printf '%s' "$API_BASE_URL" | grep -Eq '^https?://[A-Za-z0-9.:-]+(/[A-Za-z0-9._/-]*)?$'; then
+    echo "Set API_BASE_URL to the API's public address, e.g. https://fledge-api.example.com" >&2
+    exit 1
+fi
+
+export API_BASE_URL

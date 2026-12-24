@@ -17,5 +17,5 @@ const devApiUrl = (): string => {
   return `http://${host}:${DEV_API_PORT}`
 }
 
-/** A release build has the API's address baked in from EXPO_PUBLIC_API_URL */
-export const apiBaseUrl: string = __DEV__ ? devApiUrl() : process.env.EXPO_PUBLIC_API_URL ?? ''
+/** A release build has the API's address baked in from EXPO_PUBLIC_API_BASE_URL */
+export const apiBaseUrl: string = __DEV__ ? devApiUrl() : process.env.EXPO_PUBLIC_API_BASE_URL ?? ''

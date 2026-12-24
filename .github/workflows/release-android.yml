@@ -46,7 +46,7 @@ jobs:
         # First, so a missing one shows up now and not after the build
         working-directory: .
         env:
-          API_URL: ${{ vars.API_URL }}
+          API_BASE_URL: ${{ vars.API_BASE_URL }}
           FIRST_UPLOAD: ${{ inputs.first_upload }}
           HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
           HAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
@@ -62,9 +62,9 @@ jobs:
           need ANDROID_KEY_PASSWORD "$HAS_KEY_PASSWORD"
           if [ "$FIRST_UPLOAD" != true ]; then need PLAY_SERVICE_ACCOUNT_JSON "$HAS_SERVICE_ACCOUNT"; fi
           # Android refuses plain http in a release build
-          case "$API_URL" in
+          case "$API_BASE_URL" in
             https://*) ;;
-            *) echo "::error::Set the API_URL repository variable to the API's https address, e.g. https://fledge-api.example.com"; missing=1 ;;
+            *) echo "::error::Set the API_BASE_URL repository variable to the API's https address, e.g. https://fledge-api.example.com"; missing=1 ;;
           esac
           exit $missing
 
@@ -114,8 +114,8 @@ jobs:
       - name: Build signed app bundle
         working-directory: fledge.app/android
         env:
-          # Baked into the JavaScript, like the web app's
-          EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+          # Baked into the JavaScript
+          EXPO_PUBLIC_API_BASE_URL: ${{ vars.API_BASE_URL }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}

@@ -6,6 +6,9 @@
 # .editorconfig asks for LF, and dotnet format checks it on Windows too
 *.cs text eol=lf
 
+# Run inside the web container
+*.envsh text eol=lf
+
 ###############################################################################
 # Set default behavior for command prompt diff.
 #

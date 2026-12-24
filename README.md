@@ -77,14 +77,18 @@ the `OverpassUrl` setting at another Overpass server if yours is one.
 ## Deploy it
 
 Pushing to `main` builds both images on GitHub's runners and publishes them as `ghcr.io/bregann/fledgeapi:latest` and
-`ghcr.io/bregann/fledgeweb:latest` (the Actions tab also has a Run workflow button). The web image has the API's address baked in, from
-the `API_URL` repository variable (Settings, then Secrets and variables, then Actions, then Variables). For your own copy, build the
-images yourself as [docker-compose.example.yml](docker-compose.example.yml) shows.
+`ghcr.io/bregann/fledgeweb:latest` (the Actions tab also has a Run workflow button).
+[docker-compose.example.yml](docker-compose.example.yml) shows how to run them.
+
+The web container's `API_BASE_URL` says where the API is. It has to be the API's public address, because browsers call it themselves.
 
 ### Android
 
 **Release Android** on the Actions tab (Run workflow) builds a signed app bundle and uploads it to the Google Play track you pick.
-Moving it on to production is done in Play Console. It uses the same `API_URL` variable, and these repository secrets:
+Moving it on to production is done in Play Console.
+
+The Android app has the API's address baked in, from the `API_BASE_URL` repository variable (Settings, then Secrets and variables, then
+Actions, then Variables). The workflow also needs these repository secrets:
 
 | Secret | What it is |
 |---|---|
