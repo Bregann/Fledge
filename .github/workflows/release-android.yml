@@ -1,7 +1,10 @@
 # Click-to-release: Actions tab, "Release Android", Run workflow.
-# Builds a signed .aab and uploads it to Google Play. Promote it to production yourself in Play Console.
+# Builds a signed .aab on the self-hosted Windows runner, as Rabbithole's does, and uploads it to Google Play. Promote it to
+# production yourself in Play Console.
 # The very first run needs "First upload" ticked: Play's API can't take an app's first bundle, so that run builds
 # versionCode 1 and keeps the .aab for you to upload by hand. The README lists the secrets it needs.
+# Only ever started by hand: the repo is public, so nothing a pull request can trigger may use this runner.
+# Steps use Windows PowerShell, which every Windows machine has, so the PC needs no bash/WSL.
 name: Release Android
 
 on:
@@ -13,7 +16,7 @@ on:
         options: [internal, alpha, beta]
         default: internal
       release_notes:
-        description: What's new (optional, shown to testers, 500 characters at most)
+        description: What's new (optional, shown to testers)
         type: string
         required: false
       first_upload:
@@ -30,44 +33,18 @@ permissions:
 
 env:
   PACKAGE_NAME: com.bregan.fledge.app
-  BUNDLE: fledge.app/android/app/build/outputs/bundle/release/app-release.aab
-  EXPO_NO_TELEMETRY: 1
+  # The API's address, baked into the JavaScript
+  EXPO_PUBLIC_API_BASE_URL: ${{ vars.API_BASE_URL }}
 
 jobs:
   release:
-    # GitHub's own runners, like the Docker images: they come with the Android SDK
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 60
     defaults:
       run:
+        shell: powershell
         working-directory: fledge.app
     steps:
-      - name: Check everything is set
-        # First, so a missing one shows up now and not after the build
-        working-directory: .
-        env:
-          API_BASE_URL: ${{ vars.API_BASE_URL }}
-          FIRST_UPLOAD: ${{ inputs.first_upload }}
-          HAS_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-          HAS_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
-          HAS_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
-          HAS_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
-          HAS_SERVICE_ACCOUNT: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
-        run: |
-          missing=0
-          need() { if [ "$2" != true ]; then echo "::error::Add the $1 repository secret (see the README)"; missing=1; fi; }
-          need ANDROID_KEYSTORE_BASE64 "$HAS_KEYSTORE"
-          need ANDROID_KEYSTORE_PASSWORD "$HAS_KEYSTORE_PASSWORD"
-          need ANDROID_KEY_ALIAS "$HAS_KEY_ALIAS"
-          need ANDROID_KEY_PASSWORD "$HAS_KEY_PASSWORD"
-          if [ "$FIRST_UPLOAD" != true ]; then need PLAY_SERVICE_ACCOUNT_JSON "$HAS_SERVICE_ACCOUNT"; fi
-          # Android refuses plain http in a release build
-          case "$API_BASE_URL" in
-            https://*) ;;
-            *) echo "::error::Set the API_BASE_URL repository variable to the API's https address, e.g. https://fledge-api.example.com"; missing=1 ;;
-          esac
-          exit $missing
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -79,6 +56,22 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Check the API's address is set
+        run: |
+          if ($env:EXPO_PUBLIC_API_BASE_URL -notlike 'https://*') {
+            Write-Output "::error::Set the API_BASE_URL repository variable to the API's https address, e.g. https://fledge-api.example.com"
+            exit 1
+          }
+
+      - name: Check the Android SDK is installed
+        run: |
+          $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { $env:ANDROID_SDK_ROOT }
+          if (-not $sdk -or -not (Test-Path $sdk)) {
+            Write-Output "::error::ANDROID_HOME is not set for the runner. Install the Android SDK (via Android Studio), set ANDROID_HOME as a SYSTEM environment variable, then restart the runner service."
+            exit 1
+          }
+          Write-Output "Android SDK: $sdk"
+
       - run: npm ci
 
       - name: Work out the next versionCode from Google Play
@@ -87,60 +80,74 @@ jobs:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           FIRST_UPLOAD: ${{ inputs.first_upload }}
         run: |
-          if [ "$FIRST_UPLOAD" = true ]; then
-            code=1
-          else
-            code=$(node ../.github/scripts/play-next-version-code.mjs "$PACKAGE_NAME")
-          fi
-          echo "versionCode=$code" >> "$GITHUB_OUTPUT"
-          echo "Next versionCode: $code"
+          if ($env:FIRST_UPLOAD -eq 'true') {
+            $code = 1
+          } else {
+            $code = node ..\.github\scripts\play-next-version-code.mjs $env:PACKAGE_NAME
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          Add-Content -Path $env:GITHUB_OUTPUT -Value "versionCode=$code"
+          Write-Output "Next versionCode: $code"
 
       - name: Set versionCode for this build (not committed)
         env:
           VERSION_CODE: ${{ steps.version.outputs.versionCode }}
-        run: node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json','utf8'));a.expo.android.versionCode=Number(process.env.VERSION_CODE);fs.writeFileSync('app.json',JSON.stringify(a,null,2));"
+        run: node -e "const fs=require('fs');const a=JSON.parse(fs.readFileSync('app.json','utf8'));a.expo.android={...a.expo.android,versionCode:Number(process.env.VERSION_CODE)};fs.writeFileSync('app.json',JSON.stringify(a,null,2));"
 
       - name: Generate the Android project
         run: npx expo prebuild --platform android --clean --no-install
 
+      - name: Use a long-path-aware CMake
+        # The SDK's default CMake 3.22.1 ships a ninja that fails on Windows' 260-character
+        # path limit. CMake 3.30+ ships one that handles long paths (when Windows allows them).
+        run: |
+          $longPaths = (Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' -ErrorAction SilentlyContinue).LongPathsEnabled
+          if ($longPaths -ne 1) {
+            Write-Output "::error::Windows long paths are off. In an admin PowerShell run: Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem' LongPathsEnabled 1"
+            exit 1
+          }
+          $cmake = Get-ChildItem "$env:ANDROID_HOME\cmake" -Directory -ErrorAction SilentlyContinue |
+            Where-Object { $_.Name -match '^\d+\.\d+(\.\d+)?$' -and [version]$_.Name -ge [version]'3.30' -and [version]$_.Name -lt [version]'4.0' } |
+            Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
+          if (-not $cmake) {
+            Write-Output "::error::Install CMake 3.30 or newer (3.x): Android Studio > Settings > Android SDK > SDK Tools > Show Package Details > CMake."
+            exit 1
+          }
+          Add-Content -Path android\local.properties -Value ("cmake.dir=" + ($cmake.FullName -replace '\\', '/'))
+          Write-Output "Using CMake $($cmake.Name) from $($cmake.FullName)"
+
       - name: Use the upload keystore for release builds
-        run: node ../.github/scripts/android-release-signing.mjs android/app/build.gradle
+        run: node ..\.github\scripts\android-release-signing.mjs android\app\build.gradle
 
       - name: Write keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-        run: printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/upload.jks"
+        run: |
+          $bytes = [Convert]::FromBase64String(($env:ANDROID_KEYSTORE_BASE64 -replace '\s', ''))
+          [IO.File]::WriteAllBytes("$env:RUNNER_TEMP\upload.jks", $bytes)
 
       - name: Build signed app bundle
         working-directory: fledge.app/android
         env:
-          # Baked into the JavaScript
-          EXPO_PUBLIC_API_BASE_URL: ${{ vars.API_BASE_URL }}
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload.jks
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}\upload.jks
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew :app:bundleRelease --no-daemon
-
-      - name: Remove keystore
-        if: always()
-        working-directory: .
-        run: rm -f "$RUNNER_TEMP/upload.jks"
+        run: .\gradlew.bat bundleRelease --no-daemon
 
       - name: Keep the .aab as a build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fledge-app-${{ steps.version.outputs.versionCode }}
-          path: ${{ env.BUNDLE }}
-          if-no-files-found: error
+          name: fledge-app-${{ steps.version.outputs.versionCode }}.aab
+          path: fledge.app/android/app/build/outputs/bundle/release/app-release.aab
 
       - name: Release notes
         if: inputs.release_notes != '' && !inputs.first_upload
         env:
           NOTES: ${{ inputs.release_notes }}
         run: |
-          mkdir -p "$RUNNER_TEMP/whatsnew"
-          printf '%s' "$NOTES" > "$RUNNER_TEMP/whatsnew/whatsnew-en-GB"
+          New-Item -ItemType Directory -Force -Path "$env:RUNNER_TEMP\whatsnew" | Out-Null
+          [IO.File]::WriteAllText("$env:RUNNER_TEMP\whatsnew\whatsnew-en-GB", $env:NOTES)
 
       - name: Upload to Google Play (${{ inputs.track }})
         if: ${{ !inputs.first_upload }}
@@ -148,8 +155,12 @@ jobs:
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
-          releaseFiles: ${{ env.BUNDLE }}
+          releaseFiles: fledge.app/android/app/build/outputs/bundle/release/app-release.aab
           releaseName: ${{ steps.version.outputs.versionCode }}
           tracks: ${{ inputs.track }}
           status: completed
           whatsNewDirectory: ${{ inputs.release_notes != '' && format('{0}/whatsnew', runner.temp) || '' }}
+
+      - name: Remove keystore
+        if: always()
+        run: Remove-Item -Force -ErrorAction SilentlyContinue "$env:RUNNER_TEMP\upload.jks"

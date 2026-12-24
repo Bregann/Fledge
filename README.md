@@ -85,7 +85,8 @@ The web container passes the app's requests on to the API, at its `API_BASE_URL`
 
 ### Android
 
-**Release Android** on the Actions tab (Run workflow) builds a signed app bundle and uploads it to the Google Play track you pick.
+**Release Android** on the Actions tab (Run workflow) builds a signed app bundle on a self-hosted Windows runner with
+the Android SDK, and uploads it to the Google Play track you pick.
 Moving it on to production is done in Play Console.
 
 The Android app has the API's address baked in, from the `API_BASE_URL` repository variable (Settings, then Secrets and variables, then
