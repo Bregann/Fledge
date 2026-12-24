@@ -74,6 +74,13 @@ they were added needs making again.
 The reserves fill in a few seconds after the API starts, from OpenStreetMap's Overpass server. It refuses some networks: point
 the `OverpassUrl` setting at another Overpass server if yours is one.
 
+## Deploy it
+
+Pushing to `main` builds both images on GitHub's runners and publishes them as `ghcr.io/bregann/fledgeapi:latest` and
+`ghcr.io/bregann/fledgeweb:latest` (the Actions tab also has a Run workflow button). The web image has the API's address baked in, from
+the `API_URL` repository variable (Settings, then Secrets and variables, then Actions, then Variables). For your own copy, build the
+images yourself as [docker-compose.example.yml](docker-compose.example.yml) shows.
+
 ## Accounts
 
 Anyone who can reach your server can make an account. To stop that, add an `AllowSignUps` row set to `false` to the
