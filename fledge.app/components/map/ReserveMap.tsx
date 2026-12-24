@@ -41,22 +41,31 @@ export default function ReserveMap({ reserves, progress, selectedId, boundary, p
       {position && (
         <MapMarker id="position" position={position} anchorY={POSITION_DOT_SIZE / 2}><PositionDot /></MapMarker>
       )}
-      {shown?.clusters.map((cluster) => (
-        <MapMarker key={`cluster-${cluster.id}`} id={`cluster-${cluster.id}`} position={[cluster.longitude, cluster.latitude]} anchorY={CLUSTER_SIZE / 2}>
-          <ClusterPin count={cluster.count} onPress={() => onFocusChange({ center: [cluster.longitude, cluster.latitude], zoom: cluster.expansionZoom + 0.2 })} />
-        </MapMarker>
-      ))}
-      {pins.map((reserve) => (
-        <MapMarker
-          key={reserve.id}
-          id={`reserve-${reserve.id}`}
-          position={[reserve.longitude, reserve.latitude]}
-          anchorY={PIN_SIZE / 2}
-          raised={reserve.id === selectedId}
-        >
-          <ReservePin name={reserve.name} selected={reserve.id === selectedId} progress={progress.get(reserve.id)} onPress={() => onSelect(reserve)} />
-        </MapMarker>
-      ))}
+      {shown?.clusters.map((cluster) => {
+        const zoomIn = () => onFocusChange({ center: [cluster.longitude, cluster.latitude], zoom: cluster.expansionZoom + 0.2 })
+
+        return (
+          <MapMarker key={`cluster-${cluster.id}`} id={`cluster-${cluster.id}`} position={[cluster.longitude, cluster.latitude]} anchorY={CLUSTER_SIZE / 2} onPress={zoomIn}>
+            <ClusterPin count={cluster.count} onPress={zoomIn} />
+          </MapMarker>
+        )
+      })}
+      {pins.map((reserve) => {
+        const select = () => onSelect(reserve)
+
+        return (
+          <MapMarker
+            key={reserve.id}
+            id={`reserve-${reserve.id}`}
+            position={[reserve.longitude, reserve.latitude]}
+            anchorY={PIN_SIZE / 2}
+            raised={reserve.id === selectedId}
+            onPress={select}
+          >
+            <ReservePin name={reserve.name} selected={reserve.id === selectedId} progress={progress.get(reserve.id)} onPress={select} />
+          </MapMarker>
+        )
+      })}
     </MapCanvas>
   )
 }

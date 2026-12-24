@@ -9,6 +9,11 @@ export interface MapMarkerProps {
   anchorY: number
   /** Drawn over the others */
   raised?: boolean
+  /**
+   * The same as what's inside does when it's pressed. Android's map keeps touches to itself, so a Pressable on a marker never gets
+   * them there (only a screen reader's), and the map passes the press on through this instead. Browsers don't need it
+   */
+  onPress?: () => void
   children: ReactElement
 }
 

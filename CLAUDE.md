@@ -131,7 +131,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   the `buster` when a kept answer's shape changes. Show an error only when there's no data: old data is still useful.
 - **Pages aren't split up** (`asyncRoutes` is off), because a page that hasn't loaded yet can't be opened with no signal.
 - **The map** is MapLibre: `components/map/MapCanvas` and `MapMarker` each have a `.web.tsx`, a `.native.tsx` and a `.d.ts` with the
-  shared props. Everything above them is the same on both. Its colours are in `theme.ts` and its layers in `helpers/ui/mapStyle.ts`.
+  shared props. Everything above them is the same on both. A marker that can be pressed needs `onPress` on the `MapMarker` as well as
+  on what's inside it: Android's map keeps touches from the inside. Its colours are in `theme.ts` and its layers in `helpers/ui/mapStyle.ts`.
 - **Bird photos** ship with the app: `assets/birds/<code>.webp` and its credit in `constants/birdPhotos.ts`. CC0 or CC BY only, and the
   credit shows wherever the photo is large.
 - **Their own photos** are shown with `OwnImage`, which tries again when the signal's back. They replace the app's photo on cards, but never
