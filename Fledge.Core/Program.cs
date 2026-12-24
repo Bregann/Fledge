@@ -75,7 +75,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
 builder.Services.AddCors();
 
 #if DEBUG
-var postgresContainer = new PostgreSqlBuilder("postgis/postgis:16-3.4")
+var postgresContainer = new PostgreSqlBuilder("postgis/postgis:17-3.6")
     .WithDatabase("fledgecontainer")
     .WithUsername("testuser")
     .WithPassword("testpass")
