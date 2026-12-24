@@ -183,15 +183,6 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
     color: eventColours.background,
   },
 
-  // Bird photos
-  photoRing: {
-    borderColor: theme.colours.seen,
-  },
-  photoRingImage: {
-    flex: 1,
-    overflow: 'hidden',
-  },
-
   // Progress ring
   progressRing: {
     alignItems: 'center',

@@ -1,5 +1,5 @@
-// Metro turns an imported photo into an asset id
-declare module '*.jpg' {
+// Metro turns an imported picture into an asset id
+declare module '*.png' {
   const source: number
   export default source
 }

@@ -229,4 +229,3 @@ it. Fledge isn't connected with or endorsed by the BirdNET project. The model ru
 
 - Birds: photos shared on [iNaturalist](https://www.inaturalist.org) under CC0 and CC BY 4.0, cropped. The photographers are named beside each
   photo in the app, on its Credits page and in [birdPhotos.ts](fledge.app/constants/birdPhotos.ts).
-- Kingfisher on the sign-in page: [SteveM4560](https://www.inaturalist.org/photos/182911525), CC BY 4.0, cropped.
