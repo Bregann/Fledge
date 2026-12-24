@@ -1,17 +1,20 @@
 import { IconName } from '@/components/common/Icon'
 
-export type NavDestination = 'map' | 'trip' | 'collection'
+export type NavDestination = 'map' | 'trip' | 'identify' | 'listen' | 'collection'
 
-export const navDestinations: { id: NavDestination, label: string, icon: IconName, path: '/' | '/trip' | '/collection' }[] = [
+export const navDestinations: { id: NavDestination, label: string, icon: IconName, path: '/' | '/trip' | '/identify' | '/listen' | '/collection' }[] = [
   { id: 'map', label: 'Map', icon: 'map', path: '/' },
   { id: 'trip', label: 'Trip', icon: 'trip', path: '/trip' },
+  { id: 'identify', label: 'Identify', icon: 'bird', path: '/identify' },
+  { id: 'listen', label: 'Listen', icon: 'sound', path: '/listen' },
   { id: 'collection', label: 'Collection', icon: 'collection', path: '/collection' },
 ]
 
-/** The pages that belong to a tab without being on it: reserves and their birds are found on the map, and trips have the rest */
+/** The pages that belong to a tab without being on it: reserves and their birds are found on the map, and photos and comparing are for identifying */
 const pagesOf: Partial<Record<NavDestination, RegExp>> = {
   map: /^\/(reserve|bird)\//,
-  trip: /^\/(identify|compare|found|listen|photo\/which)$/,
+  trip: /^\/found$/,
+  identify: /^\/(compare|photo\/which)$/,
   collection: /^\/set\//,
 }
 

@@ -45,6 +45,8 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
   let loading: Promise<void> | null = null
   /** The microphone's being asked for, which can put a question on the screen */
   let isAsking = false
+  /** It would have started by itself, but they were somewhere else */
+  let isWaiting = false
   const away = new Set<Away>()
   let usual: ReadonlySet<string> = new Set()
   // Goes up each time it starts or stops, so anything still being waited for knows it's too late
@@ -112,6 +114,7 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       return
     }
 
+    isWaiting = false
     turn += 1
     const thisTurn = turn
     set({ status: 'starting' })
@@ -160,6 +163,7 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
     if (away.size === 0) {
       await start()
     } else {
+      isWaiting = true
       set({ status: 'paused' })
     }
   }
@@ -216,10 +220,15 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       }
     },
     start,
-    /** Pauses when they go. A download carries on, but doesn't start listening unless they're back */
+    /** Pauses when they go. If it became ready while they were away, it starts when they're back */
     setAway: (where: Away, isAway: boolean) => {
       if (!isAway) {
         away.delete(where)
+
+        if (isWaiting && away.size === 0) {
+          void start()
+        }
+
         return
       }
 
@@ -240,6 +249,7 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       }
     },
     close: () => {
+      isWaiting = false
       stop('paused')
       engine?.close()
       engine = null

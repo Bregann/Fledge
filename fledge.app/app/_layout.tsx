@@ -103,8 +103,8 @@ function RootNavigator() {
             <Stack.Screen name="(stack)/reserve/edit" options={{ title: 'Edit reserve' }} />
             <Stack.Screen name="(stack)/bird/[code]" options={{ title: 'Bird' }} />
             <Stack.Screen name="(stack)/trip/[id]" options={{ title: 'Trip' }} />
-            <Stack.Screen name="(stack)/identify" options={{ title: 'What did you see?' }} />
-            <Stack.Screen name="(stack)/listen" options={{ title: 'Listen' }} />
+            <Stack.Screen name="(stack)/identify/[reserve]" options={{ title: 'What did you see?' }} />
+            <Stack.Screen name="(stack)/listen/[reserve]" options={{ title: 'Listen' }} />
             <Stack.Screen name="(stack)/compare" options={{ title: 'Compare birds' }} />
             <Stack.Screen name="(stack)/found" options={{ title: 'New bird' }} />
             <Stack.Screen name="(stack)/set/[code]" options={{ title: 'Seasonal set' }} />

@@ -6,7 +6,7 @@ import MatchList from './MatchList'
 
 const meta = {
   component: MatchList,
-  args: { matches: storyBirds.slice(0, 7), where: 'at Fairburn Ings in December', found: storyFound, onClear: fn(), onSelect: fn() },
+  args: { matches: storyBirds.slice(0, 7), where: 'at Fairburn Ings in December', isRanked: true, found: storyFound, onClear: fn(), onSelect: fn() },
 } satisfies Meta<typeof MatchList>
 
 export default meta
@@ -43,6 +43,14 @@ export const NoAnswersYet: Story = {
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('heading', { name: '7 birds to start with' })).toBeVisible()
     await expect(canvas.queryByRole('button', { name: 'Clear answers' })).toBeNull()
+  },
+}
+
+/** With no reserve, there's no telling which are likely */
+export const AnywhereInTheUk: Story = {
+  args: { where: 'in the UK', isRanked: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Found in the UK')).toBeVisible()
   },
 }
 

@@ -2,8 +2,8 @@ import { createMicrophone, createSoundEngine } from '@/helpers/sounds'
 import { createListener } from '@/helpers/sounds/listener'
 import { SoundModelDto } from '@/interfaces/api/sounds/SoundModelDto'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
-import { useFocusEffect } from 'expo-router'
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { useIsFocused } from 'expo-router'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { AppState } from 'react-native'
 
 const AWAKE_TAG = 'listening'
@@ -12,9 +12,14 @@ const AWAKE_TAG = 'listening'
 export function useListening(model: SoundModelDto | undefined, usual: ReadonlySet<string>) {
   const [listener] = useState(() => createListener(createSoundEngine, createMicrophone))
   const state = useSyncExternalStore(listener.subscribe, listener.getState)
+  const isOnThisPage = useIsFocused()
   const isListening = state.status === 'listening'
 
   useEffect(() => listener.setUsual(usual), [listener, usual])
+
+  // Nobody expects a microphone to be on behind another page or another app. This has to come before opening it: a tab can start again
+  // while it's behind another one
+  useEffect(() => listener.setAway('onAnotherPage', !isOnThisPage), [listener, isOnThisPage])
 
   useEffect(() => {
     if (model !== undefined) {
@@ -23,12 +28,6 @@ export function useListening(model: SoundModelDto | undefined, usual: ReadonlySe
 
     return listener.close
   }, [listener, model])
-
-  // Nobody expects a microphone to be on behind another page or another app
-  useFocusEffect(useCallback(() => {
-    listener.setAway('onAnotherPage', false)
-    return () => listener.setAway('onAnotherPage', true)
-  }, [listener]))
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (appState) => listener.setAway('outOfFledge', appState !== 'active'))

@@ -15,8 +15,8 @@ import { setCount, tickHeard } from '@/helpers/trips/tripChanges'
 import { listLikelyBirds } from '@/helpers/ui/likelihoodHelper'
 import { currentMonth } from '@/helpers/ui/monthHelper'
 import { useListening } from '@/hooks/sounds/useListening'
+import { useFoundAt } from '@/hooks/trips/useFoundAt'
 import { useIdentifying } from '@/hooks/trips/useIdentifying'
-import { useReserveVisit } from '@/hooks/trips/useReserveVisit'
 import { useNames } from '@/hooks/ui/useNames'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { makeSoundStyles } from '@/styles/soundStyles'
@@ -34,17 +34,35 @@ const problems: Partial<Record<ListeningStatus, { title: string, message: string
   failed: { title: 'Listening stopped working', message: 'This device may be short of memory. Close some other apps and try again.' },
 }
 
+/** As a tab it's for the trip that's open, or anywhere in the UK. Opened for a reserve, its address says which */
 export default function ListenScreen() {
-  const { reserve, trip: tripId } = useLocalSearchParams<{ reserve: string, trip?: string }>()
+  const { reserve, trip } = useLocalSearchParams<{ reserve?: string, trip?: string }>()
+  const { openTrip } = useTrips()
+
+  if (reserve !== undefined) {
+    return <Listen kind="stack" reserve={reserve} tripId={trip} />
+  }
+
+  // Starts again for another trip, as what it's heard belongs to the last one
+  return <Listen key={openTrip?.id} kind="tab" reserve={openTrip?.reserveId.toString()} tripId={openTrip?.id} />
+}
+
+interface ListenProps {
+  kind: 'tab' | 'stack'
+  reserve?: string
+  tripId?: string
+}
+
+function Listen({ kind, reserve, tripId }: ListenProps) {
   const styles = useThemedStyles(makeSoundStyles)
   const router = useRouter()
   const { trips, photos, changeOpenTrip } = useTrips()
   const { reserveName } = useNames()
   const { trip, backToTrip } = useIdentifying(tripId, undefined)
-  const reserveId = Number(reserve)
-  const { found } = useReserveVisit(reserveId)
+  const reserveId = reserve === undefined ? undefined : Number(reserve)
+  const found = useFoundAt(reserveId)
   const { data: birds } = useQuery(birdsQuery())
-  const { data: reserveBirds } = useQuery(reserveBirdsQuery(reserveId))
+  const { data: reserveBirds } = useQuery({ ...reserveBirdsQuery(reserveId ?? 0), enabled: reserveId !== undefined })
   const { data: model, error, refetch } = useQuery(soundModelQuery())
   const [added, setAdded] = useState<ReadonlySet<string>>(new Set())
 
@@ -62,21 +80,16 @@ export default function ListenScreen() {
     setAdded((current) => new Set(isAdded ? [...current].filter((existing) => existing !== code) : [...current, code]))
   }
 
-  const finish = () => {
-    if (trip) {
-      backToTrip()
-    } else if (router.canGoBack()) {
-      router.back()
-    } else {
-      router.replace('/')
-    }
-  }
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'))
+  // With no trip, the tab has nowhere to go back to
+  const leave = kind === 'stack' ? goBack : undefined
+  const finish = trip ? backToTrip : leave
 
   return (
     <Page
       title={titles[status] ?? 'Listen'}
-      subtitle={`At ${reserveName(reserveId)}`}
-      kind="stack"
+      subtitle={reserveId === undefined ? 'Start a trip to keep what you hear' : `At ${reserveName(reserveId)}`}
+      kind={kind}
       action={hasStarted ? <Text style={styles.timer} role="timer" aria-label={`Listened for ${formatListened(seconds)}`}>{formatListened(seconds)}</Text> : undefined}
     >
       {!model && (error ? <StateView kind="error" title="You can't listen yet" message={queryErrorMessage(error)} onRetry={refetch} /> : <StateView kind="loading" />)}
@@ -94,7 +107,7 @@ export default function ListenScreen() {
           onToggle={toggle}
         />
       )}
-      {hasStarted && problem && <Button label="Done" onPress={finish} />}
+      {hasStarted && problem && finish && <Button label="Done" onPress={finish} />}
     </Page>
   )
 }

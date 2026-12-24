@@ -117,7 +117,7 @@ function OpenTrip({ trip }: OpenTripProps) {
       action={<Button label={isFinished ? 'Done' : 'Finish'} variant="primary" onPress={close} />}
     >
       <SendStatus waitingCount={waitingCount} isCutOff={isCutOff} problem={problem} />
-      <IdentifyBanner onPress={() => router.push({ pathname: '/identify', params: { reserve: trip.reserveId, trip: trip.id } })} />
+      <IdentifyBanner onPress={() => router.push({ pathname: '/identify/[reserve]', params: { reserve: trip.reserveId, trip: trip.id } })} />
       <Button label="Add a photo" icon="camera" onPress={() => router.push({ pathname: '/photo/new', params: { trip: trip.id } })} />
       <TripBirdList
         sightings={trip.sightings}

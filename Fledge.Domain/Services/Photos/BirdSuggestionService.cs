@@ -64,7 +64,7 @@ namespace Fledge.Domain.Services.Photos
                 return Result<SuggestBirdsDto>.NotFoundFail("This server hasn't been set up to look at photos yet");
             }
 
-            if (!await context.Reserves.AnyAsync(reserve => reserve.Id == request.ReserveId))
+            if (request.ReserveId is { } reserveId && !await context.Reserves.AnyAsync(reserve => reserve.Id == reserveId))
             {
                 return Result<SuggestBirdsDto>.NotFoundFail("That reserve doesn't exist");
             }
@@ -89,7 +89,7 @@ namespace Fledge.Domain.Services.Photos
         }
 
         /// <summary>Names by code: the birds reported there that month, the likeliest first, or every bird if there aren't any</summary>
-        private async Task<List<KeyValuePair<string, string>>> GetShortlist(int reserveId, int month)
+        private async Task<List<KeyValuePair<string, string>>> GetShortlist(int? reserveId, int month)
         {
             var birds = await context.ReserveSpecies
                 .Where(bird => bird.ReserveId == reserveId)

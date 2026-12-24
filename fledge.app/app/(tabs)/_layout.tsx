@@ -4,7 +4,7 @@ import { Tabs, useIsFocused } from 'expo-router'
 import { ReactNode } from 'react'
 
 /**
- * Map, Trip and Collection keep their own state while you switch between them. The visible navigation (desktop rail or
+ * Map, Trip, Identify, Listen and Collection keep their own state while you switch between them. The visible navigation (desktop rail or
  * phone tab bar) is drawn by AppShell, because it also shows on pages opened from these, so the navigator's own tab bar
  * is hidden.
  */
@@ -19,6 +19,8 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Map' }} />
       <Tabs.Screen name="trip" options={{ title: 'Trip' }} />
+      <Tabs.Screen name="identify" options={{ title: 'What did you see?' }} />
+      <Tabs.Screen name="listen" options={{ title: 'Listen' }} />
       <Tabs.Screen name="collection" options={{ title: 'Collection' }} />
     </Tabs>
   )

@@ -27,7 +27,7 @@ const WHERE_IT_GOES = "To get suggestions, Fledge sends the photo to Claude, mad
 const PHOTO_HEIGHT = 300
 
 export default function WhichBirdScreen() {
-  const { reserve, trip: tripId, unsure: unsureId } = useLocalSearchParams<{ reserve: string, trip?: string, unsure?: string }>()
+  const { reserve, trip: tripId, unsure: unsureId } = useLocalSearchParams<{ reserve?: string, trip?: string, unsure?: string }>()
   const styles = useThemedStyles(makePhotoStyles)
   const { theme } = useTheme()
   const router = useRouter()
@@ -36,7 +36,7 @@ export default function WhichBirdScreen() {
   const [uri, setUri] = useState<string | null>(null)
   const [chosen, setChosen] = useState<string | null>(null)
   const [isBusy, setIsBusy] = useState(false)
-  const reserveId = Number(reserve)
+  const reserveId = reserve === undefined ? undefined : Number(reserve)
   const month = trip ? new Date(trip.startedAt).getMonth() : currentMonth()
 
   const { data, error, mutate, reset } = useMutation({
@@ -79,7 +79,8 @@ export default function WhichBirdScreen() {
     await pick(code, uri)
   }
 
-  const answerQuestions = () => router.dismissTo({ pathname: '/identify', params: { reserve, trip: tripId, unsure: unsureId } })
+  // It's only opened from the questions
+  const answerQuestions = () => (router.canGoBack() ? router.back() : router.replace('/identify'))
 
   if (uri === null) {
     return (
@@ -96,7 +97,7 @@ export default function WhichBirdScreen() {
   return (
     <Page
       title={hasSuggestions ? 'Which looks right?' : 'Which bird is this?'}
-      subtitle={hasSuggestions ? `Checked against ${data?.birdCount} birds at ${reserveName(reserveId)}` : undefined}
+      subtitle={hasSuggestions ? `Checked against ${data?.birdCount} birds ${reserveId === undefined ? 'in the UK' : `at ${reserveName(reserveId)}`}` : undefined}
       kind="stack"
     >
       <PhotoFrame uri={uri} label="The photo you chose" tallest={PHOTO_HEIGHT} />

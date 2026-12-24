@@ -143,7 +143,7 @@ describe('createListener', () => {
     expect(listener.getState().status).toBe('starting')
   })
 
-  it('does not start listening if they leave while the model is downloading', async () => {
+  it('waits until they are back if they leave while the model is downloading', async () => {
     let finish = () => {}
     const { listener, microphone } = setUp({
       isDownloaded: async () => false,
@@ -161,8 +161,23 @@ describe('createListener', () => {
     expect(microphone.start).not.toHaveBeenCalled()
 
     listener.setAway('outOfFledge', false)
-    await listener.start()
-    expect(listener.getState().status).toBe('listening')
+    await vi.waitFor(() => expect(listener.getState().status).toBe('listening'))
+    expect(microphone.start).toHaveBeenCalledOnce()
+  })
+
+  it('waits for them when it is opened behind another page, and stays paused once it has listened', async () => {
+    const { listener, microphone } = setUp({})
+    listener.setAway('onAnotherPage', true)
+    await listener.open(model)
+    expect(microphone.start).not.toHaveBeenCalled()
+
+    listener.setAway('onAnotherPage', false)
+    await vi.waitFor(() => expect(listener.getState().status).toBe('listening'))
+
+    listener.setAway('onAnotherPage', true)
+    listener.setAway('onAnotherPage', false)
+    expect(listener.getState().status).toBe('paused')
+    expect(microphone.start).toHaveBeenCalledOnce()
   })
 
   it('starts after a download if they came back in time', async () => {

@@ -38,7 +38,7 @@ Fledge.sln
     ├── hooks/game | sounds | trips | ui
     ├── interfaces/api/<feature>/   mirror the API's DTOs
     ├── modules/sound-model/     Fledge's own native module, in Kotlin: runs the listening model on Android
-    ├── public/listen/           the same for browsers, plus the microphone. Plain JavaScript, because Metro doesn't bundle it
+    ├── public/sound-engine/     the same for browsers, plus the microphone. Plain JavaScript, because Metro doesn't bundle it
     └── styles/<feature>Styles.ts   StyleSheet factories
 ```
 
@@ -122,6 +122,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
 - **`found` is the only full-blue page.** Its colours are `eventColours`, and `AppShell` takes a phone's tabs away for it.
 - **Working out a bird** is `identify`, `compare` and the bird's page, joined by `useIdentifying`. They take the trip it's for, and the
   unsure sighting if they're going back to one, as route params. With no trip they only look things up.
+- **Identify and Listen are tabs** that follow the open trip, or cover the whole UK without one. `/identify/[reserve]` and
+  `/listen/[reserve]` are the same pages for one reserve or an earlier trip.
 - **Listening** (`helpers/sounds`): `listener` joins the microphone to the model, and the rest are plain functions: `resampler`,
   `soundWindows`, `soundPicture` and `heardHelper`, which has the rules for believing a bird was heard. The model and the microphone
   each have a native and a web version. Sound never leaves the device and is never written down.

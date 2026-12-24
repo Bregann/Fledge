@@ -1,7 +1,7 @@
 import { ReactNode } from 'react'
 import Svg, { Circle, Path } from 'react-native-svg'
 
-export type IconName = 'map' | 'trip' | 'collection' | 'person' | 'chevronLeft' | 'chevronRight' | 'signOut' | 'search' | 'locate' | 'close' | 'external' | 'plus' | 'minus' | 'check' | 'sound' | 'camera'
+export type IconName = 'map' | 'trip' | 'collection' | 'person' | 'chevronLeft' | 'chevronRight' | 'signOut' | 'search' | 'locate' | 'close' | 'external' | 'plus' | 'minus' | 'check' | 'sound' | 'camera' | 'bird'
 
 interface IconProps {
   name: IconName
@@ -29,6 +29,7 @@ const shapes: Record<IconName, ReactNode> = {
   check: <Path d="m5 12.5 4.5 4.5L19 7.5" />,
   sound: <Path d="M5 10v4M10 6v12M15 3.5v17M20 9v6" />,
   camera: <><Path d="M4 8.5a1 1 0 0 1 1-1h2.5L9 5h6l1.5 2.5H19a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><Circle cx={12} cy={13} r={3.3} /></>,
+  bird: <><Path d="M3 20.5 8.5 14V9.5a5 5 0 0 1 9.5-2l3 1.5-2.5 1.2V12a7 7 0 0 1-7 7H4.3M8.5 14c2.5 0 4.5-1 5.5-3" /><Circle cx={14.3} cy={8} r={0.6} /></>,
   signOut: <Path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9" />,
 }
 

@@ -16,7 +16,7 @@ export const Default: Story = {
   },
 }
 
-/** For an earlier trip */
+/** For an earlier trip, or on the tab, where listening has its own */
 export const NoListening: Story = {
   args: { onListen: undefined },
   play: async ({ canvas }) => {

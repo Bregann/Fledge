@@ -8,11 +8,13 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 interface MatchListProps {
-  /** The likeliest first */
+  /** The likeliest first, if that's known */
   matches: NamedBird[]
   /** e.g. "at Minsmere in December" */
   where: string
-  /** What's been found at the reserve */
+  /** Whether it's known which are the likeliest there */
+  isRanked: boolean
+  /** What's been found at the reserve, or anywhere if there isn't one */
   found: FoundBirds
   /** Left out when there's nothing to clear */
   onClear?: () => void
@@ -22,7 +24,7 @@ interface MatchListProps {
 const SHORT_LIST = 5
 
 /** The birds that fit what they noticed */
-export default function MatchList({ matches, where, found, onClear, onSelect }: MatchListProps) {
+export default function MatchList({ matches, where, isRanked, found, onClear, onSelect }: MatchListProps) {
   const styles = useThemedStyles(makeIdentifyStyles)
   const [showAll, setShowAll] = useState(false)
   const verb = matches.length === 1 ? 'fits' : 'fit'
@@ -40,7 +42,7 @@ export default function MatchList({ matches, where, found, onClear, onSelect }: 
           )}
         </View>
         <Text style={styles.hint}>
-          {matches.length === 0 ? `No bird usually found ${where} fits all of that. Try taking back the answer you're least sure of.` : `Found ${where}, the likeliest first`}
+          {matches.length === 0 ? `No bird usually found ${where} fits all of that. Try taking back the answer you're least sure of.` : `Found ${where}${isRanked ? ', the likeliest first' : ''}`}
         </Text>
       </View>
       {matches.length > 0 && (

@@ -29,7 +29,7 @@ export const createMicrophone = (): Microphone => {
       }
 
       context = new AudioContext()
-      await context.audioWorklet.addModule('/listen/microphone.js')
+      await context.audioWorklet.addModule('/sound-engine/microphone.js')
       const listener = new AudioWorkletNode(context, 'microphone', { numberOfOutputs: 0 })
       const { sampleRate } = context
       listener.port.onmessage = ({ data }: MessageEvent<Float32Array>) => onSound(data, sampleRate)
