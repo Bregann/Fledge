@@ -28,4 +28,12 @@ export const Paused: Story = {
   },
 }
 
+/** On the tab with no trip open */
+export const NowhereToGoBackTo: Story = {
+  args: { onDone: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button', { name: 'Done' })).toBeNull()
+  },
+}
+
 export const DarkPhone: Story = { globals: { theme: 'dark', viewport: { value: 'phone' } } }

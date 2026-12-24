@@ -77,6 +77,16 @@ namespace Fledge.Tests.Services.Photos
         }
 
         [Test]
+        public async Task SuggestBirds_NoReserve_AsksAboutEveryBird()
+        {
+            SetAnswer(NoSuggestions);
+
+            var result = await Send(new SuggestBirdsRequest { Month = December });
+
+            Assert.That(result.Value.BirdCount, Is.EqualTo(5));
+        }
+
+        [Test]
         public async Task SuggestBirds_Photo_IsSentWithoutItsDetails()
         {
             SetAnswer(NoSuggestions);
@@ -155,8 +165,12 @@ namespace Fledge.Tests.Services.Photos
 
         private Task<Result<SuggestBirdsDto>> SuggestBirds(int? reserveId = null, byte[]? photo = null)
         {
+            return Send(new SuggestBirdsRequest { ReserveId = reserveId ?? _reserve.Id, Month = December }, photo);
+        }
+
+        private Task<Result<SuggestBirdsDto>> Send(SuggestBirdsRequest request, byte[]? photo = null)
+        {
             var service = new BirdSuggestionService(DbContext, new PhotoResizeHelper(), _claudeClient.Object);
-            var request = new SuggestBirdsRequest { ReserveId = reserveId ?? _reserve.Id, Month = December };
             return service.SuggestBirds(request, new MemoryStream(photo ?? PhotoTestData.CreateJpeg()));
         }
 

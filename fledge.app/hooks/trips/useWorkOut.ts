@@ -16,7 +16,7 @@ export function useWorkOut(trip: TripDto | undefined): (_unsure: UnsureSightingD
     if (candidates.length === 2) {
       router.push({ pathname: '/compare', params: { ...params, first: candidates[0], second: candidates[1] } })
     } else {
-      router.push({ pathname: '/identify', params })
+      router.push({ pathname: '/identify/[reserve]', params })
     }
   }
 }

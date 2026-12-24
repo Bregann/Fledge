@@ -5,6 +5,8 @@ describe('activeDestination', () => {
   it.each([
     ['/', 'map'],
     ['/trip', 'trip'],
+    ['/identify', 'identify'],
+    ['/listen', 'listen'],
     ['/collection', 'collection'],
     ['/reserve/12', 'map'],
     ['/bird/robin', 'map'],
@@ -15,11 +17,11 @@ describe('activeDestination', () => {
     expect(activeDestination(pathname)).toBe(expected)
   })
 
-  it('is the trip while working out a bird', () => {
-    expect(activeDestination('/identify')).toBe('trip')
-    expect(activeDestination('/compare')).toBe('trip')
-    expect(activeDestination('/listen')).toBe('trip')
-    expect(activeDestination('/photo/which')).toBe('trip')
+  it('keeps to identifying and listening on the pages opened from them', () => {
+    expect(activeDestination('/identify/12')).toBe('identify')
+    expect(activeDestination('/compare')).toBe('identify')
+    expect(activeDestination('/photo/which')).toBe('identify')
+    expect(activeDestination('/listen/12')).toBe('listen')
   })
 })
 

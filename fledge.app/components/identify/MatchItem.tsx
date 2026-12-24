@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native'
 
 interface MatchItemProps {
   bird: NamedBird
-  /** They haven't found it at this reserve */
+  /** They haven't found it at this reserve, or anywhere if there isn't one */
   isNew: boolean
   onPress: () => void
 }

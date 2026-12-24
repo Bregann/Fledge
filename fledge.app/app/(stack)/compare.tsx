@@ -50,7 +50,7 @@ export default function CompareScreen() {
             {[first, second].map((code) => <Button key={code} label={birdName(code)} variant="primary" size="large" onPress={() => pick(code)} style={styles.pairButton} />)}
           </View>
           <Button label={unsure ? 'Still not sure, keep it for later' : 'Not sure, save it for later'} onPress={() => saveForLater(unsure ?? nothingNoticed, [first, second])} />
-          {unsure && <Button label="It was something else" onPress={() => router.push({ pathname: '/identify', params: { reserve: reserve ?? trip.reserveId, trip: trip.id, unsure: unsure.id } })} />}
+          {unsure && <Button label="It was something else" onPress={() => router.push({ pathname: '/identify/[reserve]', params: { reserve: reserve ?? trip.reserveId, trip: trip.id, unsure: unsure.id } })} />}
         </>
       )}
     </Page>

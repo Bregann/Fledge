@@ -29,7 +29,7 @@ server {
     }
 
     # What listening runs on. Kept for a day, so it can be opened again on a reserve with no signal
-    location /listen/ {
+    location /sound-engine/ {
         add_header Cache-Control "public, max-age=86400";
         try_files $uri =404;
     }

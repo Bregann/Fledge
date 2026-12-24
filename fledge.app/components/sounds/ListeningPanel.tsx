@@ -12,7 +12,8 @@ interface ListeningPanelProps {
   isPaused: boolean
   onPause: () => void
   onCarryOn: () => void
-  onDone: () => void
+  /** Without this there's no button for it */
+  onDone?: () => void
 }
 
 /** What the microphone's hearing, and its controls */
@@ -24,7 +25,7 @@ export default function ListeningPanel({ slices, calls, isPaused, onPause, onCar
       <SoundPicture slices={slices} calls={calls} />
       <View style={styles.controls}>
         <Button label={isPaused ? 'Carry on' : 'Pause'} size="large" onPress={isPaused ? onCarryOn : onPause} style={styles.control} />
-        <Button label="Done" variant="primary" size="large" onPress={onDone} style={styles.control} />
+        {onDone && <Button label="Done" variant="primary" size="large" onPress={onDone} style={styles.control} />}
       </View>
     </View>
   )

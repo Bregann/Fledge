@@ -14,9 +14,9 @@ interface Request {
   onProgress?: (_share: number) => void
 }
 
-/** Talks to public/listen/worker.js, which does the work */
+/** Talks to public/sound-engine/worker.js, which does the work */
 export const createSoundEngine = (): SoundEngine => {
-  const worker = new Worker('/listen/worker.js', { type: 'module' })
+  const worker = new Worker('/sound-engine/worker.js', { type: 'module' })
   const waiting = new Map<number, Request>()
   let lastId = 0
 

@@ -25,10 +25,14 @@ export const photoApi = {
     throwIfFailed(response, "That photo couldn't be saved")
     return response.data
   },
-  /** Which birds a photo could be of, out of those usually at a reserve in a month (0 is January). The photo isn't kept */
-  suggestBirds: async (reserveId: number, month: number, file: Blob): Promise<SuggestBirdsDto> => {
+  /** Which birds a photo could be of, out of those usually at a reserve in a month (0 is January), or all of them with no reserve. The photo isn't kept */
+  suggestBirds: async (reserveId: number | undefined, month: number, file: Blob): Promise<SuggestBirdsDto> => {
     const form = new FormData()
-    form.append('reserveId', String(reserveId))
+
+    if (reserveId !== undefined) {
+      form.append('reserveId', String(reserveId))
+    }
+
     form.append('month', String(month + 1))
     form.append('file', file)
 

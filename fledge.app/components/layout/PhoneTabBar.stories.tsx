@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native-web-vite'
+import { View } from 'react-native'
 import { expect, fn } from 'storybook/test'
 import PhoneTabBar from './PhoneTabBar'
 
@@ -16,6 +17,19 @@ export const Map: Story = {
     await expect(canvas.getByRole('tab', { name: 'Map' })).toHaveAttribute('aria-selected', 'true')
     await userEvent.click(canvas.getByRole('tab', { name: 'Collection' }))
     await expect(args.onNavigate).toHaveBeenCalledWith('collection')
+  },
+}
+
+export const Identify: Story = { args: { active: 'identify' } }
+
+/** The narrowest phones, where every label still has to fit */
+export const Narrow: Story = {
+  args: { active: 'collection' },
+  decorators: [(Story) => <View style={{ width: 320 }}><Story /></View>],
+  play: async ({ canvas }) => {
+    for (const tab of canvas.getAllByRole('tab')) {
+      await expect(tab.scrollWidth).toBeLessThanOrEqual(tab.clientWidth)
+    }
   },
 }
 

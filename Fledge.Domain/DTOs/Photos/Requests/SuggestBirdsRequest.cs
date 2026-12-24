@@ -4,8 +4,8 @@ namespace Fledge.Domain.DTOs.Photos.Requests
 {
     public class SuggestBirdsRequest
     {
-        [Required]
-        public required int ReserveId { get; set; }
+        /// <summary>Left out when they aren't at one, so it could be any bird</summary>
+        public int? ReserveId { get; set; }
 
         /// <summary>1 to 12, in the photo's own time zone</summary>
         [Required]

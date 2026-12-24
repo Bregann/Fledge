@@ -4,7 +4,7 @@ dist/
 web-build/
 expo-env.d.ts
 # Copied from onnxruntime-web by metro.config.js
-/public/listen/runtime*
+/public/sound-engine/runtime*
 # The generated native projects; modules/*/android is our own code and is tracked
 /android/
 /ios/
