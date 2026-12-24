@@ -1,5 +1,6 @@
 import LifeList from '@/components/collection/LifeList'
 import ReserveCollections from '@/components/collection/ReserveCollections'
+import StatsSummary from '@/components/collection/StatsSummary'
 import Button from '@/components/common/Button'
 import SegmentedControl from '@/components/common/SegmentedControl'
 import StateView from '@/components/common/StateView'
@@ -30,7 +31,7 @@ export default function CollectionScreen() {
   const router = useRouter()
   const { trips, photos, reserves, isComplete, error, retry, waitingCount, isCutOff, problem } = useTrips()
   const { birdName, reserveName } = useNames()
-  const [view, setView] = useState<'birds' | 'reserves' | 'sets' | 'photos'>('birds')
+  const [view, setView] = useState<'birds' | 'reserves' | 'sets' | 'photos' | 'stats'>('birds')
   const birds = useMemo(() => makeLifeList(trips, photos), [trips, photos])
   const { sets } = useCollected(undefined)
   const setProgress = useMemo(() => sets.map((set) => measureSet(set, trips, photos)), [sets, trips, photos])
@@ -64,12 +65,23 @@ export default function CollectionScreen() {
       {!isComplete && error && <StateView kind="error" title="Your earlier trips didn't load" message={queryErrorMessage(error)} onRetry={retry} />}
       <SegmentedControl
         label="Your collection by"
-        options={[{ value: 'birds', label: 'Birds' }, { value: 'reserves', label: 'Reserves' }, { value: 'sets', label: 'Sets' }, { value: 'photos', label: 'Photos' }]}
+        options={[{ value: 'birds', label: 'Birds' }, { value: 'reserves', label: 'Reserves' }, { value: 'sets', label: 'Sets' }, { value: 'photos', label: 'Photos' }, { value: 'stats', label: 'Stats' }]}
         value={view}
         onChange={setView}
       />
       {view === 'birds' && <LifeList birds={birds} birdName={birdName} reserveName={reserveName} onSelect={(bird) => router.push({ pathname: '/bird/[code]', params: { code: bird.code } })} />}
       {view === 'reserves' && <ReserveCollections collections={collections} reserveName={reserveName} onSelect={(id) => router.push({ pathname: '/reserve/[id]', params: { id } })} />}
+      {view === 'stats' && (
+        <StatsSummary
+          trips={trips}
+          photos={photos}
+          birdName={birdName}
+          reserveName={reserveName}
+          onOpenBird={(code) => router.push({ pathname: '/bird/[code]', params: { code } })}
+          onOpenTrip={(id) => router.push({ pathname: '/trip/[id]', params: { id } })}
+          onOpenReserve={(id) => router.push({ pathname: '/reserve/[id]', params: { id } })}
+        />
+      )}
       {view === 'sets' && (
         <>
           <SetList title="In season now" hint="Birds to find at one time of year, at any reserve" sets={setProgress.filter(({ set }) => isInSeason(set))} onSelect={openSet} />

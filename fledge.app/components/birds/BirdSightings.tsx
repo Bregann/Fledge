@@ -1,5 +1,7 @@
 import BirdSightingItem from '@/components/birds/BirdSightingItem'
 import Button from '@/components/common/Button'
+import { tallyBird } from '@/helpers/trips/statsHelper'
+import { formatNumber } from '@/helpers/ui/wordsHelper'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
 import { TripPhoto } from '@/interfaces/TripPhoto'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
@@ -23,11 +25,15 @@ const SHORT_LIST = 5
 export default function BirdSightings({ code, trips, photos, reserveName, onSelect }: BirdSightingsProps) {
   const styles = useThemedStyles(makeBirdStyles)
   const [showAll, setShowAll] = useState(false)
+  const { count, tripCount } = tallyBird(code, trips)
   const sightings = trips.flatMap((trip) => trip.sightings.filter((sighting) => sighting.code === code).map((sighting) => ({ trip, sighting })))
 
   return (
     <View style={styles.section}>
-      <Text style={styles.sectionTitle} role="heading" aria-level={2}>Your sightings</Text>
+      <View>
+        <Text style={styles.sectionTitle} role="heading" aria-level={2}>Your sightings</Text>
+        {tripCount > 1 && <Text style={styles.sectionHint}>{`${formatNumber(count)} counted, over ${tripCount} trips`}</Text>}
+      </View>
       {sightings.length === 0
         ? <Text style={styles.sectionHint}>You haven&apos;t found one yet.</Text>
         : (

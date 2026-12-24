@@ -1,3 +1,9 @@
+/** "1,240". Not with toLocaleString: Android's JavaScript engine can lack the locale */
+export const formatNumber = (value: number): string => String(value).replace(/\B(?=(\d{3})+$)/g, ',')
+
+/** "1 trip" or "12 trips" */
+export const countWords = (count: number, one: string, many = `${one}s`): string => `${formatNumber(count)} ${count === 1 ? one : many}`
+
 /** "a", "a and b" or "a, b and c" */
 export const listInWords = (words: string[], joiner: 'and' | 'or'): string => words.length < 2
   ? words.join('')

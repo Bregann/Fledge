@@ -128,7 +128,8 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
   `soundWindows`, `soundPicture` and `heardHelper`, which has the rules for believing a bird was heard. The model and the microphone
   each have a native and a web version. Sound never leaves the device and is never written down.
 - **Suggestions never choose.** Whether it's from a photo, a sound or their answers, they pick the bird.
-- **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too.
+- **Collections are worked out on the device** from the trips (`collectionHelper`), so they're right with no signal too. So are the
+  stats (`statsHelper`), where a count is what they logged: the same bird on two trips is two.
 - **Queries a trip needs are kept on the device** (`queryPersistence`). Add a key there only if it's useful on a reserve, and change
   the `buster` when a kept answer's shape changes. Show an error only when there's no data: old data is still useful.
 - **Pages aren't split up** (`asyncRoutes` is off), because a page that hasn't loaded yet can't be opened with no signal.

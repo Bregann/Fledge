@@ -160,6 +160,13 @@ export const makeCommonStyles = (theme: Theme) => StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Five don't fit a phone unless each is as wide as its label
+  segmentFitted: {
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
+    paddingHorizontal: 5,
+  },
   segmentSelected: {
     backgroundColor: theme.colours.segmentSelected,
   },
