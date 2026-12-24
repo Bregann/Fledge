@@ -20,15 +20,24 @@ namespace Fledge.Domain.Helpers.Reserves
             return CreateShape(osmGeometryHelper.GetCircle(longitude, latitude, radiusKm), null);
         }
 
-        public double[][][][] GetCoordinates(MultiPolygon boundary)
+        public MapBoundary GetCoordinates(MultiPolygon boundary)
         {
-            return [.. boundary.Geometries.Cast<Polygon>()
-                .Select(polygon => polygon.InteriorRings.Prepend(polygon.ExteriorRing).Select(GetPoints).ToArray())];
+            return [.. boundary.Geometries.Cast<Polygon>().Select(GetRings)];
         }
 
-        private static double[][] GetPoints(LineString ring)
+        private static MapRing[] GetRings(Polygon polygon)
         {
-            return [.. ring.Coordinates.Select(point => new[] { Math.Round(point.X, 6), Math.Round(point.Y, 6) })];
+            return [GetRing(polygon.ExteriorRing), .. polygon.InteriorRings.Select(GetRing)];
+        }
+
+        private static MapRing GetRing(LineString ring)
+        {
+            return [.. ring.Coordinates.Select(GetPoint)];
+        }
+
+        private static MapPoint GetPoint(Coordinate point)
+        {
+            return [Math.Round(point.X, 6), Math.Round(point.Y, 6)];
         }
 
         private ReserveShapeDto CreateShape(MultiPolygon boundary, string? website)

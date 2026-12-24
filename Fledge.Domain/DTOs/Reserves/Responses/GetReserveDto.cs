@@ -14,7 +14,6 @@ namespace Fledge.Domain.DTOs.Reserves.Responses
         /// <summary>Its boundary is only a circle around about the right place</summary>
         public required bool IsRoughArea { get; set; }
 
-        /// <summary>The coordinates of a GeoJSON MultiPolygon: polygons, then rings, then points as [longitude, latitude]</summary>
-        public required double[][][][] Boundary { get; set; }
+        public required MapBoundary Boundary { get; set; }
     }
 }

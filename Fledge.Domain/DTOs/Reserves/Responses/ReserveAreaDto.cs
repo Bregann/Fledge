@@ -14,8 +14,7 @@ namespace Fledge.Domain.DTOs.Reserves.Responses
         public required string? Operator { get; set; }
         public required double AreaHectares { get; set; }
 
-        /// <summary>As GetReserveDto has it</summary>
-        public required double[][][][] Boundary { get; set; }
+        public required MapBoundary Boundary { get; set; }
 
         /// <summary>One of Fledge's reserves already</summary>
         public required bool IsAdded { get; set; }

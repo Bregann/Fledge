@@ -12,7 +12,7 @@ namespace Fledge.Domain.Interfaces.Helpers.Reserves
         /// <summary>A rough area, for a place OpenStreetMap has no outline of</summary>
         ReserveShapeDto GetCircle(double longitude, double latitude, double radiusKm);
 
-        /// <summary>A boundary as GeoJSON has it: polygons, then rings with the outline first, then points as [longitude, latitude]</summary>
-        double[][][][] GetCoordinates(MultiPolygon boundary);
+        /// <summary>A boundary as the app's map takes it</summary>
+        MapBoundary GetCoordinates(MultiPolygon boundary);
     }
 }
