@@ -1,9 +1,10 @@
+using Fledge.Domain.Database.Models;
 using Fledge.Domain.DTOs.Birds;
 using Fledge.Domain.Interfaces.Helpers.Birds;
 
 namespace Fledge.Domain.Helpers.Birds
 {
-    public class BirdListHelper(ISpeciesListHelper speciesListHelper) : IBirdListHelper
+    public class BirdListHelper : IBirdListHelper
     {
         /// <summary>The regulars are the most recorded birds that together make up this share of the records</summary>
         private const double RegularsShare = 0.9;
@@ -15,9 +16,9 @@ namespace Fledge.Domain.Helpers.Birds
         private const int FirstBreedingMonth = 3;
         private const int LastBreedingMonth = 8;
 
-        public List<BirdListEntryDto> CreateBirdList(IReadOnlyList<IReadOnlyDictionary<string, int>> monthlyCounts)
+        public List<BirdListEntryDto> CreateBirdList(IReadOnlyCollection<Species> allSpecies, IReadOnlyList<IReadOnlyDictionary<string, int>> monthlyCounts)
         {
-            var birds = speciesListHelper.GetListedSpecies()
+            var birds = allSpecies
                 .Select(species => (species.Code, Counts: monthlyCounts.Select((counts, index) => GetCount(species, counts, index + 1)).ToArray()))
                 .Where(bird => bird.Counts.Sum() > 0)
                 .OrderByDescending(bird => bird.Counts.Sum())
@@ -47,9 +48,9 @@ namespace Fledge.Domain.Helpers.Birds
             return entries;
         }
 
-        private static int GetCount(ListedSpeciesDto species, IReadOnlyDictionary<string, int> counts, int month)
+        private static int GetCount(Species species, IReadOnlyDictionary<string, int> counts, int month)
         {
-            if (species.Sensitive && month is >= FirstBreedingMonth and <= LastBreedingMonth)
+            if (species.IsSensitive && month is >= FirstBreedingMonth and <= LastBreedingMonth)
             {
                 return 0;
             }

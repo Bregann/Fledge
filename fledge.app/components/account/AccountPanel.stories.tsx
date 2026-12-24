@@ -39,6 +39,14 @@ export const TripsWaiting: Story = {
   },
 }
 
+export const Admin: Story = {
+  args: { onAddReserve: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Add a reserve' }))
+    await expect(args.onAddReserve).toHaveBeenCalledOnce()
+  },
+}
+
 export const Dark: Story = { args: { themePreference: 'dark' }, globals: { theme: 'dark' } }
 
 export const Phone: Story = { globals: { viewport: { value: 'phone' } } }

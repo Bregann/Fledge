@@ -162,8 +162,7 @@ namespace Fledge.Tests.Services.Birds
 
         private BirdListImportService CreateService(Mock<IGbifClient> gbifClient)
         {
-            var listHelper = MockFactory.CreateSpeciesListHelper(BirdTestData.CreateListedSpecies("robin"), BirdTestData.CreateListedSpecies("wren"));
-            return new BirdListImportService(DbContext, gbifClient.Object, new BirdListHelper(listHelper.Object), new DatabaseLockHelper(DbContext));
+            return new BirdListImportService(DbContext, gbifClient.Object, new BirdListHelper(), new DatabaseLockHelper(DbContext));
         }
 
         private static Mock<IGbifClient> CreateGbifClient(Dictionary<string, int>? speciesCounts = null, int records = 50_000)

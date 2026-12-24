@@ -5,7 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fledge.Domain.Database.Models
 {
-    /// <summary>A bird the app knows, copied from Data/species.json at startup</summary>
+    /// <summary>A bird the app knows</summary>
     [Index(nameof(Code), IsUnique = true)]
     public class Species
     {
@@ -25,6 +25,15 @@ namespace Fledge.Domain.Database.Models
         [Required]
         [MaxLength(80)]
         public required string ScientificName { get; set; }
+
+        /// <summary>Its key in GBIF's own taxonomy, e.g. "2475532"</summary>
+        [Required]
+        [MaxLength(20)]
+        public required string GbifKey { get; set; }
+
+        /// <summary>Set when GBIF files some of its records here under nothing more exact than its genus. No other bird in it is seen here</summary>
+        [MaxLength(20)]
+        public string? GbifGenusKey { get; set; }
 
         /// <summary>The one thing to look or listen for</summary>
         [Required]

@@ -9,5 +9,8 @@ namespace Fledge.Domain.Interfaces.Helpers.OpenStreetMap
         /// are left out. Throws when the server fails, so the job is tried again later
         /// </summary>
         Task<List<OsmElementDto>> GetElements(IReadOnlyCollection<string> references);
+
+        /// <summary>The named places around here that could be a reserve: ones this point is in, and ones within a kilometre</summary>
+        Task<List<OsmElementDto>> GetAreasNear(double longitude, double latitude);
     }
 }

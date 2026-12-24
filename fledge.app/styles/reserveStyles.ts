@@ -15,9 +15,43 @@ export const makeReserveStyles = (theme: Theme) => StyleSheet.create({
     color: theme.colours.muted,
   },
 
+  // Adding and changing one
+  form: {
+    gap: 16,
+  },
+  areas: {
+    gap: 10,
+  },
+  area: {
+    minHeight: 60,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: theme.colours.border,
+    backgroundColor: theme.colours.surface,
+  },
+  areaSelected: {
+    borderColor: theme.colours.link,
+    backgroundColor: theme.colours.primarySoft,
+  },
+  areaAdded: {
+    borderStyle: 'dashed',
+  },
+  roughNote: {
+    fontFamily: theme.fonts.body,
+    fontSize: 15,
+    lineHeight: 21,
+    color: theme.colours.muted,
+  },
+
   // List
   listContent: {
     paddingVertical: 8,
+  },
+  listAdd: {
+    marginHorizontal: 20,
+    marginVertical: 12,
   },
   listHeading: {
     paddingHorizontal: 20,
@@ -96,6 +130,19 @@ export const makeReserveStyles = (theme: Theme) => StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  stepScroll: {
+    flexGrow: 0,
+    flexShrink: 1,
+  },
+  step: {
+    padding: 20,
+    gap: 16,
+  },
+  stepFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 16,
   },
   panelName: {
     flex: 1,

@@ -1,10 +1,11 @@
 using Fledge.Domain.Database.Context;
 using Fledge.Domain.Database.Models;
-using Fledge.Domain.DTOs.OpenStreetMap;
 using Fledge.Domain.DTOs.Reserves;
+using Fledge.Domain.Enums;
 using Fledge.Domain.Interfaces.Api.Reserves;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
+using Fledge.Domain.Interfaces.Helpers.Starter;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 
@@ -12,89 +13,107 @@ namespace Fledge.Domain.Services.Reserves
 {
     public class ReserveImportService(
         AppDbContext context,
-        IReserveListHelper reserveListHelper,
+        IStarterListHelper starterListHelper,
         IOverpassClient overpassClient,
-        IOsmGeometryHelper osmGeometryHelper) : IReserveImportService
+        IReserveShapeHelper reserveShapeHelper) : IReserveImportService
     {
-        public async Task ImportReserves()
+        public async Task AddStarterReserves()
         {
-            await Import(reserveListHelper.GetListedReserves());
-        }
+            var copied = await context.StarterItems.Where(item => item.List == StarterList.Reserves).Select(item => item.Key).ToListAsync();
+            var newReserves = starterListHelper.GetReserves().ExceptBy(copied, GetKey).ToList();
 
-        public async Task ImportNewReserves()
-        {
-            var imported = await context.Reserves.Select(reserve => reserve.OsmReference).ToListAsync();
-            await Import([.. reserveListHelper.GetListedReserves().ExceptBy(imported, listed => listed.Osm)]);
-        }
-
-        private async Task Import(IReadOnlyList<ListedReserveDto> listedReserves)
-        {
-            if (listedReserves.Count == 0)
+            if (newReserves.Count == 0)
             {
                 return;
             }
 
-            var references = listedReserves.Select(listed => listed.Osm).ToList();
-            var elements = (await overpassClient.GetElements(references)).ToDictionary(element => element.Reference);
-            var reserves = await context.Reserves
-                .Where(reserve => references.Contains(reserve.OsmReference))
-                .ToDictionaryAsync(reserve => reserve.OsmReference);
-            var savedCount = 0;
+            // Someone can have added one before it was on the list
+            var savedReferences = await context.Reserves.Where(reserve => reserve.OsmReference != null).Select(reserve => reserve.OsmReference!).ToListAsync();
+            var alreadySaved = newReserves.Where(listed => listed.Osm != null && savedReferences.Contains(listed.Osm)).ToList();
+            alreadySaved.ForEach(MarkAsCopied);
 
-            foreach (var listed in listedReserves)
+            var circles = newReserves.Where(listed => listed.Osm == null).ToList();
+            circles.ForEach(listed => Add(listed, reserveShapeHelper.GetCircle(listed.Longitude!.Value, listed.Latitude!.Value, listed.RadiusKm!.Value)));
+
+            // These need nothing from OpenStreetMap, so keep them even if its server isn't answering
+            await context.SaveChangesAsync();
+
+            var outlined = newReserves.Except(alreadySaved).Except(circles).ToList();
+            var shapes = await GetShapes([.. outlined.Select(listed => listed.Osm!)]);
+            var missing = outlined.Where(listed => !shapes.ContainsKey(listed.Osm!)).ToList();
+            outlined.Except(missing).ToList().ForEach(listed => Add(listed, shapes[listed.Osm!]));
+
+            await context.SaveChangesAsync();
+
+            // Not marked as copied, so they're tried again the next time Fledge starts
+            missing.ForEach(listed => Log.Warning($"[Reserve Import] No boundary for {listed.Name} ({listed.Osm})"));
+            Log.Information($"[Reserve Import] Added {circles.Count + shapes.Count} of {newReserves.Count - alreadySaved.Count} new reserves");
+        }
+
+        public async Task RefreshBoundaries()
+        {
+            var reserves = await context.Reserves.Where(reserve => reserve.OsmReference != null).ToListAsync();
+            var shapes = await GetShapes([.. reserves.Select(reserve => reserve.OsmReference!)]);
+
+            foreach (var reserve in reserves)
             {
                 // One that was deleted or broken in OpenStreetMap keeps what it had: anyone can edit the map
-                if (!elements.TryGetValue(listed.Osm, out var element) || osmGeometryHelper.GetBoundary(element) is not { } boundary)
+                if (!shapes.TryGetValue(reserve.OsmReference!, out var shape))
                 {
-                    Log.Warning($"[Reserve Import] No boundary for {listed.Name} ({listed.Osm})");
+                    Log.Warning($"[Reserve Import] No boundary for {reserve.Name} ({reserve.OsmReference})");
                     continue;
                 }
 
-                var reserve = reserves.GetValueOrDefault(listed.Osm);
-
-                if (reserve == null)
-                {
-                    reserve = new Reserve
-                    {
-                        OsmReference = listed.Osm,
-                        Name = listed.Name,
-                        County = listed.County,
-                        Location = boundary.InteriorPoint,
-                        Boundary = boundary
-                    };
-                    context.Reserves.Add(reserve);
-                }
-
-                reserve.Name = listed.Name;
-                reserve.County = listed.County;
-                reserve.Operator = listed.Operator;
-                reserve.Website = GetWebsite(element);
-                reserve.Location = boundary.InteriorPoint;
-                reserve.Boundary = boundary;
-                reserve.AreaHectares = osmGeometryHelper.GetAreaHectares(boundary);
+                reserve.Boundary = shape.Boundary;
+                reserve.Location = shape.Location;
+                reserve.AreaHectares = shape.AreaHectares;
+                reserve.Website = shape.Website;
                 reserve.ImportedAt = DateTime.UtcNow;
-                savedCount++;
             }
 
             await context.SaveChangesAsync();
-            Log.Information($"[Reserve Import] Saved {savedCount} of {listedReserves.Count} reserves");
+            Log.Information($"[Reserve Import] Refreshed {shapes.Count} of {reserves.Count} boundaries");
         }
 
-        private static string? GetTag(OsmElementDto element, string key, int maxLength)
+        private static string GetKey(ListedReserveDto listed)
         {
-            return element.Tags.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value) && value.Length <= maxLength
-                ? value.Trim()
-                : null;
+            return listed.Osm ?? listed.Name;
         }
 
-        /// <summary>The app opens this as a link and anyone can edit the map, so only a web address will do</summary>
-        private static string? GetWebsite(OsmElementDto element)
+        private void MarkAsCopied(ListedReserveDto listed)
         {
-            var website = GetTag(element, "website", 500) ?? GetTag(element, "contact:website", 500);
+            context.StarterItems.Add(new StarterItem { List = StarterList.Reserves, Key = GetKey(listed) });
+        }
 
-            return Uri.TryCreate(website, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)
-                ? website
-                : null;
+        private void Add(ListedReserveDto listed, ReserveShapeDto shape)
+        {
+            context.Reserves.Add(new Reserve
+            {
+                OsmReference = listed.Osm,
+                Name = listed.Name,
+                County = listed.County,
+                Operator = listed.Operator,
+                Website = shape.Website,
+                Location = shape.Location,
+                Boundary = shape.Boundary,
+                AreaHectares = shape.AreaHectares,
+                ImportedAt = DateTime.UtcNow
+            });
+            MarkAsCopied(listed);
+        }
+
+        /// <summary>By reference, without any that OpenStreetMap no longer has or can't close</summary>
+        private async Task<Dictionary<string, ReserveShapeDto>> GetShapes(IReadOnlyCollection<string> references)
+        {
+            if (references.Count == 0)
+            {
+                return [];
+            }
+
+            return (await overpassClient.GetElements(references))
+                .Select(element => (element.Reference, Shape: reserveShapeHelper.GetShape(element)))
+                .Where(found => found.Shape != null)
+                .ToDictionary(found => found.Reference, found => found.Shape!);
         }
     }
 }

@@ -2,7 +2,7 @@ using Fledge.Domain.Enums;
 
 namespace Fledge.Domain.DTOs.Birds
 {
-    /// <summary>One line of the species list (Data/species.json)</summary>
+    /// <summary>One line of the starter list of birds (Data/Starter/species.json)</summary>
     public class ListedSpeciesDto
     {
         public required string Code { get; set; }

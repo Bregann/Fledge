@@ -1,6 +1,6 @@
 namespace Fledge.Domain.DTOs.Birds
 {
-    /// <summary>Birds to find at one time of year, at any reserve (Data/seasonalSets.json)</summary>
+    /// <summary>Birds to find at one time of year, at any reserve</summary>
     public class SeasonalSetDto
     {
         /// <summary>e.g. "winter-wildfowl"</summary>

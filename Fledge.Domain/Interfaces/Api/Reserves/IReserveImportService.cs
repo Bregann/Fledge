@@ -2,10 +2,10 @@ namespace Fledge.Domain.Interfaces.Api.Reserves
 {
     public interface IReserveImportService
     {
-        /// <summary>Brings every listed reserve up to date with OpenStreetMap</summary>
-        Task ImportReserves();
+        /// <summary>Copies the starter reserves into the database, leaving out any that were copied before</summary>
+        Task AddStarterReserves();
 
-        /// <summary>Only the listed reserves that aren't in the database yet</summary>
-        Task ImportNewReserves();
+        /// <summary>Brings every reserve's boundary up to date with OpenStreetMap</summary>
+        Task RefreshBoundaries();
     }
 }

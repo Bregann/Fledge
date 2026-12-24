@@ -26,7 +26,7 @@ The plan is in [docs/BRIEF.md](docs/BRIEF.md) and how the code is written is in 
 
 ### Out at a reserve
 
-- **Map:** 139 UK reserves, with your progress on each pin. Filter by the ones you've started, not visited, or can reach within 25 miles.
+- **Map:** 523 UK reserves, with your progress on each pin. Filter by the ones you've started, not visited, or can reach within 25 miles.
 - **Likely now:** what people find at each reserve in any month, made from ten years of records.
 - **Trips:** start one, then tick off what you see and hear. It works without signal and sends everything later.
 - **Photos:** add your own to a bird you've found.
@@ -84,26 +84,38 @@ password yet, because Fledge doesn't send email.
 
 ## Reserves
 
-[Fledge.Domain/Data/reserves.json](Fledge.Domain/Data/reserves.json) is the hand-picked list. To add one, find it on
-[openstreetmap.org](https://www.openstreetmap.org), and add its `way/…` or `relation/…` number with the name and county to show, and
-who looks after it.
-New ones are imported when the API next starts, and every boundary is refreshed once a month.
+Fledge starts with 523 reserves. If one's missing, the admin can add it in the app, from the end of the list on the map or the account
+page: point at it on the map, then pick its outline from what OpenStreetMap has there, or use a circle. The admin can also change a
+reserve's details or remove it. One that someone has been to can't be removed, as their trips need it.
+
+Reserves live in the database. Boundaries from OpenStreetMap are refreshed once a month.
+
+## The starter lists
+
+The files in [Fledge.Domain/Data/Starter](Fledge.Domain/Data/Starter) fill a new database with reserves, birds, lookalikes and
+seasonal sets. When the API starts, it copies in any line it hasn't copied before, and never looks at that line again. So:
+
+- **To give every Fledge something new,** add a line to a file.
+- **To change something a Fledge already has,** change it in its database. Changing its line does nothing there.
+
+A line in [reserves.json](Fledge.Domain/Data/Starter/reserves.json) has either a `way/…` or `relation/…` number from
+[openstreetmap.org](https://www.openstreetmap.org), or a place and a radius if nobody has drawn the reserve there yet.
 
 ## Birds
 
-[Fledge.Domain/Data/species.json](Fledge.Domain/Data/species.json) holds the birds the app knows, with how to spot each one.
+[species.json](Fledge.Domain/Data/Starter/species.json) holds the birds the app starts with, with how to spot each one.
 Each has its key in [GBIF](https://www.gbif.org)'s taxonomy. Two also have a `gbifGenusKey`, because GBIF files many of their
 records under the genus alone. A bird marked `sensitive` is left out of the lists from March to August, to keep its nests safe.
 
-Each reserve's list is made from ten years of GBIF records. In release the API makes them all in the background, which takes about
-half an hour the first time, then remakes each one monthly. In debug a list is made the first time its reserve is opened,
+Each reserve's list is made from ten years of GBIF records. In release the API makes them all in the background, which takes over
+two hours the first time, then remakes each one monthly. In debug a list is made the first time its reserve is opened,
 which takes about half a minute.
 
 Each bird also has what someone might notice about it (`sizes`, `colours`, `places`, `actions`), which is what "What's that bird?"
-filters by. [lookalikes.json](Fledge.Domain/Data/lookalikes.json) has the pairs that are easily mixed up, with the difference to
+filters by. [lookalikes.json](Fledge.Domain/Data/Starter/lookalikes.json) has the pairs that are easily mixed up, with the difference to
 check first at the top.
 
-[seasonalSets.json](Fledge.Domain/Data/seasonalSets.json) has the birds to find at each time of year.
+[seasonalSets.json](Fledge.Domain/Data/Starter/seasonalSets.json) has the birds to find at each time of year.
 
 To add a bird's photo, put a square `<code>.webp` in `fledge.app/assets/birds` and a line in `fledge.app/constants/birdPhotos.ts`.
 Only use a photo that's CC0 or CC BY, and pick it by eye.

@@ -13,6 +13,8 @@ interface AccountPanelProps {
   themePreference: ThemePreference
   signingOut: boolean
   onThemeChange: (_preference: ThemePreference) => void
+  /** Only for the admin */
+  onAddReserve?: () => void
   onOpenCredits: () => void
   onSignOut: () => void
   onDeleteAccount: () => void
@@ -24,7 +26,7 @@ const themeOptions: { value: ThemePreference, label: string }[] = [
   { value: 'system', label: 'Same as device' },
 ]
 
-export default function AccountPanel({ username, waitingCount, themePreference, signingOut, onThemeChange, onOpenCredits, onSignOut, onDeleteAccount }: AccountPanelProps) {
+export default function AccountPanel({ username, waitingCount, themePreference, signingOut, onThemeChange, onAddReserve, onOpenCredits, onSignOut, onDeleteAccount }: AccountPanelProps) {
   const styles = useThemedStyles(makeAccountStyles)
 
   return (
@@ -37,6 +39,7 @@ export default function AccountPanel({ username, waitingCount, themePreference, 
         <Text style={styles.label}>Theme</Text>
         <SegmentedControl label="Theme" options={themeOptions} value={themePreference} onChange={onThemeChange} />
       </View>
+      {onAddReserve !== undefined && <Button label="Add a reserve" icon="plus" onPress={onAddReserve} />}
       <Button label="Credits" onPress={onOpenCredits} />
       {waitingCount > 0 && (
         <Text style={styles.note}>

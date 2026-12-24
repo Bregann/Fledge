@@ -10,6 +10,7 @@ using Fledge.Domain.Helpers.Photos;
 using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Helpers.Settings;
 using Fledge.Domain.Helpers.Sounds;
+using Fledge.Domain.Helpers.Starter;
 using Fledge.Domain.Interfaces.Api.Auth;
 using Fledge.Domain.Interfaces.Api.Birds;
 using Fledge.Domain.Interfaces.Api.Photos;
@@ -26,6 +27,7 @@ using Fledge.Domain.Interfaces.Helpers.Photos;
 using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Interfaces.Helpers.Sounds;
+using Fledge.Domain.Interfaces.Helpers.Starter;
 using Fledge.Domain.Services.Auth;
 using Fledge.Domain.Services.Birds;
 using Fledge.Domain.Services.Photos;
@@ -44,14 +46,17 @@ namespace Fledge.Core.Extensions
             services.AddScoped<IUserContextHelper, UserContextHelper>();
             services.AddScoped<IDatabaseLockHelper, DatabaseLockHelper>();
 
+            // What a new database is filled from
+            services.AddSingleton<IStarterListHelper, StarterListHelper>();
+
             // Auth
             services.AddSingleton<IRefreshTokenHelper, RefreshTokenHelper>();
             services.AddScoped<IAuthService, AuthService>();
             services.AddScoped<IAccountService, AccountService>();
 
             // Reserves, imported from OpenStreetMap. Overpass asks callers to say what they are; a big query can take a minute
-            services.AddSingleton<IReserveListHelper, ReserveListHelper>();
             services.AddSingleton<IOsmGeometryHelper, OsmGeometryHelper>();
+            services.AddSingleton<IReserveShapeHelper, ReserveShapeHelper>();
             services.AddHttpClient<IOverpassClient, OverpassClient>((provider, c) =>
             {
                 c.BaseAddress = new Uri(provider.GetRequiredService<IEnvironmentalSettingHelper>().GetEnvironmentalSettingValue(EnvironmentalSettingEnum.OverpassUrl));
@@ -60,11 +65,9 @@ namespace Fledge.Core.Extensions
             });
             services.AddScoped<IReserveImportService, ReserveImportService>();
             services.AddScoped<IReserveService, ReserveService>();
+            services.AddScoped<IReserveEditService, ReserveEditService>();
 
             // Birds. Each reserve's list is made from GBIF's records
-            services.AddSingleton<ISpeciesListHelper, SpeciesListHelper>();
-            services.AddSingleton<ILookalikeListHelper, LookalikeListHelper>();
-            services.AddSingleton<ISeasonalSetListHelper, SeasonalSetListHelper>();
             services.AddSingleton<IBirdListHelper, BirdListHelper>();
             services.AddSingleton(TimeProvider.System);
             services.AddTransient<GbifPacingHandler>();
@@ -75,7 +78,7 @@ namespace Fledge.Core.Extensions
                 c.Timeout = TimeSpan.FromMinutes(5);
                 c.DefaultRequestHeaders.UserAgent.ParseAdd("BirdListImport/1.0");
             }).AddHttpMessageHandler<GbifPacingHandler>();
-            services.AddScoped<ISpeciesImportService, SpeciesImportService>();
+            services.AddScoped<IStarterBirdService, StarterBirdService>();
             services.AddScoped<IBirdListImportService, BirdListImportService>();
             services.AddScoped<IBirdService, BirdService>();
 

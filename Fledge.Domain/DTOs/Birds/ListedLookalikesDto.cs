@@ -1,6 +1,6 @@
 namespace Fledge.Domain.DTOs.Birds
 {
-    /// <summary>Two birds that are easily mixed up (Data/lookalikes.json)</summary>
+    /// <summary>Two birds that are easily mixed up, as the starter list and the app have them</summary>
     public class ListedLookalikesDto
     {
         /// <summary>The code of one, e.g. "tufted-duck"</summary>

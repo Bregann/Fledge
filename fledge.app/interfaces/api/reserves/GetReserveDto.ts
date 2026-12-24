@@ -9,5 +9,7 @@ export interface GetReserveDto {
   latitude: number
   longitude: number
   areaHectares: number
+  /** Its boundary is only a circle around about the right place */
+  isRoughArea: boolean
   boundary: MapBoundary
 }

@@ -1,3 +1,5 @@
+using Fledge.Domain.Helpers.OpenStreetMap;
+using Fledge.Domain.Helpers.Reserves;
 using Fledge.Domain.Results;
 using Fledge.Domain.Services.Reserves;
 using Fledge.Tests.Infrastructure;
@@ -11,7 +13,7 @@ namespace Fledge.Tests.Services.Reserves
 
         protected override Task CustomSetUp()
         {
-            _service = new ReserveService(DbContext);
+            _service = new ReserveService(DbContext, new ReserveShapeHelper(new OsmGeometryHelper()));
             return Task.CompletedTask;
         }
 
@@ -50,6 +52,7 @@ namespace Fledge.Tests.Services.Reserves
                 Assert.That(result.Value.Name, Is.EqualTo("Avocet Marsh"));
                 Assert.That(result.Value.Operator, Is.EqualTo("RSPB"));
                 Assert.That(result.Value.Website, Is.EqualTo("https://example.com/marsh"));
+                Assert.That(result.Value.IsRoughArea, Is.False);
                 // One polygon, one ring, closed, longitude first
                 Assert.That(result.Value.Boundary, Has.Length.EqualTo(1));
                 Assert.That(result.Value.Boundary[0], Has.Length.EqualTo(1));
@@ -57,6 +60,14 @@ namespace Fledge.Tests.Services.Reserves
                 Assert.That(result.Value.Boundary[0][0][0], Is.EqualTo(result.Value.Boundary[0][0][^1]));
                 Assert.That(result.Value.Boundary[0][0].Select(point => point[1]), Has.All.InRange(52, 52.01));
             }
+        }
+
+        [Test]
+        public async Task GetReserve_NotOnOpenStreetMap_SaysItsAreaIsRough()
+        {
+            var reserve = await TestDatabaseSeedHelper.SeedReserve(DbContext, osmReference: null);
+
+            Assert.That((await _service.GetReserve(reserve.Id)).Value.IsRoughArea, Is.True);
         }
 
         [Test]

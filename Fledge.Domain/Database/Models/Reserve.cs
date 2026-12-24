@@ -5,17 +5,19 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Fledge.Domain.Database.Models
 {
-    /// <summary>A bird reserve. Everything but the name, county and operator comes from OpenStreetMap (ODbL, credited in the app)</summary>
+    /// <summary>A bird reserve. Its boundary and website come from OpenStreetMap (ODbL, credited in the app), and the rest was typed in</summary>
     [Index(nameof(OsmReference), IsUnique = true)]
     public class Reserve
     {
         [Key, DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
 
-        /// <summary>The reserve's way or relation in OpenStreetMap, e.g. "relation/123"</summary>
-        [Required]
+        /// <summary>
+        /// The reserve's way or relation in OpenStreetMap, e.g. "relation/123". Null when nobody has drawn it there: then its
+        /// boundary is only a circle around about the right place
+        /// </summary>
         [MaxLength(40)]
-        public required string OsmReference { get; set; }
+        public string? OsmReference { get; set; }
 
         [Required]
         [MaxLength(100)]
@@ -44,6 +46,7 @@ namespace Fledge.Domain.Database.Models
         [Required]
         public double AreaHectares { get; set; }
 
+        /// <summary>When its boundary was last set</summary>
         [Required]
         public DateTime ImportedAt { get; set; }
 

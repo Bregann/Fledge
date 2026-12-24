@@ -3,7 +3,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 // The list of birds lives with the API, and their photos live here
-const speciesFile = path.join(import.meta.dirname, '../../Fledge.Domain/Data/species.json')
+const speciesFile = path.join(import.meta.dirname, '../../Fledge.Domain/Data/Starter/species.json')
 const photosFolder = path.join(import.meta.dirname, '../assets/birds')
 const photosModule = readFileSync(path.join(import.meta.dirname, 'birdPhotos.ts'), 'utf8')
 

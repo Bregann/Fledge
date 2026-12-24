@@ -3,11 +3,10 @@ using Fledge.Domain.DTOs.OpenStreetMap;
 using Fledge.Domain.DTOs.Reserves;
 using Fledge.Domain.Enums;
 using Fledge.Domain.Interfaces.Helpers.Auth;
-using Fledge.Domain.Interfaces.Helpers.Birds;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Fledge.Domain.Interfaces.Helpers.OpenStreetMap;
-using Fledge.Domain.Interfaces.Helpers.Reserves;
 using Fledge.Domain.Interfaces.Helpers.Settings;
+using Fledge.Domain.Interfaces.Helpers.Starter;
 using Moq;
 using NetTopologySuite.Geometries;
 
@@ -36,10 +35,15 @@ namespace Fledge.Tests.Infrastructure
             return mock;
         }
 
-        public static Mock<IReserveListHelper> CreateReserveListHelper(params ListedReserveDto[] reserves)
+        /// <summary>Lists that aren't given are empty</summary>
+        public static Mock<IStarterListHelper> CreateStarterListHelper(
+            ListedSpeciesDto[]? species = null, ListedLookalikesDto[]? lookalikes = null, SeasonalSetDto[]? seasonalSets = null, ListedReserveDto[]? reserves = null)
         {
-            var mock = new Mock<IReserveListHelper>();
-            mock.Setup(x => x.GetListedReserves()).Returns(reserves);
+            var mock = new Mock<IStarterListHelper>();
+            mock.Setup(x => x.GetSpecies()).Returns(species ?? []);
+            mock.Setup(x => x.GetLookalikes()).Returns(lookalikes ?? []);
+            mock.Setup(x => x.GetSeasonalSets()).Returns(seasonalSets ?? []);
+            mock.Setup(x => x.GetReserves()).Returns(reserves ?? []);
             return mock;
         }
 
@@ -49,27 +53,7 @@ namespace Fledge.Tests.Infrastructure
             var mock = new Mock<IOverpassClient>();
             mock.Setup(x => x.GetElements(It.IsAny<IReadOnlyCollection<string>>()))
                 .ReturnsAsync((IReadOnlyCollection<string> references) => [.. elements.Where(element => references.Contains(element.Reference))]);
-            return mock;
-        }
-
-        public static Mock<ISpeciesListHelper> CreateSpeciesListHelper(params ListedSpeciesDto[] species)
-        {
-            var mock = new Mock<ISpeciesListHelper>();
-            mock.Setup(x => x.GetListedSpecies()).Returns(species);
-            return mock;
-        }
-
-        public static Mock<ILookalikeListHelper> CreateLookalikeListHelper(params ListedLookalikesDto[] lookalikes)
-        {
-            var mock = new Mock<ILookalikeListHelper>();
-            mock.Setup(x => x.GetListedLookalikes()).Returns(lookalikes);
-            return mock;
-        }
-
-        public static Mock<ISeasonalSetListHelper> CreateSeasonalSetListHelper(params SeasonalSetDto[] sets)
-        {
-            var mock = new Mock<ISeasonalSetListHelper>();
-            mock.Setup(x => x.GetSeasonalSets()).Returns(sets);
+            mock.Setup(x => x.GetAreasNear(It.IsAny<double>(), It.IsAny<double>())).ReturnsAsync([.. elements]);
             return mock;
         }
 

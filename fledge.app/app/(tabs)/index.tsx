@@ -9,6 +9,7 @@ import ReserveList from '@/components/reserves/ReserveList'
 import ReservePanel from '@/components/reserves/ReservePanel'
 import ReserveSheet from '@/components/reserves/ReserveSheet'
 import TripList from '@/components/trips/TripList'
+import { useAuth } from '@/context/authContext'
 import { useTrips } from '@/context/tripContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { reserveBirdsQuery, reserveQuery, reservesQuery } from '@/helpers/api/queryHelper'
@@ -36,6 +37,7 @@ export default function MapScreen() {
   const styles = useThemedStyles(makeMapStyles)
   const router = useRouter()
   const { isDesktop } = useResponsive()
+  const { user } = useAuth()
   const { position, locating, locate } = usePosition()
   const [search, setSearch] = useState('')
   const [selectedId, setSelectedId] = useState<number | null>(null)
@@ -104,7 +106,7 @@ export default function MapScreen() {
   }
 
   const noneShown = reserves.length > 0 && filtered.length === 0 ? describeNoReserves(filter) : undefined
-  const list = <ReserveList items={items} search={search} emptyMessage={noneShown} onSelect={selectFromList} />
+  const list = <ReserveList items={items} search={search} emptyMessage={noneShown} onSelect={selectFromList} onAdd={user?.isAdmin ? () => router.push('/reserve/new') : undefined} />
 
   return (
     <View style={[styles.screen, isDesktop && styles.screenDesktop]}>
@@ -150,6 +152,7 @@ export default function MapScreen() {
                 error={details.error && queryErrorMessage(details.error)}
                 onRetry={details.refetch}
                 onClose={() => setSelectedId(null)}
+                onEdit={user?.isAdmin ? () => router.push({ pathname: '/reserve/edit', params: { id: selected.reserve.id } }) : undefined}
               >
                 <Button label={visit.tripButtonLabel} variant="primary" size="large" onPress={visit.goToTrip} />
                 <ReserveBirds

@@ -24,7 +24,25 @@ namespace Fledge.Tests.Helpers.OpenStreetMap
             await CreateClient(handler).GetElements(["way/5", "relation/7", "way/6"]);
 
             Assert.That(handler.RequestBodies, Has.Count.EqualTo(1));
-            Assert.That(WebUtility.UrlDecode(handler.RequestBodies[0]), Does.Contain("(way(id:5,6);relation(id:7););out tags geom;"));
+            Assert.That(WebUtility.UrlDecode(handler.RequestBodies[0]), Does.Contain("(way(id:5,6);relation(id:7););out geom;"));
+        }
+
+        [Test]
+        public async Task GetAreasNear_Place_AsksWhatItsInAndWhatsAround()
+        {
+            var handler = new StubHttpMessageHandler(HttpStatusCode.OK, TwoElements);
+
+            var elements = await CreateClient(handler).GetAreasNear(longitude: 1.456, latitude: 52.605);
+
+            var query = WebUtility.UrlDecode(handler.RequestBodies.Single());
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(elements, Has.Count.EqualTo(2));
+                // Overpass has latitude first
+                Assert.That(query, Does.Contain("is_in(52.605000,1.456000)->.here;"));
+                Assert.That(query, Does.Contain("relation(pivot.here)[\"name\"]"));
+                Assert.That(query, Does.Contain("way(around:1000,52.605000,1.456000)[\"name\"]"));
+            }
         }
 
         [Test]

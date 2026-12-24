@@ -11,7 +11,7 @@ namespace Fledge.Domain.Helpers.Gbif
     /// </summary>
     public class GbifClient(HttpClient httpClient) : IGbifClient
     {
-        // Birds, in GBIF's own taxonomy. That's asked for by name, as the species keys in species.json only mean something in it
+        // Birds, in GBIF's own taxonomy. That's asked for by name, as the species keys we have only mean something in it
         private const int BirdsKey = 212;
         private const string TaxonomyKey = "d7dddbf4-2cf0-4f39-9b2a-bb099caae36c";
 

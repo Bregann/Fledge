@@ -38,16 +38,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Birds that are easily mixed up (see LookalikeListHelper) -->
-    <EmbeddedResource Include="Data\lookalikes.json" />
-    <!-- Birds to find at one time of year (see SeasonalSetListHelper) -->
-    <EmbeddedResource Include="Data\seasonalSets.json" />
-    <!-- The hand-picked reserves (see ReserveListHelper) -->
-    <EmbeddedResource Include="Data\reserves.json" />
+    <!-- What a new database starts with (see StarterListHelper) -->
+    <EmbeddedResource Include="Data\Starter\*.json" />
     <!-- Which listening model, and where each bird's score is in its answer (see SoundModelHelper) -->
     <EmbeddedResource Include="Data\soundModel.json" />
-    <!-- The birds the app knows (see SpeciesListHelper) -->
-    <EmbeddedResource Include="Data\species.json" />
   </ItemGroup>
 
 </Project>

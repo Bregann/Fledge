@@ -15,12 +15,14 @@ interface ReservePanelProps {
   error: string | null
   onRetry: () => void
   onClose: () => void
+  /** Only for the admin */
+  onEdit?: () => void
   /** Its birds */
   children?: ReactNode
 }
 
 /** The reserve picked on a wide screen's map, beside the map */
-export default function ReservePanel({ name, reserve, error, onRetry, onClose, children }: ReservePanelProps) {
+export default function ReservePanel({ name, reserve, error, onRetry, onClose, onEdit, children }: ReservePanelProps) {
   const styles = useThemedStyles(makeReserveStyles)
 
   return (
@@ -30,7 +32,7 @@ export default function ReservePanel({ name, reserve, error, onRetry, onClose, c
         <Text style={[styles.name, styles.panelName]} role="heading" aria-level={2}>{name}</Text>
       </View>
       {reserve && children}
-      {reserve && <ReserveDetails reserve={reserve} />}
+      {reserve && <ReserveDetails reserve={reserve} onEdit={onEdit} />}
       {!reserve && (error === null ? <StateView kind="loading" /> : <StateView kind="error" message={error} onRetry={onRetry} />)}
     </ScrollView>
   )

@@ -16,7 +16,7 @@ export const queryPersistence: Omit<PersistQueryClientOptions, 'queryClient'> = 
   persister: createAsyncStoragePersister({ storage: dataStorage, key: 'fledge_answers' }),
   maxAge: 90 * DAY,
   // Change this when an answer's shape changes, so an updated app doesn't read an old one
-  buster: '5',
+  buster: '6',
   dehydrateOptions: { shouldDehydrateQuery: shouldKeepQuery },
 }
 

@@ -35,6 +35,17 @@ export const NoneFound: Story = { args: { items: [], search: 'puffin' } }
 /** Straight after the server's first start */
 export const NotImported: Story = { args: { items: [] } }
 
+/** The admin can add one that's missing */
+export const Admin: Story = {
+  args: { onAdd: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Add a reserve' }))
+    await expect(args.onAdd).toHaveBeenCalledOnce()
+  },
+}
+
+export const AdminNoneFound: Story = { args: { items: [], search: 'strumpshaw', onAdd: fn() } }
+
 export const Dark: Story = { args: { items: listReserves(storyReserves, '', [-1.55, 53.8]) }, globals: { theme: 'dark' } }
 
 /** A filter on the map left none */

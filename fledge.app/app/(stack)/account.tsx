@@ -40,6 +40,7 @@ export default function AccountScreen() {
         themePreference={preference}
         signingOut={signingOut}
         onThemeChange={setPreference}
+        onAddReserve={user.isAdmin ? () => router.push('/reserve/new') : undefined}
         onOpenCredits={() => router.push('/credits')}
         onSignOut={signOut}
         onDeleteAccount={removeAccount}

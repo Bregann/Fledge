@@ -10,6 +10,10 @@ namespace Fledge.Domain.Database.Context
         public DbSet<UserRefreshToken> UserRefreshTokens { get; set; } = null!;
         public DbSet<Reserve> Reserves { get; set; } = null!;
         public DbSet<Species> Species { get; set; } = null!;
+        public DbSet<Lookalike> Lookalikes { get; set; } = null!;
+        public DbSet<LookalikeCheck> LookalikeChecks { get; set; } = null!;
+        public DbSet<SeasonalSet> SeasonalSets { get; set; } = null!;
+        public DbSet<StarterItem> StarterItems { get; set; } = null!;
         public DbSet<ReserveSpecies> ReserveSpecies { get; set; } = null!;
         public DbSet<BirdDataset> BirdDatasets { get; set; } = null!;
         public DbSet<Trip> Trips { get; set; } = null!;

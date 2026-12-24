@@ -10,7 +10,8 @@ namespace Fledge.Domain.Results
         BadRequest,
         NotFound,
         Conflict,
-        Unauthorized
+        Unauthorized,
+        Forbidden
     }
 
     /// <summary>
@@ -52,6 +53,9 @@ namespace Fledge.Domain.Results
         /// <summary>A failure caused by missing or invalid credentials. Maps to HTTP 401.</summary>
         public static Result UnauthorizedFail(string error) => new(false, error, ResultErrorType.Unauthorized);
 
+        /// <summary>A failure caused by not being allowed to do it, although they're signed in. Maps to HTTP 403.</summary>
+        public static Result ForbiddenFail(string error) => new(false, error, ResultErrorType.Forbidden);
+
         public static Result<T> Ok<T>(T value) => Result<T>.Ok(value);
 
         public static Result<T> Fail<T>(string error) => Result<T>.Fail(error);
@@ -61,6 +65,8 @@ namespace Fledge.Domain.Results
         public static Result<T> ConflictFail<T>(string error) => Result<T>.ConflictFail(error);
 
         public static Result<T> UnauthorizedFail<T>(string error) => Result<T>.UnauthorizedFail(error);
+
+        public static Result<T> ForbiddenFail<T>(string error) => Result<T>.ForbiddenFail(error);
     }
 
     /// <summary>
@@ -100,5 +106,8 @@ namespace Fledge.Domain.Results
 
         /// <summary>A failure caused by missing or invalid credentials. Maps to HTTP 401.</summary>
         public static new Result<T> UnauthorizedFail(string error) => new(false, error, default, ResultErrorType.Unauthorized);
+
+        /// <summary>A failure caused by not being allowed to do it, although they're signed in. Maps to HTTP 403.</summary>
+        public static new Result<T> ForbiddenFail(string error) => new(false, error, default, ResultErrorType.Forbidden);
     }
 }

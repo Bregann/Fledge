@@ -5,6 +5,7 @@ import Page from '@/components/layout/Page'
 import BoundaryMap from '@/components/reserves/BoundaryMap'
 import ReserveDetails from '@/components/reserves/ReserveDetails'
 import TripList from '@/components/trips/TripList'
+import { useAuth } from '@/context/authContext'
 import { queryErrorMessage } from '@/helpers/api/apiError'
 import { reserveBirdsQuery, reserveQuery } from '@/helpers/api/queryHelper'
 import { useReserveVisit } from '@/hooks/trips/useReserveVisit'
@@ -15,6 +16,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 export default function ReserveScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
+  const { user } = useAuth()
   const { data, error, isLoading, refetch } = useQuery(reserveQuery(Number(id)))
   const birds = useQuery(reserveBirdsQuery(Number(id)))
   const { reserveName } = useNames()
@@ -37,7 +39,7 @@ export default function ReserveScreen() {
           />
           <TripList trips={trips} onSelect={(trip) => router.push({ pathname: '/trip/[id]', params: { id: trip.id } })} />
           <BoundaryMap name={data.name} boundary={data.boundary} />
-          <ReserveDetails reserve={data} />
+          <ReserveDetails reserve={data} onEdit={user?.isAdmin ? () => router.push({ pathname: '/reserve/edit', params: { id } }) : undefined} />
         </>
       )}
     </Page>

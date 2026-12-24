@@ -22,7 +22,7 @@ Fledge.sln
 ├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (results, and what Program.cs sets up), Program.cs. Thin
 ├── Fledge.Domain/     Everything else
 │   ├── Database/      Context, Models, Migrations
-│   ├── Data/          reserves.json, species.json, lookalikes.json, seasonalSets.json and soundModel.json, written by hand
+│   ├── Data/          soundModel.json, and Starter/ with the lists a new database is filled from
 │   ├── DTOs/<Feature>/Requests | Responses
 │   ├── Enums/
 │   ├── Helpers/<Area>/          with Interfaces/Helpers/<Area>/
@@ -62,13 +62,17 @@ Fledge.sln
 - Hangfire runs the jobs. Recurring ones are set up in `HangfireJobSetup` and only run in Release. One that takes more than a few minutes
   runs through `IDatabaseLockHelper`, so two never overlap.
 - Places are PostGIS geometry (SRID 4326, longitude first) through NetTopologySuite. Every database image is `postgis/postgis`.
-- **Reserves come from `Data/reserves.json`**, a hand-picked list of OpenStreetMap references. `ReserveImportService` fetches their
-  boundaries from the Overpass server in the `OverpassUrl` setting. Get references from OpenStreetMap; never guess one.
-- **Birds come from `Data/species.json`**, keyed to GBIF's taxonomy. `BirdListImportService` makes each reserve's list from GBIF's
+- **Reserves, birds, lookalikes and seasonal sets live in the database.** `Data/Starter/*.json` only fills it: each line is copied in once,
+  ever, and noted in `StarterItems`, so what's changed or removed since stays that way. New things go in the JSON. To change something
+  that's already out there, write a migration or change it in the database, as editing its line does nothing.
+- **Reserves** have a boundary from OpenStreetMap, through the Overpass server in the `OverpassUrl` setting, or a circle when there's no
+  `OsmReference`. Get references from OpenStreetMap; never guess one. Only the admin can add, change or remove them
+  (`ReserveEditService`).
+- **Birds** are keyed to GBIF's taxonomy. `BirdListImportService` makes each reserve's list from GBIF's
   counts per species and month; `BirdListHelper` holds the rules (regulars, monthly frequency, what's hidden while breeding).
   Only CC0 and CC BY records. The numbers are how often a bird is reported compared with that month's most reported one: say
   "likely", never "% of visits".
-- **Working out a bird** uses the rest of `species.json` (sizes, colours, places, actions) and `lookalikes.json`. Both go to the app with
+- **Working out a bird** uses what `Species` has on each bird (sizes, colours, places, actions) and `Lookalikes`. Both go to the app with
   the birds, so filtering works with no signal. List what's true of either sex at any time of year: leaving a bird out is worse than
   leaving one in.
 - **Trips are saved whole.** The device makes a trip's id and `SaveTrip` takes all of it, so sending one twice does no harm. The

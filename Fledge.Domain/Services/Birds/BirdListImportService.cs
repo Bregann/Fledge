@@ -94,8 +94,9 @@ namespace Fledge.Domain.Services.Birds
 
         private async Task SaveBirdList(Reserve reserve, List<IReadOnlyDictionary<string, int>> monthlyCounts, bool includeSurroundings)
         {
-            var speciesIds = await context.Species.ToDictionaryAsync(species => species.Code, species => species.Id);
-            var birds = birdListHelper.CreateBirdList(monthlyCounts)
+            var species = await context.Species.AsNoTracking().ToListAsync();
+            var speciesIds = species.ToDictionary(bird => bird.Code, bird => bird.Id);
+            var birds = birdListHelper.CreateBirdList(species, monthlyCounts)
                 .Select(entry => new ReserveSpecies
                 {
                     ReserveId = reserve.Id,

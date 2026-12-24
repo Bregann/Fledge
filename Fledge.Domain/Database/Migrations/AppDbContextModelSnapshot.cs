@@ -18,7 +18,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261224135849_HashRefreshTokens";
+    public override string LastMigrationId => "20261224142951_MoveListsIntoDatabase";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -67,6 +67,70 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("EnvironmentalSettings");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Lookalike", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("FirstId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Note")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<int>("SecondId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SecondId");
+
+                b.HasIndex("FirstId", "SecondId")
+                    .IsUnique();
+
+                b.ToTable("Lookalikes");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.LookalikeCheck", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("First")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int>("LookalikeId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Second")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<string>("What")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LookalikeId");
+
+                b.ToTable("LookalikeChecks");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.Photo", b =>
@@ -139,7 +203,6 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("character varying(200)");
 
                 b.Property<string>("OsmReference")
-                    .IsRequired()
                     .HasMaxLength(40)
                     .HasColumnType("character varying(40)");
 
@@ -184,6 +247,59 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("ReserveSpecies");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.SeasonalSet", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Code")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Hint")
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.PrimitiveCollection<List<int>>("Months")
+                    .IsRequired()
+                    .HasColumnType("integer[]");
+
+                b.Property<string>("Name")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Code")
+                    .IsUnique();
+
+                b.ToTable("SeasonalSets");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.SeasonalSetSpecies", b =>
+            {
+                b.Property<int>("SeasonalSetId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("SpeciesId")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Position")
+                    .HasColumnType("integer");
+
+                b.HasKey("SeasonalSetId", "SpeciesId");
+
+                b.HasIndex("SpeciesId");
+
+                b.ToTable("SeasonalSetSpecies");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.Sighting", b =>
@@ -245,6 +361,15 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(400)
                     .HasColumnType("character varying(400)");
 
+                b.Property<string>("GbifGenusKey")
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("GbifKey")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
                 b.Property<bool>("IsSensitive")
                     .HasColumnType("boolean");
 
@@ -282,6 +407,20 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Species");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.StarterItem", b =>
+            {
+                b.Property<int>("List")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Key")
+                    .HasMaxLength(150)
+                    .HasColumnType("character varying(150)");
+
+                b.HasKey("List", "Key");
+
+                b.ToTable("StarterItems");
             });
 
         modelBuilder.Entity("Fledge.Domain.Database.Models.Trip", b =>
@@ -432,6 +571,36 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("UserRefreshTokens");
             });
 
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Lookalike", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.Species", "First")
+                    .WithMany()
+                    .HasForeignKey("FirstId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Fledge.Domain.Database.Models.Species", "Second")
+                    .WithMany()
+                    .HasForeignKey("SecondId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("First");
+
+                b.Navigation("Second");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.LookalikeCheck", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.Lookalike", "Lookalike")
+                    .WithMany("Checks")
+                    .HasForeignKey("LookalikeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Lookalike");
+            });
+
         modelBuilder.Entity("Fledge.Domain.Database.Models.Photo", b =>
             {
                 b.HasOne("Fledge.Domain.Database.Models.Sighting", "Sighting")
@@ -458,6 +627,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired();
 
                 b.Navigation("Reserve");
+
+                b.Navigation("Species");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.SeasonalSetSpecies", b =>
+            {
+                b.HasOne("Fledge.Domain.Database.Models.SeasonalSet", "SeasonalSet")
+                    .WithMany("Species")
+                    .HasForeignKey("SeasonalSetId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Fledge.Domain.Database.Models.Species", "Species")
+                    .WithMany()
+                    .HasForeignKey("SpeciesId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("SeasonalSet");
 
                 b.Navigation("Species");
             });
@@ -522,7 +710,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("User");
             });
 
+        modelBuilder.Entity("Fledge.Domain.Database.Models.Lookalike", b =>
+            {
+                b.Navigation("Checks");
+            });
+
         modelBuilder.Entity("Fledge.Domain.Database.Models.Reserve", b =>
+            {
+                b.Navigation("Species");
+            });
+
+        modelBuilder.Entity("Fledge.Domain.Database.Models.SeasonalSet", b =>
             {
                 b.Navigation("Species");
             });

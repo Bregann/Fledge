@@ -1,14 +1,14 @@
 using Fledge.Domain.Database.Context;
+using Fledge.Domain.DTOs.Birds;
 using Fledge.Domain.DTOs.Birds.Responses;
 using Fledge.Domain.Interfaces.Api.Birds;
-using Fledge.Domain.Interfaces.Helpers.Birds;
 using Fledge.Domain.Results;
 using Hangfire;
 using Microsoft.EntityFrameworkCore;
 
 namespace Fledge.Domain.Services.Birds
 {
-    public class BirdService(AppDbContext context, ILookalikeListHelper lookalikeListHelper, ISeasonalSetListHelper seasonalSetListHelper, IBackgroundJobClient backgroundJobClient) : IBirdService
+    public class BirdService(AppDbContext context, IBackgroundJobClient backgroundJobClient) : IBirdService
     {
         /// <summary>By then the last try has either worked or been given up on</summary>
         private const int AskAgainAfterMinutes = 10;
@@ -72,7 +72,33 @@ namespace Fledge.Domain.Services.Birds
                 })
                 .ToListAsync();
 
-            return new GetBirdsDto { Birds = birds, Lookalikes = lookalikeListHelper.GetListedLookalikes(), Sets = seasonalSetListHelper.GetSeasonalSets() };
+            var lookalikes = await context.Lookalikes
+                .OrderBy(pair => pair.Id)
+                .Select(pair => new ListedLookalikesDto
+                {
+                    First = pair.First.Code,
+                    Second = pair.Second.Code,
+                    Note = pair.Note,
+                    Checks = pair.Checks
+                        .OrderBy(check => check.Position)
+                        .Select(check => new LookalikeCheckDto { What = check.What, First = check.First, Second = check.Second })
+                        .ToList()
+                })
+                .ToListAsync();
+
+            var sets = await context.SeasonalSets
+                .OrderBy(set => set.Id)
+                .Select(set => new SeasonalSetDto
+                {
+                    Code = set.Code,
+                    Name = set.Name,
+                    Hint = set.Hint,
+                    Months = set.Months,
+                    Birds = set.Species.OrderBy(bird => bird.Position).Select(bird => bird.Species.Code).ToList()
+                })
+                .ToListAsync();
+
+            return new GetBirdsDto { Birds = birds, Lookalikes = lookalikes, Sets = sets };
         }
 
         public async Task<GetBirdDatasetsDto> GetBirdDatasets()

@@ -1,5 +1,4 @@
 using Fledge.Domain.Database.Models;
-using Fledge.Domain.DTOs.Birds;
 using Fledge.Domain.Results;
 using Fledge.Domain.Services.Birds;
 using Fledge.Tests.Infrastructure;
@@ -7,7 +6,6 @@ using Hangfire;
 using Hangfire.Common;
 using Hangfire.States;
 using Moq;
-using MockFactory = Fledge.Tests.Infrastructure.MockFactory;
 
 namespace Fledge.Tests.Services.Birds
 {
@@ -20,9 +18,7 @@ namespace Fledge.Tests.Services.Birds
         protected override Task CustomSetUp()
         {
             _jobClient = new Mock<IBackgroundJobClient>();
-            var lookalikes = new ListedLookalikesDto { First = "robin", Second = "redstart", Checks = [] };
-            var set = new SeasonalSetDto { Code = "winter-wildfowl", Name = "Winter wildfowl", Hint = "", Months = [12], Birds = ["smew"] };
-            _birdService = new BirdService(DbContext, MockFactory.CreateLookalikeListHelper(lookalikes).Object, MockFactory.CreateSeasonalSetListHelper(set).Object, _jobClient.Object);
+            _birdService = new BirdService(DbContext, _jobClient.Object);
             return Task.CompletedTask;
         }
 
@@ -97,8 +93,45 @@ namespace Fledge.Tests.Services.Birds
             Assert.That(birds.Select(bird => bird.Code), Is.EqualTo(new[] { "robin", "wren" }));
             Assert.That(birds[0].Tip, Is.EqualTo("Orange-red face and breast"));
             Assert.That(birds[0].ScientificName, Is.EqualTo("Erithacus rubecula"));
-            Assert.That(result.Lookalikes.Single().Second, Is.EqualTo("redstart"));
-            Assert.That(result.Sets.Single().Birds, Is.EqualTo(new[] { "smew" }));
+        }
+
+        [Test]
+        public async Task GetBirds_LookalikesAndSets_KeepTheirOrder()
+        {
+            var robin = await TestDatabaseSeedHelper.SeedSpecies(DbContext, "robin", "Robin");
+            var wren = await TestDatabaseSeedHelper.SeedSpecies(DbContext, "wren", "Wren");
+            DbContext.Lookalikes.Add(new Lookalike
+            {
+                First = wren,
+                Second = robin,
+                Note = "Both are small",
+                Checks =
+                [
+                    new LookalikeCheck { Position = 1, What = "The tail", First = "Cocked", Second = "Level" },
+                    new LookalikeCheck { Position = 0, What = "The breast", First = "Brown", Second = "Orange" }
+                ]
+            });
+            DbContext.SeasonalSets.Add(new SeasonalSet
+            {
+                Code = "garden",
+                Name = "Garden birds",
+                Hint = "Look in a garden",
+                Months = [12, 1],
+                Species = [new SeasonalSetSpecies { Species = robin, Position = 1 }, new SeasonalSetSpecies { Species = wren, Position = 0 }]
+            });
+            await DbContext.SaveChangesAsync();
+
+            var result = await _birdService.GetBirds();
+            var lookalikes = result.Lookalikes.Single();
+            var set = result.Sets.Single();
+
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That((lookalikes.First, lookalikes.Second, lookalikes.Note), Is.EqualTo(("wren", "robin", "Both are small")));
+                Assert.That(lookalikes.Checks.Select(check => check.What), Is.EqualTo(new[] { "The breast", "The tail" }));
+                Assert.That(set.Birds, Is.EqualTo(new[] { "wren", "robin" }));
+                Assert.That(set.Months, Is.EqualTo(new[] { 12, 1 }));
+            }
         }
 
         [Test]

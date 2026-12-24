@@ -182,6 +182,44 @@ export const makeMapStyles = (theme: Theme) => StyleSheet.create({
     backgroundColor: theme.colours.text,
   },
 
+  // Adding a reserve: the cross that marks the place, in the middle of the map
+  cross: {
+    position: 'absolute',
+    inset: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    pointerEvents: 'none',
+  },
+  crossDisc: {
+    width: PIN_SIZE,
+    height: PIN_SIZE,
+    borderRadius: PIN_SIZE / 2,
+    borderWidth: 3,
+    borderColor: theme.colours.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mapButton: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+  },
+  // What to do next, under the map on a phone and beside it on a wide screen
+  step: {
+    maxHeight: '62%',
+    marginTop: -22,
+    overflow: 'hidden',
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    backgroundColor: theme.colours.surface,
+  },
+  stepDesktop: {
+    width: PANEL_WIDTH,
+    backgroundColor: theme.colours.surface,
+    borderLeftWidth: 1,
+    borderLeftColor: theme.colours.border,
+  },
+
   // Credits
   attribution: {
     position: 'absolute',

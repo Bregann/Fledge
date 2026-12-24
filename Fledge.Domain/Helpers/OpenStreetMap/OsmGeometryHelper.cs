@@ -16,6 +16,8 @@ namespace Fledge.Domain.Helpers.OpenStreetMap
         // About five metres: far less detail than OpenStreetMap has, and still more than a phone can show
         private const double SimplifyToleranceDegrees = 0.00005;
 
+        private const int CirclePoints = 48;
+
         private static readonly GeometryFactory Factory = new(new PrecisionModel(), 4326);
 
         public MultiPolygon? GetBoundary(OsmElementDto element)
@@ -36,6 +38,18 @@ namespace Fledge.Domain.Helpers.OpenStreetMap
             var polygons = PolygonExtracter.GetPolygons(GeometryFixer.Fix(simplified)).Cast<Polygon>().ToArray();
 
             return polygons.Length == 0 ? null : Factory.CreateMultiPolygon(polygons);
+        }
+
+        public MultiPolygon GetCircle(double longitude, double latitude, double radiusKm)
+        {
+            var height = radiusKm * 1000 / MetresPerDegree;
+            var width = height / Math.Cos(latitude * Math.PI / 180);
+            var points = Enumerable.Range(0, CirclePoints)
+                .Select(index => 2 * Math.PI * index / CirclePoints)
+                .Select(angle => new Coordinate(longitude + (width * Math.Cos(angle)), latitude + (height * Math.Sin(angle))))
+                .ToList();
+
+            return Factory.CreateMultiPolygon([Factory.CreatePolygon([.. points, points[0].Copy()])]);
         }
 
         public double GetAreaHectares(Geometry geometry)

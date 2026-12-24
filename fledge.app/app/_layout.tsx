@@ -99,6 +99,8 @@ function RootNavigator() {
           <Stack.Protected guard={signedIn}>
             <Stack.Screen name="(tabs)" options={{ title: 'Fledge' }} />
             <Stack.Screen name="(stack)/reserve/[id]" options={{ title: 'Reserve' }} />
+            <Stack.Screen name="(stack)/reserve/new" options={{ title: 'Add a reserve' }} />
+            <Stack.Screen name="(stack)/reserve/edit" options={{ title: 'Edit reserve' }} />
             <Stack.Screen name="(stack)/bird/[code]" options={{ title: 'Bird' }} />
             <Stack.Screen name="(stack)/trip/[id]" options={{ title: 'Trip' }} />
             <Stack.Screen name="(stack)/identify" options={{ title: 'What did you see?' }} />

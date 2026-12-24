@@ -276,7 +276,7 @@ import yellowhammer from '@/assets/birds/yellowhammer.webp'
 import { BirdPhotoDetails } from '@/interfaces/BirdPhoto'
 
 /**
- * Each bird's photo, by its code in Fledge.Domain/Data/species.json. All picked by eye from iNaturalist and cropped square.
+ * Each bird's photo, by its code in Fledge.Domain/Data/Starter/species.json. All picked by eye from iNaturalist and cropped square.
  * The licences need the credit to stay with the photo
  */
 export const birdPhotos: Partial<Record<string, BirdPhotoDetails>> = {

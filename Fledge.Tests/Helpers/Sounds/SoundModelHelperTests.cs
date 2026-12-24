@@ -1,6 +1,6 @@
 using Fledge.Domain.DTOs.Sounds.Responses;
-using Fledge.Domain.Helpers.Birds;
 using Fledge.Domain.Helpers.Sounds;
+using Fledge.Domain.Helpers.Starter;
 using Fledge.Domain.Results;
 using System.Text.Json;
 
@@ -37,7 +37,7 @@ namespace Fledge.Tests.Helpers.Sounds
             var result = _soundModelHelper.GetSoundModel();
 
             // The model was never taught Balearic shearwater, which says nothing at sea anyway
-            var species = new SpeciesListHelper().GetListedSpecies().Select(species => species.Code);
+            var species = new StarterListHelper().GetSpecies().Select(species => species.Code);
 
             using (Assert.EnterMultipleScope())
             {

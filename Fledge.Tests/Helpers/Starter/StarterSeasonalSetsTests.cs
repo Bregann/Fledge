@@ -1,18 +1,18 @@
 using Fledge.Domain.DTOs.Birds;
-using Fledge.Domain.Helpers.Birds;
+using Fledge.Domain.Helpers.Starter;
 
-namespace Fledge.Tests.Helpers.Birds
+namespace Fledge.Tests.Helpers.Starter
 {
     /// <summary>Checks the list itself, which is edited by hand</summary>
     [TestFixture]
-    public class SeasonalSetListHelperTests
+    public class StarterSeasonalSetsTests
     {
-        private readonly IReadOnlyList<SeasonalSetDto> _sets = new SeasonalSetListHelper().GetSeasonalSets();
+        private readonly IReadOnlyList<SeasonalSetDto> _sets = new StarterListHelper().GetSeasonalSets();
 
         [Test]
         public void GetSeasonalSets_Birds_AreKnownAndSafeToLookFor()
         {
-            var safe = new SpeciesListHelper().GetListedSpecies().Where(species => !species.Sensitive).Select(species => species.Code).ToHashSet();
+            var safe = new StarterListHelper().GetSpecies().Where(species => !species.Sensitive).Select(species => species.Code).ToHashSet();
 
             Assert.That(_sets.SelectMany(set => set.Birds).Except(safe), Is.Empty);
             Assert.That(_sets.Select(set => set.Birds), Has.All.Unique);

@@ -18,6 +18,7 @@ namespace Fledge.Core.Extensions
             { ResultErrorType.NotFound, (StatusCodes.Status404NotFound, "Not Found") },
             { ResultErrorType.Conflict, (StatusCodes.Status409Conflict, "Conflict") },
             { ResultErrorType.Unauthorized, (StatusCodes.Status401Unauthorized, "Unauthorized") },
+            { ResultErrorType.Forbidden, (StatusCodes.Status403Forbidden, "Forbidden") },
         };
 
         /// <summary>

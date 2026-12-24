@@ -1,16 +1,16 @@
 using Fledge.Domain.DTOs.Birds;
-using Fledge.Domain.Helpers.Birds;
+using Fledge.Domain.Helpers.Starter;
 
-namespace Fledge.Tests.Helpers.Birds
+namespace Fledge.Tests.Helpers.Starter
 {
     /// <summary>Checks the list itself, which is edited by hand</summary>
     [TestFixture]
-    public class SpeciesListHelperTests
+    public class StarterSpeciesTests
     {
-        private readonly IReadOnlyList<ListedSpeciesDto> _species = new SpeciesListHelper().GetListedSpecies();
+        private readonly IReadOnlyList<ListedSpeciesDto> _species = new StarterListHelper().GetSpecies();
 
         [Test]
-        public void GetListedSpecies_CodesNamesAndKeys_AppearOnce()
+        public void GetSpecies_CodesNamesAndKeys_AppearOnce()
         {
             Assert.That(_species, Is.Not.Empty);
             Assert.That(_species.Select(species => species.Code), Is.Unique);
@@ -19,7 +19,7 @@ namespace Fledge.Tests.Helpers.Birds
         }
 
         [Test]
-        public void GetListedSpecies_CodesAndKeys_AreWellFormed()
+        public void GetSpecies_CodesAndKeys_AreWellFormed()
         {
             Assert.That(_species.Select(species => species.Code), Has.All.Match("^[a-z]+(-[a-z]+)*$"));
             Assert.That(_species.SelectMany(species => new[] { species.GbifKey, species.GbifGenusKey }).OfType<string>(), Has.All.Match("^[0-9]+$"));
@@ -27,7 +27,7 @@ namespace Fledge.Tests.Helpers.Birds
         }
 
         [Test]
-        public void GetListedSpecies_Text_IsThereAndFitsItsPlace()
+        public void GetSpecies_Text_IsThereAndFitsItsPlace()
         {
             // A tip has one line of a phone's list
             Assert.That(_species.Select(species => species.Tip.Length), Has.All.InRange(1, 45));
@@ -36,7 +36,7 @@ namespace Fledge.Tests.Helpers.Birds
         }
 
         [Test]
-        public void GetListedSpecies_WhatToNotice_IsFilledInOnce()
+        public void GetSpecies_WhatToNotice_IsFilledInOnce()
         {
             using (Assert.EnterMultipleScope())
             {

@@ -129,7 +129,7 @@ using (var scope = app.Services.CreateScope())
 
 using (var scope = app.Services.CreateScope())
 {
-    await scope.ServiceProvider.GetRequiredService<ISpeciesImportService>().ImportSpecies();
+    await scope.ServiceProvider.GetRequiredService<IStarterBirdService>().AddStarterBirds();
 }
 
 var environmentalSettingHelper = app.Services.GetRequiredService<IEnvironmentalSettingHelper>();
@@ -171,11 +171,11 @@ app.MapFledgeHangfireDashboard(environmentalSettingHelper);
 HangfireJobSetup.SetupRecurringJobs();
 #endif
 
-// Fills an empty database, and picks up reserves added to the list by a new version (quick when there are none)
-var reservesJobId = BackgroundJob.Enqueue<IReserveImportService>(service => service.ImportNewReserves());
+// Fills an empty database, and picks up reserves a new version has added to the starter list (quick when there are none)
+var reservesJobId = BackgroundJob.Enqueue<IReserveImportService>(service => service.AddStarterReserves());
 
 #if !DEBUG
-// Takes about three quarters of an hour the first time. In debug the database is new each time, so there each list is made when its
+// Takes over two hours the first time. In debug the database is new each time, so there each list is made when its
 // reserve is first opened instead
 BackgroundJob.ContinueJobWith<IBirdListImportService>(reservesJobId, service => service.ImportBirdLists());
 #endif
