@@ -1,3 +1,4 @@
+import { throwIfFailed } from '@/helpers/api/apiError'
 import { SessionTransport } from '@/interfaces/SessionTransport'
 import { DeleteUserSessionRequest } from '@/interfaces/api/auth/DeleteUserSessionRequest'
 import { LoginUserResponse } from '@/interfaces/api/auth/LoginUserResponse'
@@ -9,7 +10,13 @@ export const sessionTransport: SessionTransport = {
   addAuth: async (config: InternalAxiosRequestConfig) => config,
   refresh: async (client: AxiosInstance): Promise<boolean> => {
     const response = await client.post('/api/Auth/RefreshToken')
-    return response.status === 200
+
+    if (response.status === 401) {
+      return false
+    }
+
+    throwIfFailed(response)
+    return true
   },
   saveLogin: async (_response: LoginUserResponse | null): Promise<void> => {},
   logoutRequest: async (): Promise<DeleteUserSessionRequest> => ({ refreshToken: null }),

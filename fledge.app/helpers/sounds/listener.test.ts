@@ -142,4 +142,76 @@ describe('createListener', () => {
     expect(engine.close).toHaveBeenCalled()
     expect(listener.getState().status).toBe('starting')
   })
+
+  it('does not start listening if they leave while the model is downloading', async () => {
+    let finish = () => {}
+    const { listener, microphone } = setUp({
+      isDownloaded: async () => false,
+      download: () => new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    })
+    await listener.open(model)
+    const downloading = listener.download()
+    listener.setAway('outOfFledge', true)
+    expect(listener.getState().status).toBe('downloading')
+    finish()
+    await downloading
+    expect(listener.getState().status).toBe('paused')
+    expect(microphone.start).not.toHaveBeenCalled()
+
+    listener.setAway('outOfFledge', false)
+    await listener.start()
+    expect(listener.getState().status).toBe('listening')
+  })
+
+  it('starts after a download if they came back in time', async () => {
+    let finish = () => {}
+    const { listener } = setUp({
+      isDownloaded: async () => false,
+      download: () => new Promise<void>((resolve) => {
+        finish = resolve
+      }),
+    })
+    await listener.open(model)
+    const downloading = listener.download()
+    listener.setAway('onAnotherPage', true)
+    listener.setAway('onAnotherPage', false)
+    finish()
+    await downloading
+    expect(listener.getState().status).toBe('listening')
+  })
+
+  it('does not start if they leave while the model is loading, and loads it once', async () => {
+    let finish = () => {}
+    const load = vi.fn(() => new Promise<undefined>((resolve) => {
+      finish = () => resolve(undefined)
+    }))
+    const { listener, microphone } = setUp({ load })
+    const opening = listener.open(model)
+    await vi.waitFor(() => expect(load).toHaveBeenCalled())
+    listener.setAway('onAnotherPage', true)
+    const carryingOn = listener.start()
+    finish()
+    await Promise.all([opening, carryingOn])
+    expect(microphone.start).toHaveBeenCalledOnce()
+    expect(load).toHaveBeenCalledOnce()
+  })
+
+  it("carries on through Android's question about the microphone, but not if they go to another page", async () => {
+    for (const [where, status] of [['outOfFledge', 'listening'], ['onAnotherPage', 'paused']] as const) {
+      let answer: (_isAllowed: boolean) => void = () => undefined
+      const { listener, microphone } = setUp({}, () => new Promise((resolve) => {
+        answer = resolve
+      }))
+      const opening = listener.open(model)
+      await vi.waitFor(() => expect(microphone.start).toHaveBeenCalled())
+      listener.setAway(where, true)
+      microphone.stop.mockClear()
+      answer(true)
+      await opening
+      expect(listener.getState().status).toBe(status)
+      expect(microphone.stop).toHaveBeenCalledTimes(status === 'paused' ? 1 : 0)
+    }
+  })
 })

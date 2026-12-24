@@ -30,10 +30,5 @@ export const createSoundWindows = () => {
       isNew = 0
       return recent.some((sample) => Math.abs(sample) > SILENCE) ? recent.slice() : null
     },
-    /** After a pause, so the sound before it isn't joined to the sound after */
-    clear: () => {
-      filled = 0
-      isNew = 0
-    },
   }
 }

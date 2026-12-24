@@ -27,6 +27,9 @@ export interface ListeningState {
   slices: SoundSlice[]
 }
 
+/** Where they are when they aren't looking at the page: elsewhere in Fledge, or out of it */
+export type Away = 'onAnotherPage' | 'outOfFledge'
+
 export const notListening: ListeningState = { status: 'starting', downloaded: 0, seconds: 0, heard: [], slices: [] }
 
 /** Slices to save up before showing them: four times a second looks live, and drawing every one would be a waste */
@@ -39,7 +42,10 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
   let engine: SoundEngine | null = null
   let microphone: Microphone | null = null
   let model: SoundModelDto | null = null
-  let isLoaded = false
+  let loading: Promise<void> | null = null
+  /** The microphone's being asked for, which can put a question on the screen */
+  let isAsking = false
+  const away = new Set<Away>()
   let usual: ReadonlySet<string> = new Set()
   // Goes up each time it starts or stops, so anything still being waited for knows it's too late
   let turn = 0
@@ -111,11 +117,11 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
     set({ status: 'starting' })
 
     try {
-      if (!isLoaded) {
-        await engine.load(model)
-        isLoaded = true
-      }
+      loading ??= engine.load(model)
+      await loading
     } catch {
+      loading = null
+
       if (thisTurn === turn) {
         set({ status: 'failed' })
       }
@@ -131,6 +137,7 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
     microphone = used
     const hear = makeEar(Object.entries(model.birds))
     let result: ListeningStatus
+    isAsking = true
 
     try {
       result = await used.start((sound, sampleRate) => thisTurn === turn && hear(sound, sampleRate)) ? 'listening' : 'refused'
@@ -138,11 +145,22 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       result = 'noMicrophone'
     }
 
+    isAsking = false
+
     if (thisTurn === turn) {
       set({ status: result })
-    } else if (microphone !== used) {
+    } else if (microphone !== used || state.status === 'paused') {
       // They left while it was asking for the microphone
       used.stop()
+    }
+  }
+
+  /** For starting by itself. Nobody expects a microphone to come on behind another page or another app */
+  const startIfHere = async () => {
+    if (away.size === 0) {
+      await start()
+    } else {
+      set({ status: 'paused' })
     }
   }
 
@@ -161,7 +179,7 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       const opened = createEngine()
       engine = opened
       model = wanted
-      isLoaded = false
+      loading = null
       const isHere = await opened.isDownloaded(wanted).catch(() => false)
 
       if (engine !== opened) {
@@ -169,7 +187,7 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       }
 
       if (isHere) {
-        await start()
+        await startIfHere()
       } else {
         set({ status: 'needsDownload' })
       }
@@ -194,10 +212,28 @@ export const createListener = (createEngine: () => SoundEngine, createMicrophone
       }
 
       if (engine === wanted) {
-        await start()
+        await startIfHere()
       }
     },
     start,
+    /** Pauses when they go. A download carries on, but doesn't start listening unless they're back */
+    setAway: (where: Away, isAway: boolean) => {
+      if (!isAway) {
+        away.delete(where)
+        return
+      }
+
+      // Android's own question about the microphone takes them out of Fledge for a moment
+      if (where === 'outOfFledge' && isAsking) {
+        return
+      }
+
+      away.add(where)
+
+      if (state.status === 'listening' || (state.status === 'starting' && engine !== null)) {
+        stop('paused')
+      }
+    },
     pause: () => {
       if (state.status === 'listening') {
         stop('paused')

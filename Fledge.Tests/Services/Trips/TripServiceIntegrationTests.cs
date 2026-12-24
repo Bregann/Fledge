@@ -110,6 +110,15 @@ namespace Fledge.Tests.Services.Trips
         }
 
         [Test]
+        public async Task SaveTrip_TheDatabaseFails_IsNotCalledAConflict()
+        {
+            // Their account has gone, so there's nobody for the trip to belong to
+            await DbContext.Users.ExecuteDeleteAsync();
+
+            await Assert.ThrowsAsync<DbUpdateException>(() => _tripService.SaveTrip(CreateRequest()));
+        }
+
+        [Test]
         public async Task SaveTrip_SomeoneElsesTrip_IsNotFoundAndUntouched()
         {
             var request = CreateRequest(Sighting("coot", 3));

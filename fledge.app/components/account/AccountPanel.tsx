@@ -1,4 +1,5 @@
 import Button from '@/components/common/Button'
+import DeleteButton from '@/components/common/DeleteButton'
 import SegmentedControl from '@/components/common/SegmentedControl'
 import { ThemePreference } from '@/constants/theme'
 import { useThemedStyles } from '@/hooks/ui/useThemedStyles'
@@ -14,6 +15,7 @@ interface AccountPanelProps {
   onThemeChange: (_preference: ThemePreference) => void
   onOpenCredits: () => void
   onSignOut: () => void
+  onDeleteAccount: () => void
 }
 
 const themeOptions: { value: ThemePreference, label: string }[] = [
@@ -22,7 +24,7 @@ const themeOptions: { value: ThemePreference, label: string }[] = [
   { value: 'system', label: 'Same as device' },
 ]
 
-export default function AccountPanel({ username, waitingCount, themePreference, signingOut, onThemeChange, onOpenCredits, onSignOut }: AccountPanelProps) {
+export default function AccountPanel({ username, waitingCount, themePreference, signingOut, onThemeChange, onOpenCredits, onSignOut, onDeleteAccount }: AccountPanelProps) {
   const styles = useThemedStyles(makeAccountStyles)
 
   return (
@@ -42,6 +44,11 @@ export default function AccountPanel({ username, waitingCount, themePreference, 
         </Text>
       )}
       <Button label="Sign out" icon="signOut" onPress={onSignOut} loading={signingOut} />
+      <DeleteButton
+        label="Delete account"
+        question="Delete your account? Your trips, photos and collection go too, on every device. You can't undo it."
+        onDelete={onDeleteAccount}
+      />
     </View>
   )
 }

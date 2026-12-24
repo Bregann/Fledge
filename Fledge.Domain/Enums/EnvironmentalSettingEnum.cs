@@ -16,6 +16,9 @@ namespace Fledge.Domain.Enums
         GeminiApiKey,
 
         // Optional: which Gemini model to ask, e.g. gemini-flash-latest, which is what it uses without this
-        GeminiModel
+        GeminiModel,
+
+        // Optional: "false" stops anyone else making an account. The first account can always be made
+        AllowSignUps
     }
 }

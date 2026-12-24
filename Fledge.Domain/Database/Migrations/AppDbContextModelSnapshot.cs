@@ -18,7 +18,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261223170446_AddSpeciesSound";
+    public override string LastMigrationId => "20261224135849_HashRefreshTokens";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -410,7 +410,10 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsRevoked")
                     .HasColumnType("boolean");
 
-                b.Property<string>("Token")
+                b.Property<Guid>("SessionId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("TokenHash")
                     .IsRequired()
                     .HasColumnType("text");
 
@@ -419,7 +422,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("Token")
+                b.HasIndex("SessionId");
+
+                b.HasIndex("TokenHash")
                     .IsUnique();
 
                 b.HasIndex("UserId");

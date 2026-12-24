@@ -29,7 +29,7 @@ const noAuthApiClient = axios.create({
 })
 
 // Holds the in-flight refresh so that concurrent 401s all await the same network call
-// instead of each spending the (single-use) refresh token
+// instead of each spending the refresh token
 let refreshPromise: Promise<boolean> | null = null
 let hasLoggedOut = false
 /** Whether this outage has been mentioned: once is enough, until a request gets through again */
@@ -41,22 +41,17 @@ const forceLogout = async (): Promise<void> => {
   sessionEvents.emitExpired()
 }
 
+/** False when the session is over. Rejects when the server couldn't say */
 const performRefresh = async (): Promise<boolean> => {
   try {
     const refreshed = await sessionTransport.refresh(noAuthApiClient)
 
+    // Only when the server turns the session down. No signal or a server error rejects instead, and they stay signed in
     if (!refreshed) {
       await forceLogout()
     }
 
     return refreshed
-  } catch (error) {
-    // No connection isn't a rejected session: stay signed in until it's back
-    if (!isUnreachableError(error)) {
-      await forceLogout()
-    }
-
-    return false
   } finally {
     refreshPromise = null
   }
@@ -80,6 +75,9 @@ const isUnreachable = (error: AxiosError) =>
 
 /** The request didn't get an answer from the API: no connection, a timeout, or the proxy says the API is down */
 export const isUnreachableError = (error: unknown): boolean => axios.isAxiosError(error) && isUnreachable(error)
+
+/** The server said they aren't signed in, rather than not answering or going wrong */
+export const isSignedOutError = (error: unknown): boolean => axios.isAxiosError(error) && error.response?.status === 401
 
 noAuthApiClient.interceptors.response.use(
   reachable,

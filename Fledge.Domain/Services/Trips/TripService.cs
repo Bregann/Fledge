@@ -7,6 +7,7 @@ using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Results;
 using Fledge.Domain.Services.Photos;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using System.Linq.Expressions;
 
 namespace Fledge.Domain.Services.Trips
@@ -157,11 +158,17 @@ namespace Fledge.Domain.Services.Trips
                 await context.SaveChangesAsync();
                 return Result.Ok();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException ex) when (IsSavedElsewhere(ex))
             {
                 // The same trip was being saved by another request at the same moment, e.g. one the device gave up waiting for
                 return Result.ConflictFail("That trip is being saved already. Try again in a moment");
             }
+        }
+
+        private static bool IsSavedElsewhere(DbUpdateException exception)
+        {
+            return exception is DbUpdateConcurrencyException
+                || exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
         }
 
         private static void SetSightings(Trip trip, List<SaveTripSightingRequest> requested, Dictionary<string, int> speciesIds)

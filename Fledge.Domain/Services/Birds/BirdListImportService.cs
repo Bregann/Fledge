@@ -2,6 +2,7 @@ using Fledge.Domain.Database.Context;
 using Fledge.Domain.Database.Models;
 using Fledge.Domain.Interfaces.Api.Birds;
 using Fledge.Domain.Interfaces.Helpers.Birds;
+using Fledge.Domain.Interfaces.Helpers.Database;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Microsoft.EntityFrameworkCore;
 using NetTopologySuite.Geometries;
@@ -9,7 +10,11 @@ using Serilog;
 
 namespace Fledge.Domain.Services.Birds
 {
-    public class BirdListImportService(AppDbContext context, IGbifClient gbifClient, IBirdListHelper birdListHelper) : IBirdListImportService
+    public class BirdListImportService(
+        AppDbContext context,
+        IGbifClient gbifClient,
+        IBirdListHelper birdListHelper,
+        IDatabaseLockHelper databaseLockHelper) : IBirdListImportService
     {
         private const int RefreshAfterDays = 30;
         private const int YearsOfRecords = 10;
@@ -24,6 +29,23 @@ namespace Fledge.Domain.Services.Birds
         private const double MetresPerDegree = 111_320;
 
         public async Task ImportBirdLists()
+        {
+            // It can take three quarters of an hour, so the daily run can start while the one from starting up is still going
+            if (!await databaseLockHelper.TryRunAlone(nameof(ImportBirdLists), ImportStaleBirdLists))
+            {
+                Log.Information("[Bird List Import] Left to the import that's already running");
+            }
+        }
+
+        public async Task ImportMissingBirdList(int reserveId)
+        {
+            if (await context.Reserves.AnyAsync(reserve => reserve.Id == reserveId && reserve.BirdsImportedAt == null))
+            {
+                await ImportBirdList(reserveId);
+            }
+        }
+
+        private async Task ImportStaleBirdLists()
         {
             var staleDate = DateTime.UtcNow.AddDays(-RefreshAfterDays);
             var reserveIds = await context.Reserves
@@ -41,14 +63,6 @@ namespace Fledge.Domain.Services.Birds
             }
 
             Log.Information($"[Bird List Import] Made {reserveIds.Count} bird lists");
-        }
-
-        public async Task ImportMissingBirdList(int reserveId)
-        {
-            if (await context.Reserves.AnyAsync(reserve => reserve.Id == reserveId && reserve.BirdsImportedAt == null))
-            {
-                await ImportBirdList(reserveId);
-            }
         }
 
         private async Task ImportBirdList(int reserveId)

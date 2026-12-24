@@ -7,6 +7,7 @@ using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Interfaces.Helpers.Photos;
 using Fledge.Domain.Results;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using System.Linq.Expressions;
 using System.Security.Cryptography;
 
@@ -20,6 +21,7 @@ namespace Fledge.Domain.Services.Photos
         TimeProvider timeProvider) : IPhotoService
     {
         private const int MostPerSighting = 20;
+        private const int MostPerAccount = 2000;
 
         public static readonly Expression<Func<Photo, PhotoDto>> ToDto = photo => new PhotoDto
         {
@@ -60,6 +62,11 @@ namespace Fledge.Domain.Services.Photos
                 return Result<PhotoDto>.Fail($"A bird can have {MostPerSighting} photos on each trip");
             }
 
+            if (await context.Photos.CountAsync(photo => photo.Sighting.Trip.UserId == userId) >= MostPerAccount)
+            {
+                return Result<PhotoDto>.Fail($"You can keep {MostPerAccount:N0} photos. Delete some to add more");
+            }
+
             using var data = new MemoryStream();
             await file.CopyToAsync(data);
 
@@ -84,10 +91,16 @@ namespace Fledge.Domain.Services.Photos
             {
                 await context.SaveChangesAsync();
             }
-            catch (DbUpdateException)
+            catch (DbUpdateException ex)
             {
-                // Being saved by another request at the same moment, or its bird has just been taken off the trip
                 photoFileHelper.Delete(photo.Key);
+
+                // Being saved by another request at the same moment, or its bird has just been taken off the trip
+                if (ex.InnerException is not PostgresException { SqlState: PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.ForeignKeyViolation })
+                {
+                    throw;
+                }
+
                 return Result<PhotoDto>.ConflictFail("That photo couldn't be saved just now. Try again in a moment");
             }
 

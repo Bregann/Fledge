@@ -19,7 +19,7 @@ Core principles:
 
 ```
 Fledge.sln
-├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (ResultExtensions), Program.cs. Thin
+├── Fledge.Core/       ASP.NET Core host: Controllers, Extensions (results, and what Program.cs sets up), Program.cs. Thin
 ├── Fledge.Domain/     Everything else
 │   ├── Database/      Context, Models, Migrations
 │   ├── Data/          reserves.json, species.json, lookalikes.json, seasonalSets.json and soundModel.json, written by hand
@@ -59,7 +59,8 @@ Fledge.sln
   ```
 - Settings: only the connection string, the JWT values and `SeqUrl` are environment variables. Everything else is a row in
   `EnvironmentalSettings`, named in `EnvironmentalSettingEnum` and read through `IEnvironmentalSettingHelper`.
-- Hangfire runs the jobs. Recurring ones are set up in `HangfireJobSetup` and only run in Release.
+- Hangfire runs the jobs. Recurring ones are set up in `HangfireJobSetup` and only run in Release. One that takes more than a few minutes
+  runs through `IDatabaseLockHelper`, so two never overlap.
 - Places are PostGIS geometry (SRID 4326, longitude first) through NetTopologySuite. Every database image is `postgis/postgis`.
 - **Reserves come from `Data/reserves.json`**, a hand-picked list of OpenStreetMap references. `ReserveImportService` fetches their
   boundaries from the Overpass server in the `OverpassUrl` setting. Get references from OpenStreetMap; never guess one.
@@ -71,7 +72,8 @@ Fledge.sln
   the birds, so filtering works with no signal. List what's true of either sex at any time of year: leaving a bird out is worse than
   leaving one in.
 - **Trips are saved whole.** The device makes a trip's id and `SaveTrip` takes all of it, so sending one twice does no harm. The
-  latest `ChangedAt` wins, and the answer is the trip as it's now stored.
+  latest `ChangedAt` wins, and the answer is the trip as it's now stored. A 409 is only for a trip that's being saved twice at once: any other
+  database error stays a 500, so it's logged.
 - **Photos** are files on disk (`IPhotoFileHelper`), two sizes each, with only their details in the database. `PhotoResizeHelper` always
   re-encodes what it's sent, so nothing about the camera or the place is kept. `GetPhoto` needs no sign-in because an image tag can't
   send a token: the photo's random `Key` is the secret, so never log it or show it to anyone else.
@@ -86,6 +88,9 @@ Fledge.sln
 A one-hour JWT and a 30-day refresh token that's replaced each time it's used. The web gets both as HttpOnly cookies
 (`RefreshToken`); Android gets them in the body when `isMobile` is true, keeps them in secure storage and sends a bearer token
 (`RefreshAppToken`). The first account created is the admin.
+
+Only a hash of each refresh token is stored. Using one ends those before it, but it keeps working itself until its replacement is used, because
+the answer can be lost on a weak signal. In the app, only a 401 ends a session: no answer or a server error never signs anyone out.
 
 ### Tests
 
@@ -105,9 +110,9 @@ database. Never mock the database. Mocks come from `MockFactory`, rows from `Tes
 - **API calls** go through `helpers/api/apiClient`, which refreshes the session once on a 401. Queries are defined in
   `helpers/api/queryHelper.ts` with keys from the `QueryKeys` enum.
 - **Trips work with no signal.** Every change goes through `useTrips` (`context/tripContext`), which saves it on the device before
-  sending it. The rules are plain functions in `helpers/trips`, with unit tests: `tripChanges` makes a changed trip, `deviceTrips` is
-  what's waiting, `tripSender` sends it. Never write to the trips query from a screen. Photos wait in the same place, with their files in
-  `helpers/photos`, and go after the trip they belong to.
+  sending it. The rules are plain functions in `helpers/trips`, with unit tests: `tripChanges` makes a changed trip, `deviceTrips`
+  is what's waiting, `tripSender` sends it. Never write to the trips query from a screen, and never save over trips that couldn't
+  be read. Photos wait in the same place, with their files in `helpers/photos`, and go after the trip they belong to.
 - **The game** (`helpers/game`, `components/game`) is worked out from the trips too: badges, rarity, seasonal sets, what one find did
   (`measureFind`) and what a trip did (`summariseTrip`). `useCollected` gives them what they need. Don't store any of it.
 - **`found` is the only full-blue page.** Its colours are `eventColours`, and `AppShell` takes a phone's tabs away for it.

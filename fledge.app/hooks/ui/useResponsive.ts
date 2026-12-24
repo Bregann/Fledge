@@ -1,6 +1,6 @@
 import { useWindowDimensions } from 'react-native'
 
-// Wide enough for the icon rail, queue panel and player bar
+// Wide enough for the side navigation and a panel beside the page
 const DESKTOP_MIN_WIDTH = 900
 
 /** Picks the layout by window width, never by platform: a narrow browser gets the phone layout */

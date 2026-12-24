@@ -20,11 +20,16 @@ const TRY_AGAIN_AFTER = 30000
 export function useTripSending(username: string | null, store: TripStore | null, files: PhotoFiles | null, device: DeviceTrips | null): { isCutOff: boolean } {
   const queryClient = useQueryClient()
   const isSending = useRef(false)
+  const signedInAs = useRef(username)
   const [isCutOff, setIsCutOff] = useState(false)
   // Goes up when it's time to look again: after each try, and when the signal or the app comes back
   const [round, setRound] = useState(0)
   const [hurry, setHurry] = useState(false)
   const isWaiting = device !== null && isAnythingToSend(device)
+
+  useEffect(() => {
+    signedInAs.current = username
+  }, [username])
 
   useEffect(() => {
     if (username === null || store === null || files === null || !isWaiting) {
@@ -64,7 +69,7 @@ export function useTripSending(username: string | null, store: TripStore | null,
             return changeAnswer(({ photos }) => ({ photos: [...photos.filter((photo) => photo.id !== saved.id), saved] }))
           },
           onPhotoDeleted: (id) => changeAnswer(({ photos }) => ({ photos: photos.filter((photo) => photo.id !== id) })),
-        })
+        }, () => signedInAs.current === username)
         setIsCutOff(false)
       } catch {
         setIsCutOff(true)

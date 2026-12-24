@@ -13,10 +13,10 @@ export default function MapAttribution({ bottom = 0 }: MapAttributionProps) {
 
   return (
     <View style={[styles.attribution, { bottom }]}>
-      <Pressable role="link" onPress={() => Linking.openURL('https://openfreemap.org')} hitSlop={{ top: 12, bottom: 12 }}>
+      <Pressable role="link" onPress={() => Linking.openURL('https://openfreemap.org')} style={styles.attributionLink}>
         <Text style={styles.attributionText}>OpenFreeMap © OpenMapTiles</Text>
       </Pressable>
-      <Pressable role="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')} hitSlop={{ top: 12, bottom: 12 }}>
+      <Pressable role="link" onPress={() => Linking.openURL('https://www.openstreetmap.org/copyright')} style={styles.attributionLink}>
         <Text style={styles.attributionText}>© OpenStreetMap</Text>
       </Pressable>
     </View>

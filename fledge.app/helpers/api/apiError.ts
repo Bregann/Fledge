@@ -1,4 +1,4 @@
-import { AxiosResponse } from 'axios'
+import { AxiosResponse, isAxiosError } from 'axios'
 
 /** A failed API call, carrying ProblemDetails.detail (always safe to show, see ResultExtensions) */
 export class ApiError extends Error {
@@ -16,6 +16,15 @@ export const throwIfFailed = (response: AxiosResponse, fallbackMessage = 'Someth
     const detail = (response.data as { detail?: string } | undefined)?.detail
     throw new ApiError(response.status, detail ?? fallbackMessage)
   }
+}
+
+/** The status the server answered with, or null when it didn't answer */
+export const statusOf = (error: unknown): number | null => {
+  if (error instanceof ApiError) {
+    return error.status
+  }
+
+  return isAxiosError(error) ? error.response?.status ?? null : null
 }
 
 /** What to tell someone about a failed query */

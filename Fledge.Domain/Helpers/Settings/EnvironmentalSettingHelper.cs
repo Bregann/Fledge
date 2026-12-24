@@ -3,6 +3,7 @@ using Fledge.Domain.Enums;
 using Fledge.Domain.Interfaces.Helpers.Settings;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Serilog;
 
 namespace Fledge.Domain.Helpers.Settings
 {
@@ -15,10 +16,23 @@ namespace Fledge.Domain.Helpers.Settings
             using (var scope = serviceProvider.CreateScope())
             {
                 var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                _environmentalSettings = await dbContext.EnvironmentalSettings.ToDictionaryAsync(
-                    x => Enum.Parse<EnvironmentalSettingEnum>(x.Key),
-                    x => x.Value
-                );
+                var saved = await dbContext.EnvironmentalSettings.AsNoTracking().ToListAsync();
+                var settings = new Dictionary<EnvironmentalSettingEnum, string>();
+
+                foreach (var setting in saved)
+                {
+                    if (Enum.TryParse<EnvironmentalSettingEnum>(setting.Key, out var key))
+                    {
+                        settings[key] = setting.Value;
+                    }
+                    else
+                    {
+                        // E.g. one that a newer version added, before going back to this one
+                        Log.Warning($"[Settings] Ignored {setting.Key}, which this version doesn't know");
+                    }
+                }
+
+                _environmentalSettings = settings;
             }
         }
 
@@ -51,7 +65,8 @@ namespace Fledge.Domain.Helpers.Settings
                 await dbContext.SaveChangesAsync();
             }
 
-            _environmentalSettings[key] = newValue;
+            // A new dictionary, because other requests can be reading this one
+            _environmentalSettings = new(_environmentalSettings) { [key] = newValue };
             return true;
         }
     }

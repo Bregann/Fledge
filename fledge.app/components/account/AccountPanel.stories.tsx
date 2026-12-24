@@ -4,7 +4,7 @@ import AccountPanel from './AccountPanel'
 
 const meta = {
   component: AccountPanel,
-  args: { username: 'wren', waitingCount: 0, themePreference: 'light', signingOut: false, onThemeChange: fn(), onOpenCredits: fn(), onSignOut: fn() },
+  args: { username: 'wren', waitingCount: 0, themePreference: 'light', signingOut: false, onThemeChange: fn(), onOpenCredits: fn(), onSignOut: fn(), onDeleteAccount: fn() },
 } satisfies Meta<typeof AccountPanel>
 
 export default meta
@@ -19,6 +19,16 @@ export const Default: Story = {
     await expect(args.onOpenCredits).toHaveBeenCalledOnce()
     await userEvent.click(canvas.getByRole('button', { name: 'Sign out' }))
     await expect(args.onSignOut).toHaveBeenCalledOnce()
+  },
+}
+
+export const DeletingAccount: Story = {
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole('button', { name: 'Delete account' }))
+    await expect(canvas.getByRole('alert')).toHaveTextContent(/Your trips, photos and collection go too/)
+    await expect(args.onDeleteAccount).not.toHaveBeenCalled()
+    await userEvent.click(canvas.getByRole('button', { name: 'Delete it' }))
+    await expect(args.onDeleteAccount).toHaveBeenCalledOnce()
   },
 }
 

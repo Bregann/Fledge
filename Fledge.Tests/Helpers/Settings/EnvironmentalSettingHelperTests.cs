@@ -1,4 +1,5 @@
 using Fledge.Domain.Database.Context;
+using Fledge.Domain.Database.Models;
 using Fledge.Domain.Enums;
 using Fledge.Domain.Helpers.Settings;
 using Fledge.Tests.Infrastructure;
@@ -61,6 +62,20 @@ namespace Fledge.Tests.Helpers.Settings
                 Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.GeminiApiKey), Is.Null);
                 Assert.That(_environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.GeminiModel), Is.Null);
             }
+        }
+
+        [Test]
+        public async Task LoadEnvironmentalSettings_WithAnUnknownSetting_ShouldLoadTheRest()
+        {
+            // Arrange
+            DbContext.EnvironmentalSettings.Add(new EnvironmentalSetting { Key = "FromANewerVersion", Value = "x" });
+            await DbContext.SaveChangesAsync();
+
+            // Act
+            await _environmentalSettingHelper.LoadEnvironmentalSettings();
+
+            // Assert
+            Assert.That(_environmentalSettingHelper.GetEnvironmentalSettingValue(EnvironmentalSettingEnum.HangfireUsername), Is.EqualTo("admin"));
         }
 
         [Test]

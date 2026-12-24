@@ -74,6 +74,14 @@ they were added needs making again.
 The reserves fill in a few seconds after the API starts, from OpenStreetMap's Overpass server. It refuses some networks: point
 the `OverpassUrl` setting at another Overpass server if yours is one.
 
+## Accounts
+
+Anyone who can reach your server can make an account. To stop that, add an `AllowSignUps` row set to `false` to the
+`EnvironmentalSettings` table and restart the API. The first account can always be made.
+
+People can delete their account on its page in the app, which deletes their trips and photos too. There's no way to reset a forgotten
+password yet, because Fledge doesn't send email.
+
 ## Reserves
 
 [Fledge.Domain/Data/reserves.json](Fledge.Domain/Data/reserves.json) is the hand-picked list. To add one, find it on
@@ -105,6 +113,8 @@ Only use a photo that's CC0 or CC BY, and pick it by eye.
 The API shrinks each photo to two sizes and saves them as files, without where or when they were taken. In Docker they're in
 `/app/Photos`, which [docker-compose.example.yml](docker-compose.example.yml) keeps in a folder beside it. **Back that folder up along with
 the database.** On your own machine they're in `Fledge.Core/bin`.
+
+Each account can keep 2,000 photos.
 
 Photos are only listed for whoever took them, but anyone with a photo's exact address can open it. The address has a long random key.
 

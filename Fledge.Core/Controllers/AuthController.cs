@@ -12,7 +12,7 @@ namespace Fledge.Core.Controllers
     [Route("api/[controller]/[action]")]
     [ApiController]
     [Authorize]
-    public class AuthController(IAuthService authService) : ControllerBase
+    public class AuthController(IAuthService authService, IAccountService accountService) : ControllerBase
     {
         public const string AccessTokenCookie = "accessToken";
         public const string RefreshTokenCookie = "refreshToken";
@@ -87,6 +87,14 @@ namespace Fledge.Core.Controllers
         {
             var result = await authService.GetCurrentUser();
             return result.ToActionResult();
+        }
+
+        [HttpDelete]
+        public async Task<ActionResult> DeleteAccount()
+        {
+            await accountService.DeleteAccount();
+            ClearAuthCookies();
+            return Ok();
         }
 
         // Android keeps the tokens in secure storage; the web never sees them

@@ -25,10 +25,13 @@ export function useListening(model: SoundModelDto | undefined, usual: ReadonlySe
   }, [listener, model])
 
   // Nobody expects a microphone to be on behind another page or another app
-  useFocusEffect(useCallback(() => listener.pause, [listener]))
+  useFocusEffect(useCallback(() => {
+    listener.setAway('onAnotherPage', false)
+    return () => listener.setAway('onAnotherPage', true)
+  }, [listener]))
 
   useEffect(() => {
-    const subscription = AppState.addEventListener('change', (appState) => appState !== 'active' && listener.pause())
+    const subscription = AppState.addEventListener('change', (appState) => listener.setAway('outOfFledge', appState !== 'active'))
     return () => subscription.remove()
   }, [listener])
 

@@ -1,4 +1,6 @@
 using Fledge.Domain.DTOs.Auth.Requests;
+using Fledge.Domain.Enums;
+using Fledge.Domain.Helpers.Auth;
 using Fledge.Domain.Interfaces.Helpers.Auth;
 using Fledge.Domain.Results;
 using Fledge.Domain.Services.Auth;
@@ -15,6 +17,8 @@ namespace Fledge.Tests.Services.Auth
     public class AuthServiceIntegrationTests : DatabaseIntegrationTestBase
     {
         private Mock<IUserContextHelper> _userContextHelper = null!;
+        private RefreshTokenHelper _refreshTokenHelper = null!;
+        private Dictionary<EnvironmentalSettingEnum, string> _settings = null!;
         private AuthService _authService = null!;
 
         protected override Task CustomSetUp()
@@ -25,7 +29,10 @@ namespace Fledge.Tests.Services.Auth
             Environment.SetEnvironmentVariable("JwtValidAudience", "fledge");
 
             _userContextHelper = MockFactory.CreateUserContextHelper();
-            _authService = new AuthService(DbContext, _userContextHelper.Object);
+            _refreshTokenHelper = new RefreshTokenHelper();
+            _settings = [];
+            _authService = new AuthService(
+                DbContext, _userContextHelper.Object, _refreshTokenHelper, MockFactory.CreateEnvironmentalSettingHelper(_settings).Object);
             return Task.CompletedTask;
         }
 
@@ -52,7 +59,7 @@ namespace Fledge.Tests.Services.Auth
 
             var claims = new JwtSecurityTokenHandler().ReadJwtToken(result.Value.AccessToken).Claims;
             Assert.That(claims.Single(x => x.Type == ClaimTypes.NameIdentifier).Value, Is.EqualTo(user.Id.ToString()));
-            Assert.That((await DbContext.UserRefreshTokens.SingleAsync()).Token, Is.EqualTo(result.Value.RefreshToken));
+            Assert.That((await DbContext.UserRefreshTokens.SingleAsync()).TokenHash, Is.EqualTo(_refreshTokenHelper.Hash(result.Value.RefreshToken)));
         }
 
         [Test]
@@ -67,6 +74,36 @@ namespace Fledge.Tests.Services.Auth
             // Assert
             Assert.That(result.Success, Is.True);
             Assert.That((await DbContext.Users.SingleAsync(x => x.Username == "wren")).IsAdmin, Is.False);
+        }
+
+        [TestCase("false", false)]
+        [TestCase(" False ", false)]
+        [TestCase("true", true)]
+        public async Task RegisterUser_WithTheSignUpSetting_ShouldFollowIt(string setting, bool isOpen)
+        {
+            // Arrange
+            await TestDatabaseSeedHelper.SeedTestUser(DbContext);
+            _settings[EnvironmentalSettingEnum.AllowSignUps] = setting;
+
+            // Act
+            var result = await _authService.RegisterUser(CreateRegisterRequest());
+
+            // Assert
+            Assert.That(result.Success, Is.EqualTo(isOpen));
+            Assert.That(await DbContext.Users.CountAsync(), Is.EqualTo(isOpen ? 2 : 1));
+        }
+
+        [Test]
+        public async Task RegisterUser_WhenSignUpsAreClosedButNobodyHasOne_ShouldStillWork()
+        {
+            // Arrange
+            _settings[EnvironmentalSettingEnum.AllowSignUps] = "false";
+
+            // Act
+            var result = await _authService.RegisterUser(CreateRegisterRequest());
+
+            // Assert
+            Assert.That(result.Success, Is.True);
         }
 
         [TestCase("ab")]
@@ -136,7 +173,7 @@ namespace Fledge.Tests.Services.Auth
             // Assert
             Assert.That(result.Success, Is.True);
             Assert.That(result.Value.AccessToken, Is.Not.Empty);
-            Assert.That((await DbContext.UserRefreshTokens.SingleAsync()).Token, Is.EqualTo(result.Value.RefreshToken));
+            Assert.That((await DbContext.UserRefreshTokens.SingleAsync()).TokenHash, Is.EqualTo(_refreshTokenHelper.Hash(result.Value.RefreshToken)));
             Assert.That((await DbContext.Users.AsNoTracking().SingleAsync()).LastLoginAt, Is.GreaterThan(previousLogin));
         }
 
@@ -157,11 +194,11 @@ namespace Fledge.Tests.Services.Auth
         }
 
         [Test]
-        public async Task RefreshToken_WithValidToken_ShouldRotateIt()
+        public async Task RefreshToken_WithValidToken_ShouldGiveANewOneInTheSameSession()
         {
             // Arrange
             var user = await TestDatabaseSeedHelper.SeedTestUser(DbContext);
-            await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "old-token", DateTime.UtcNow.AddDays(1));
+            var old = await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "old-token", DateTime.UtcNow.AddDays(1));
 
             // Act
             var result = await _authService.RefreshToken("old-token");
@@ -170,9 +207,46 @@ namespace Fledge.Tests.Services.Auth
             Assert.That(result.Success, Is.True);
             Assert.That(result.Value.RefreshToken, Is.Not.EqualTo("old-token"));
 
-            var tokens = await DbContext.UserRefreshTokens.AsNoTracking().ToDictionaryAsync(x => x.Token, x => x.IsRevoked);
-            Assert.That(tokens["old-token"], Is.True);
-            Assert.That(tokens[result.Value.RefreshToken], Is.False);
+            var replacement = await DbContext.UserRefreshTokens.SingleAsync(x => x.Id != old.Id);
+            Assert.That(replacement.TokenHash, Is.EqualTo(_refreshTokenHelper.Hash(result.Value.RefreshToken)));
+            Assert.That(replacement.SessionId, Is.EqualTo(old.SessionId));
+        }
+
+        [Test]
+        public async Task RefreshToken_WhenTheAnswerWasLost_ShouldWorkAgainWithTheSameToken()
+        {
+            // Arrange
+            var user = await TestDatabaseSeedHelper.SeedTestUser(DbContext);
+            await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "old-token", DateTime.UtcNow.AddDays(1));
+            await _authService.RefreshToken("old-token");
+
+            // Act
+            var again = await _authService.RefreshToken("old-token");
+            var next = await _authService.RefreshToken(again.Value.RefreshToken);
+
+            // Assert
+            Assert.That(again.Success, Is.True);
+            Assert.That(next.Success, Is.True);
+        }
+
+        [Test]
+        public async Task RefreshToken_OnceItsReplacementIsUsed_ShouldFail()
+        {
+            // Arrange
+            var user = await TestDatabaseSeedHelper.SeedTestUser(DbContext);
+            await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "old-token", DateTime.UtcNow.AddDays(1));
+            await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "other-device", DateTime.UtcNow.AddDays(1));
+            var replacement = await _authService.RefreshToken("old-token");
+            await _authService.RefreshToken(replacement.Value.RefreshToken);
+            DbContext.ChangeTracker.Clear();
+
+            // Act
+            var old = await _authService.RefreshToken("old-token");
+            var otherDevice = await _authService.RefreshToken("other-device");
+
+            // Assert
+            Assert.That(old.ErrorType, Is.EqualTo(ResultErrorType.Unauthorized));
+            Assert.That(otherDevice.Success, Is.True);
         }
 
         [Test]
@@ -202,20 +276,38 @@ namespace Fledge.Tests.Services.Auth
         }
 
         [Test]
-        public async Task DeleteUserSession_ShouldRevokeOnlyThatToken()
+        public async Task DeleteUserSession_ShouldEndOnlyThatSession()
         {
             // Arrange
             var user = await TestDatabaseSeedHelper.SeedTestUser(DbContext);
             await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "phone", DateTime.UtcNow.AddDays(1));
             await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "web", DateTime.UtcNow.AddDays(1));
+            var replacement = await _authService.RefreshToken("phone");
 
             // Act
             await _authService.DeleteUserSession("phone");
+            DbContext.ChangeTracker.Clear();
 
             // Assert
-            var tokens = await DbContext.UserRefreshTokens.AsNoTracking().ToDictionaryAsync(x => x.Token, x => x.IsRevoked);
-            Assert.That(tokens["phone"], Is.True);
-            Assert.That(tokens["web"], Is.False);
+            Assert.That((await _authService.RefreshToken("phone")).Success, Is.False);
+            Assert.That((await _authService.RefreshToken(replacement.Value.RefreshToken)).Success, Is.False);
+            Assert.That((await _authService.RefreshToken("web")).Success, Is.True);
+        }
+
+        [Test]
+        public async Task DeleteOldRefreshTokens_ShouldKeepOnlyTheOnesThatWork()
+        {
+            // Arrange
+            var user = await TestDatabaseSeedHelper.SeedTestUser(DbContext);
+            await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "expired", DateTime.UtcNow.AddDays(-1));
+            await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "revoked", DateTime.UtcNow.AddDays(1), isRevoked: true);
+            var working = await TestDatabaseSeedHelper.SeedRefreshToken(DbContext, user.Id, "working", DateTime.UtcNow.AddDays(1));
+
+            // Act
+            await _authService.DeleteOldRefreshTokens();
+
+            // Assert
+            Assert.That(await DbContext.UserRefreshTokens.AsNoTracking().Select(x => x.Id).ToListAsync(), Is.EqualTo(new[] { working.Id }));
         }
 
         [Test]

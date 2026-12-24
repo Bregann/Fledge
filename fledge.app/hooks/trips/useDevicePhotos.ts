@@ -1,4 +1,5 @@
 import { createPhotoFiles } from '@/helpers/photos'
+import { TripStore } from '@/helpers/trips/tripStore'
 import { DeviceTrips } from '@/interfaces/DeviceTrips'
 import { PhotoFiles } from '@/interfaces/PhotoFiles'
 import { useEffect, useMemo, useState } from 'react'
@@ -6,7 +7,7 @@ import { useEffect, useMemo, useState } from 'react'
 const NO_URIS: ReadonlyMap<string, string> = new Map()
 
 /** The files of the photos waiting on this device, and where to show each one from */
-export function useDevicePhotos(username: string | null, device: DeviceTrips | null) {
+export function useDevicePhotos(username: string | null, store: TripStore | null, device: DeviceTrips | null) {
   const files = useMemo<PhotoFiles | null>(() => username === null ? null : createPhotoFiles(username), [username])
   const [uris, setUris] = useState(NO_URIS)
   const photos = device?.photos
@@ -14,11 +15,18 @@ export function useDevicePhotos(username: string | null, device: DeviceTrips | n
 
   // Only when the app opens, so it can't catch one that's being added
   useEffect(() => {
-    if (isLoaded) {
-      files?.keepOnly(photos?.map((photo) => photo.id) ?? []).catch(() => {})
+    const tidy = async () => {
+      const ids = await store?.readPhotoIds() ?? null
+
+      if (ids !== null) {
+        await files?.keepOnly(ids)
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files, isLoaded])
+
+    if (isLoaded) {
+      tidy().catch(() => {})
+    }
+  }, [files, store, isLoaded])
 
   useEffect(() => {
     let isCurrent = true

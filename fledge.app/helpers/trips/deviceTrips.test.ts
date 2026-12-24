@@ -1,4 +1,4 @@
-import { closeTrip, countWaiting, deletePhoto, deleteTrip, findOpenTrip, findProblem, isAnythingToSend, markDeleted, markPhotoDeleted, markPhotoRefused, markPhotoSaved, markRefused, markSaved, mergePhotos, mergeTrips, noDeviceTrips, openTrip, photosToSend, putPhoto, putTrip, tripsToSend } from '@/helpers/trips/deviceTrips'
+import { addDeviceTrips, closeTrip, countWaiting, deletePhoto, deleteTrip, findOpenTrip, findProblem, isAnythingToSend, markDeleted, markPhotoDeleted, markPhotoRefused, markPhotoSaved, markRefused, markSaved, mergePhotos, mergeTrips, noDeviceTrips, openTrip, photosToSend, putPhoto, putTrip, tripsToSend } from '@/helpers/trips/deviceTrips'
 import { finishTrip, newTrip, setCount } from '@/helpers/trips/tripChanges'
 import { DevicePhoto } from '@/interfaces/DeviceTrips'
 import { describe, expect, it } from 'vitest'
@@ -119,5 +119,24 @@ describe('photos', () => {
     expect(mergePhotos([onServer], deleted, [trip], addresses, noUris)).toEqual([])
     expect(mergePhotos([onServer], noDeviceTrips, [newer], addresses, noUris)).toEqual([])
     expect(markPhotoDeleted(markPhotoDeleted(deleted, 'p1'), 'p2').deletedPhotoIds).toEqual([])
+  })
+})
+
+describe('putting two copies together', () => {
+  const photo = (id: string, tripId: string): DevicePhoto => ({ id, tripId, code: 'coot', addedAt: '2026-12-20T11:00:00Z', problem: null })
+
+  it('keeps what is in either, with the newer version of what is in both', () => {
+    const changed = setCount(older, 'coot', 2)
+    const saved = putPhoto(putTrip(putTrip(noDeviceTrips, older), newer), photo('p1', newer.id))
+    const together = addDeviceTrips(saved, putTrip(noDeviceTrips, changed))
+    expect(tripsToSend(together)).toEqual([newer, changed])
+    expect(together.photos).toEqual([photo('p1', newer.id)])
+  })
+
+  it('leaves out what was deleted since', () => {
+    const saved = putPhoto(putPhoto(started, photo('p1', newer.id)), photo('p2', older.id))
+    const together = addDeviceTrips(saved, deletePhoto(deleteTrip(noDeviceTrips, newer.id), 'p2'))
+    expect(together).toMatchObject({ trips: [], photos: [], deletedIds: [newer.id], deletedPhotoIds: ['p2'] })
+    expect(findOpenTrip(together)).toBeNull()
   })
 })

@@ -99,6 +99,18 @@ namespace Fledge.Tests.Services.Photos
         }
 
         [Test]
+        public async Task SavePhoto_BirdTakenOffMeanwhile_ConflictsAndLeavesNoStrayFiles()
+        {
+            _photoFileHelper.Setup(x => x.Save(It.IsAny<Guid>(), It.IsAny<ResizedPhotoDto>()))
+                .Returns(() => DbContext.Sightings.ExecuteDeleteAsync());
+
+            var result = await SavePhoto(CreateRequest());
+
+            Assert.That(result.ErrorType, Is.EqualTo(ResultErrorType.Conflict));
+            _photoFileHelper.Verify(x => x.Delete(It.IsAny<Guid>()), Times.Once);
+        }
+
+        [Test]
         public async Task SavePhoto_BirdNotOnTheTrip_IsNotFound()
         {
             var request = CreateRequest();
@@ -136,6 +148,27 @@ namespace Fledge.Tests.Services.Photos
             }
 
             Assert.That((await SavePhoto(CreateRequest())).Error, Is.EqualTo("A bird can have 20 photos on each trip"));
+        }
+
+        [Test]
+        public async Task SavePhoto_AccountIsFull_Fails()
+        {
+            var sighting = await DbContext.Sightings.SingleAsync();
+            DbContext.Photos.AddRange(Enumerable.Range(0, 2000).Select(_ => new Photo
+            {
+                Id = Guid.NewGuid(),
+                SightingId = sighting.Id,
+                Key = Guid.NewGuid(),
+                AddedAt = Started
+            }));
+            await DbContext.SaveChangesAsync();
+            _trip.Sightings.Add(new SaveTripSightingRequest { Code = "coot", Count = 1, Method = SightingMethod.Seen, FoundAt = Started });
+            _trip.ChangedAt = Started.AddMinutes(1);
+            await CreateTripService(DbContext, _user.Id).SaveTrip(_trip);
+            var request = CreateRequest();
+            request.Code = "coot";
+
+            Assert.That((await SavePhoto(request)).Error, Is.EqualTo("You can keep 2,000 photos. Delete some to add more"));
         }
 
         [Test]

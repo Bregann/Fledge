@@ -10,7 +10,7 @@ export interface SessionTransport {
   /** Sent as LoginUserRequest.isMobile */
   isMobile: boolean
   addAuth: (_config: InternalAxiosRequestConfig) => Promise<InternalAxiosRequestConfig>
-  /** True when the session was refreshed and the request can be retried */
+  /** True when the session was refreshed and the request can be retried, false when it was turned down. Rejects on any other answer */
   refresh: (_client: AxiosInstance) => Promise<boolean>
   saveLogin: (_response: LoginUserResponse | null) => Promise<void>
   logoutRequest: () => Promise<DeleteUserSessionRequest>

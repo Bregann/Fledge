@@ -1,11 +1,14 @@
 import { dataStorage } from '@/helpers/storage'
-import { TripStore, createTripStore } from '@/helpers/trips/tripStore'
+import { TripStore, TripStoreEvents, createTripStore } from '@/helpers/trips/tripStore'
 import { notificationHelper } from '@/helpers/ui/notificationHelper'
 import { DeviceTrips } from '@/interfaces/DeviceTrips'
 import { useEffect, useMemo, useState } from 'react'
 import { AppState } from 'react-native'
 
-const sayNotSaved = () => notificationHelper.error("This device won't save your trip. Keep Fledge open until it's been sent")
+const events: TripStoreEvents = {
+  onSaveFailed: () => notificationHelper.error("This device won't save your trip. Keep Fledge open until it's been sent"),
+  onDamaged: () => notificationHelper.error("Some changes saved on this device couldn't be read, so they weren't sent"),
+}
 
 /** The trips kept on this device for the signed-in user. Null until they've been read */
 export function useDeviceTrips(username: string | null) {
@@ -16,7 +19,7 @@ export function useDeviceTrips(username: string | null) {
       return null
     }
 
-    const saved = createTripStore(dataStorage, username, sayNotSaved)
+    const saved = createTripStore(dataStorage, username, events)
     const show = (device: DeviceTrips) => {
       setLoaded({ username, device })
       return device
@@ -25,6 +28,7 @@ export function useDeviceTrips(username: string | null) {
     return {
       read: () => saved.read().then(show),
       update: (change) => saved.update(change).then(show),
+      readPhotoIds: saved.readPhotoIds,
     }
   }, [username])
 

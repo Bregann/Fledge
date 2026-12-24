@@ -142,12 +142,15 @@ export const birdColours: Record<BirdColour, string> = {
   Blue: '#2F7FC1',
 }
 
-/** The badges for a reserve's collection, the same in both themes. The feathers on them are white */
+/** The badges for a reserve's collection, the same in both themes */
 export const badgeColours: Record<BadgeLevel, string> = {
   Bronze: '#A8622F',
   Silver: '#6C7D86',
   Gold: '#A87400',
 }
+
+/** The feathers and the line around the edge of a badge */
+export const badgeMarkColour = '#FFFFFF'
 
 /** The full blue page for a new bird, the same in both themes */
 export const eventColours = {

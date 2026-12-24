@@ -1,4 +1,4 @@
-import { ApiError } from '@/helpers/api/apiError'
+import { ApiError, statusOf } from '@/helpers/api/apiError'
 import { markDeleted, markPhotoDeleted, markPhotoRefused, markPhotoSaved, markRefused, markSaved, photosToSend, tripsToSend } from '@/helpers/trips/deviceTrips'
 import { TripStore } from '@/helpers/trips/tripStore'
 import { DevicePhoto } from '@/interfaces/DeviceTrips'
@@ -25,6 +25,9 @@ export interface TripSenderEvents {
 const NOT_FOUND = 404
 const REFUSED_STATUSES = [400, NOT_FOUND, 413]
 
+// The server answered, but couldn't deal with this one now. The others may still go
+const STUCK_STATUSES = [409, 500]
+
 /** Tries to send something. If the server won't have it, that's noted rather than thrown, so the rest can still go */
 const sendOrNote = async (send: () => Promise<void>, onRefused: (_problem: string, _status: number) => Promise<unknown>): Promise<void> => {
   try {
@@ -39,37 +42,64 @@ const sendOrNote = async (send: () => Promise<void>, onRefused: (_problem: strin
 }
 
 /**
- * Sends everything that's waiting, one at a time: trips before photos, which are quicker and matter more. Rejects at the first
- * that doesn't get through, leaving the rest waiting
+ * Sends everything that's waiting, one at a time: trips before photos, which are quicker and matter more. One the server can't
+ * deal with is left waiting while the rest go, and then it rejects. With no signal it rejects straight away. `isCurrent` turns
+ * false when they sign out, as anything sent after that could go to the next person's account
  */
-export const sendWaitingTrips = async (store: TripStore, files: PhotoFiles, api: TripSenderApi, events: TripSenderEvents): Promise<void> => {
+export const sendWaitingTrips = async (
+  store: TripStore,
+  files: PhotoFiles,
+  api: TripSenderApi,
+  events: TripSenderEvents,
+  isCurrent: () => boolean = () => true
+): Promise<void> => {
+  const failures: unknown[] = []
+
+  const sendEach = async <T>(items: T[], send: (_item: T) => Promise<void>): Promise<void> => {
+    for (const item of items) {
+      if (!isCurrent()) {
+        return
+      }
+
+      try {
+        await send(item)
+      } catch (error) {
+        if (!STUCK_STATUSES.includes(statusOf(error) ?? 0)) {
+          throw error
+        }
+
+        failures.push(error)
+      }
+    }
+  }
+
   const device = await store.read()
 
-  for (const id of device.deletedIds) {
+  await sendEach(device.deletedIds, async (id) => {
     await api.deleteTrip(id)
     // The server's list changes first each time, so a trip never comes back or disappears for a moment in between
     await events.onDeleted(id)
     await store.update((current) => markDeleted(current, id))
-  }
+  })
 
-  for (const trip of tripsToSend(device)) {
-    await sendOrNote(async () => {
+  await sendEach(tripsToSend(device), (trip) => (
+    sendOrNote(async () => {
       const saved = await api.saveTrip(trip)
       await events.onSaved(saved)
       await store.update((current) => markSaved(current, saved, trip.changedAt))
     }, (problem) => store.update((current) => markRefused(current, trip.id, trip.changedAt, problem)))
-  }
+  ))
 
-  for (const id of device.deletedPhotoIds) {
+  await sendEach(device.deletedPhotoIds, async (id) => {
     await api.deletePhoto(id)
     await events.onPhotoDeleted(id)
     await store.update((current) => markPhotoDeleted(current, id))
     await files.remove(id)
-  }
+  })
 
   // Looked up again, because which photos can go depends on the trips that just went
-  for (const photo of photosToSend(await store.read())) {
-    await sendOrNote(async () => {
+  await sendEach(photosToSend(await store.read()), (photo) => (
+    sendOrNote(async () => {
       const file = await files.getUpload(photo.id)
 
       if (file === null) {
@@ -84,5 +114,9 @@ export const sendWaitingTrips = async (store: TripStore, files: PhotoFiles, api:
       // Its bird has come off the trip on another device, which takes its photos too
       ? markPhotoSaved(current, photo.id)
       : markPhotoRefused(current, photo.id, problem)))
+  ))
+
+  if (failures.length > 0) {
+    throw failures[0]
   }
 }

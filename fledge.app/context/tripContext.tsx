@@ -67,7 +67,7 @@ export function TripProvider({ children }: TripProviderProps) {
   const queryClient = useQueryClient()
   const username = user?.username ?? null
   const { store, device } = useDeviceTrips(username)
-  const { files, uris } = useDevicePhotos(username, device)
+  const { files, uris } = useDevicePhotos(username, store, device)
   const { isCutOff } = useTripSending(username, store, files, device)
   const { data, error, refetch } = useQuery({ ...tripsQuery(username ?? ''), enabled: username !== null })
 

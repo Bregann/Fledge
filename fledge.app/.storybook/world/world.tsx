@@ -33,6 +33,7 @@ export const worldActions = {
     login: fn(async () => null).mockName('auth.login'),
     register: fn(async () => null).mockName('auth.register'),
     logout: fn(async () => {}).mockName('auth.logout'),
+    deleteAccount: fn(async () => null).mockName('auth.deleteAccount'),
   },
   router: {
     push: fn().mockName('router.push'),

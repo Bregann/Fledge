@@ -187,13 +187,16 @@ export const makeMapStyles = (theme: Theme) => StyleSheet.create({
     position: 'absolute',
     right: 0,
     flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderTopLeftRadius: 8,
-    backgroundColor: theme.colours.mapLand,
+  },
+  // Tall enough to tap, with the map showing above the words
+  attributionLink: {
+    minHeight: 44,
+    justifyContent: 'flex-end',
   },
   attributionText: {
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    backgroundColor: theme.colours.mapLand,
     fontFamily: theme.fonts.body,
     fontSize: 13,
     color: theme.colours.mapLabel,

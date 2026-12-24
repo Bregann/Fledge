@@ -70,6 +70,24 @@ export const mergeTrips = (serverTrips: TripDto[], device: DeviceTrips): TripDto
     .sort((a, b) => Date.parse(b.startedAt) - Date.parse(a.startedAt))
 }
 
+/** Puts two copies together, where `newer` was made without seeing `saved` */
+export const addDeviceTrips = (saved: DeviceTrips, newer: DeviceTrips): DeviceTrips => {
+  const missing = <T>(items: T[], known: T[], idOf: (_item: T) => string): T[] => items.filter((item) => known.every((existing) => idOf(existing) !== idOf(item)))
+  const itself = (id: string) => id
+
+  return tidy({
+    openTripId: newer.openTripId ?? saved.openTripId,
+    trips: [...missing(saved.trips, newer.trips, (entry) => entry.trip.id).filter((entry) => !newer.deletedIds.includes(entry.trip.id)), ...newer.trips],
+    deletedIds: [...missing(saved.deletedIds, newer.deletedIds, itself), ...newer.deletedIds],
+    photos: [
+      ...missing(saved.photos, newer.photos, (photo) => photo.id)
+        .filter((photo) => !newer.deletedPhotoIds.includes(photo.id) && !newer.deletedIds.includes(photo.tripId)),
+      ...newer.photos,
+    ],
+    deletedPhotoIds: [...missing(saved.deletedPhotoIds, newer.deletedPhotoIds, itself), ...newer.deletedPhotoIds],
+  })
+}
+
 // ── Photos ──
 
 export const putPhoto = (device: DeviceTrips, photo: DevicePhoto): DeviceTrips => ({ ...device, photos: [...device.photos.filter((existing) => existing.id !== photo.id), photo] })

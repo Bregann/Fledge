@@ -1,6 +1,7 @@
 using Fledge.Domain.Database.Context;
 using Fledge.Domain.Database.Models;
 using Fledge.Domain.Enums;
+using Fledge.Domain.Helpers.Auth;
 using Microsoft.AspNetCore.Identity;
 using NetTopologySuite.Geometries;
 
@@ -29,11 +30,13 @@ namespace Fledge.Tests.Infrastructure
             return user;
         }
 
-        public static async Task<UserRefreshToken> SeedRefreshToken(AppDbContext context, int userId, string token, DateTime expiresAt, bool isRevoked = false)
+        /// <summary>A token in a session of its own, unless it's given one</summary>
+        public static async Task<UserRefreshToken> SeedRefreshToken(AppDbContext context, int userId, string token, DateTime expiresAt, bool isRevoked = false, Guid? sessionId = null)
         {
             var refreshToken = new UserRefreshToken
             {
-                Token = token,
+                TokenHash = new RefreshTokenHelper().Hash(token),
+                SessionId = sessionId ?? Guid.NewGuid(),
                 UserId = userId,
                 ExpiresAt = expiresAt,
                 IsRevoked = isRevoked

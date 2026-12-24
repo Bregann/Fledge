@@ -2,8 +2,10 @@ using Fledge.Domain.Database.Context;
 using Fledge.Domain.Database.Models;
 using Fledge.Domain.DTOs.Auth.Requests;
 using Fledge.Domain.DTOs.Auth.Responses;
+using Fledge.Domain.Enums;
 using Fledge.Domain.Interfaces.Api.Auth;
 using Fledge.Domain.Interfaces.Helpers.Auth;
+using Fledge.Domain.Interfaces.Helpers.Settings;
 using Fledge.Domain.Results;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,13 +15,16 @@ using Serilog;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net.Mail;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Fledge.Domain.Services.Auth
 {
-    public partial class AuthService(AppDbContext context, IUserContextHelper userContextHelper) : IAuthService
+    public partial class AuthService(
+        AppDbContext context,
+        IUserContextHelper userContextHelper,
+        IRefreshTokenHelper refreshTokenHelper,
+        IEnvironmentalSettingHelper environmentalSettingHelper) : IAuthService
     {
         public const int MinimumPasswordLength = 8;
 
@@ -31,6 +36,14 @@ namespace Fledge.Domain.Services.Auth
         {
             var username = Normalise(request.Username);
             var email = Normalise(request.Email);
+
+            // The first person to sign up looks after the server
+            var isFirstUser = !await context.Users.AnyAsync();
+
+            if (!isFirstUser && !AreSignUpsOpen())
+            {
+                return Result.Fail<LoginUserResponse>("This server isn't taking new accounts");
+            }
 
             if (!UsernamePattern().IsMatch(username))
             {
@@ -63,8 +76,7 @@ namespace Fledge.Domain.Services.Auth
                 Username = username,
                 Email = email,
                 PasswordHash = "",
-                // The first person to sign up looks after the server
-                IsAdmin = !await context.Users.AnyAsync(),
+                IsAdmin = isFirstUser,
                 CreatedAt = now,
                 LastLoginAt = now
             };
@@ -123,49 +135,58 @@ namespace Fledge.Domain.Services.Auth
 
         public async Task<Result<LoginUserResponse>> RefreshToken(string userRefreshToken)
         {
-            // Never log the raw token - it is a credential
-            var tokenFingerprint = Fingerprint(userRefreshToken);
-            var refreshToken = await context.UserRefreshTokens.FirstOrDefaultAsync(t => t.Token == userRefreshToken);
+            var tokenHash = refreshTokenHelper.Hash(userRefreshToken);
+            var refreshToken = await context.UserRefreshTokens.FirstOrDefaultAsync(t => t.TokenHash == tokenHash);
 
             if (refreshToken == null)
             {
-                Log.Warning($"[Auth] Refresh rejected: token {tokenFingerprint} not found");
+                Log.Warning("[Auth] Refresh rejected: token not found");
                 return Result.UnauthorizedFail<LoginUserResponse>("Token not found");
             }
 
             if (refreshToken.IsRevoked)
             {
-                Log.Warning($"[Auth] Refresh rejected: token {tokenFingerprint} already revoked for user {refreshToken.UserId}");
+                Log.Warning($"[Auth] Refresh rejected: token {refreshToken.Id} already revoked for user {refreshToken.UserId}");
                 return Result.UnauthorizedFail<LoginUserResponse>("Refresh token has been revoked");
             }
 
             if (refreshToken.ExpiresAt < DateTime.UtcNow)
             {
-                Log.Warning($"[Auth] Refresh rejected: token {tokenFingerprint} expired for user {refreshToken.UserId}");
+                Log.Warning($"[Auth] Refresh rejected: token {refreshToken.Id} expired for user {refreshToken.UserId}");
                 return Result.UnauthorizedFail<LoginUserResponse>("Refresh token expired");
             }
 
-            // One save, so revoking the old token and issuing the new one happen together: a failure between the two
-            // would leave the user holding a revoked token with no replacement
-            refreshToken.IsRevoked = true;
-            var response = await CreateSession(refreshToken.User);
+            // Only the tokens before this one stop working. This one lasts until its replacement is used, because until then
+            // the device may never have got the replacement: on a weak signal, the answer can be lost on its way back
+            await context.UserRefreshTokens
+                .Where(t => t.SessionId == refreshToken.SessionId && t.Id < refreshToken.Id)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.IsRevoked, true));
 
-            Log.Information($"[Auth] User {refreshToken.UserId} rotated {tokenFingerprint} -> {Fingerprint(response.RefreshToken)}");
+            Log.Information($"[Auth] User {refreshToken.UserId} refreshed with token {refreshToken.Id}");
 
-            return Result.Ok(response);
+            return Result.Ok(await CreateTokens(refreshToken.User, refreshToken.SessionId));
         }
 
         public async Task DeleteUserSession(string userRefreshToken)
         {
             // Signing out with an unknown token is not an error, the client forgets its tokens either way
+            var tokenHash = refreshTokenHelper.Hash(userRefreshToken);
             var revoked = await context.UserRefreshTokens
-                .Where(t => t.Token == userRefreshToken)
+                .Where(t => context.UserRefreshTokens.Any(used => used.TokenHash == tokenHash && used.SessionId == t.SessionId))
                 .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.IsRevoked, true));
 
             if (revoked > 0)
             {
-                Log.Information($"[Auth] Session {Fingerprint(userRefreshToken)} signed out");
+                Log.Information("[Auth] A session signed out");
             }
+        }
+
+        public async Task DeleteOldRefreshTokens()
+        {
+            var now = DateTime.UtcNow;
+            var deleted = await context.UserRefreshTokens.Where(t => t.IsRevoked || t.ExpiresAt < now).ExecuteDeleteAsync();
+
+            Log.Information($"[Auth] Deleted {deleted} old refresh tokens");
         }
 
         public async Task<Result<GetCurrentUserDto>> GetCurrentUser()
@@ -179,16 +200,28 @@ namespace Fledge.Domain.Services.Auth
             return user == null ? Result.UnauthorizedFail<GetCurrentUserDto>("User not found") : Result.Ok(user);
         }
 
+        /// <summary>Open unless the setting turns them off</summary>
+        private bool AreSignUpsOpen()
+        {
+            var setting = environmentalSettingHelper.FindEnvironmentalSettingValue(EnvironmentalSettingEnum.AllowSignUps);
+            return !string.Equals(setting?.Trim(), "false", StringComparison.OrdinalIgnoreCase);
+        }
+
         private static string Normalise(string value) => value.Trim().ToLowerInvariant();
 
-        /// <summary>An access token and a new refresh token. Saves the context, along with anything the caller changed</summary>
-        private async Task<LoginUserResponse> CreateSession(User user)
+        private Task<LoginUserResponse> CreateSession(User user)
         {
-            var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(128));
+            return CreateTokens(user, Guid.NewGuid());
+        }
+
+        private async Task<LoginUserResponse> CreateTokens(User user, Guid sessionId)
+        {
+            var refreshToken = refreshTokenHelper.CreateToken();
 
             context.UserRefreshTokens.Add(new UserRefreshToken
             {
-                Token = refreshToken,
+                TokenHash = refreshTokenHelper.Hash(refreshToken),
+                SessionId = sessionId,
                 UserId = user.Id,
                 ExpiresAt = DateTime.UtcNow.AddDays(30)
             });
@@ -221,21 +254,6 @@ namespace Fledge.Domain.Services.Auth
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler().WriteToken(token);
-        }
-
-        /// <summary>
-        /// Short identifier for correlating a token in the logs without writing the credential itself to disk.
-        /// </summary>
-        private static string Fingerprint(string token)
-        {
-            if (string.IsNullOrEmpty(token))
-            {
-                return "none";
-            }
-
-            return token.Length <= 10
-                ? $"(len {token.Length})"
-                : $"{token[..6]}...{token[^4..]} (len {token.Length})";
         }
 
         [GeneratedRegex(@"^[a-z0-9._-]{3,30}\z")]

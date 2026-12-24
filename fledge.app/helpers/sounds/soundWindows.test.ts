@@ -25,12 +25,4 @@ describe('createSoundWindows', () => {
   it('skips silence', () => {
     expect(createSoundWindows().add(new Float32Array(96000))).toBeNull()
   })
-
-  it('starts again after a pause', () => {
-    const windows = createSoundWindows()
-    windows.add(new Float32Array(96000).fill(1))
-    windows.clear()
-    expect(windows.add(new Float32Array(64000).fill(2))).toBeNull()
-    expect(windows.add(new Float32Array(32000).fill(3))?.[0]).toBe(2)
-  })
 })

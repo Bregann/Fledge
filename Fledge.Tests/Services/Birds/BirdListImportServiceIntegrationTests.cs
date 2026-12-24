@@ -1,4 +1,5 @@
 using Fledge.Domain.Helpers.Birds;
+using Fledge.Domain.Helpers.Database;
 using Fledge.Domain.Interfaces.Helpers.Gbif;
 using Fledge.Domain.Services.Birds;
 using Fledge.Tests.Infrastructure;
@@ -40,6 +41,18 @@ namespace Fledge.Tests.Services.Birds
                 Assert.That(saved.BirdsIncludeSurroundings, Is.False);
                 Assert.That((await DbContext.BirdDatasets.SingleAsync()).Title, Is.EqualTo($"Dataset {DatasetKey}"));
             }
+        }
+
+        [Test]
+        public async Task ImportBirdLists_WhileAnotherIsRunning_LeavesItToThatOne()
+        {
+            await TestDatabaseSeedHelper.SeedReserve(DbContext);
+            var gbifClient = CreateGbifClient();
+            await using var otherContext = CreateDbContext();
+
+            await new DatabaseLockHelper(otherContext).TryRunAlone("ImportBirdLists", () => CreateService(gbifClient).ImportBirdLists());
+
+            gbifClient.VerifyNoOtherCalls();
         }
 
         [Test]
@@ -150,7 +163,7 @@ namespace Fledge.Tests.Services.Birds
         private BirdListImportService CreateService(Mock<IGbifClient> gbifClient)
         {
             var listHelper = MockFactory.CreateSpeciesListHelper(BirdTestData.CreateListedSpecies("robin"), BirdTestData.CreateListedSpecies("wren"));
-            return new BirdListImportService(DbContext, gbifClient.Object, new BirdListHelper(listHelper.Object));
+            return new BirdListImportService(DbContext, gbifClient.Object, new BirdListHelper(listHelper.Object), new DatabaseLockHelper(DbContext));
         }
 
         private static Mock<IGbifClient> CreateGbifClient(Dictionary<string, int>? speciesCounts = null, int records = 50_000)

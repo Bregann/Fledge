@@ -4,6 +4,7 @@ import { newTrip, setCount } from '@/helpers/trips/tripChanges'
 import { TripSenderApi, sendWaitingTrips } from '@/helpers/trips/tripSender'
 import { createTripStore } from '@/helpers/trips/tripStore'
 import { TripDto } from '@/interfaces/api/trips/TripDto'
+import { AxiosError, AxiosResponse } from 'axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const first = newTrip(1)
@@ -17,7 +18,7 @@ const makeStore = () => {
       items.set(key, value)
     },
     removeItem: async () => {},
-  }, 'wren', vi.fn())
+  }, 'wren', { onSaveFailed: vi.fn(), onDamaged: vi.fn() })
 }
 
 const events = { onSaved: vi.fn(async () => {}), onDeleted: vi.fn(async () => {}), onPhotoSaved: vi.fn(async () => {}), onPhotoDeleted: vi.fn(async () => {}) }
@@ -67,6 +68,39 @@ describe('sending trips', () => {
     await store.update((device) => putTrip(device, first))
     await expect(sendWaitingTrips(store, files, makeApi(async () => Promise.reject(new ApiError(409, 'Busy'))), events)).rejects.toThrow('Busy')
     expect(tripsToSend(await store.read())).toEqual([first])
+  })
+
+  it('sends the others past one the server cannot deal with, and still says so', async () => {
+    const serverError = new AxiosError('Failed', undefined, undefined, undefined, { status: 500 } as AxiosResponse)
+
+    for (const problem of [new ApiError(409, 'Busy'), serverError]) {
+      const store = makeStore()
+      await store.update((device) => putTrip(putTrip(device, first), second))
+      const api = makeApi(async (trip) => trip.id === first.id ? Promise.reject(problem) : trip)
+      await expect(sendWaitingTrips(store, files, api, events)).rejects.toBe(problem)
+      expect(tripsToSend(await store.read())).toEqual([first])
+    }
+  })
+
+  it('stops when there is no signal', async () => {
+    const store = makeStore()
+    await store.update((device) => putTrip(putTrip(device, first), second))
+    const api = makeApi(async () => Promise.reject(new AxiosError('No signal', 'ERR_NETWORK')))
+    await expect(sendWaitingTrips(store, files, api, events)).rejects.toThrow('No signal')
+    expect(api.saveTrip).toHaveBeenCalledOnce()
+  })
+
+  it('stops when they sign out, and keeps the rest for next time', async () => {
+    const store = makeStore()
+    await store.update((device) => putTrip(putTrip(device, first), second))
+    let isCurrent = true
+    const api = makeApi(async (trip) => {
+      isCurrent = false
+      return trip
+    })
+    await sendWaitingTrips(store, files, api, events, () => isCurrent)
+    expect(api.saveTrip).toHaveBeenCalledExactlyOnceWith(first)
+    expect(tripsToSend(await store.read())).toEqual([second])
   })
 
   it('sets a refused trip aside and sends the others', async () => {

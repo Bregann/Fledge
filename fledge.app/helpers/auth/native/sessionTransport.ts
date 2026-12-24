@@ -1,3 +1,4 @@
+import { throwIfFailed } from '@/helpers/api/apiError'
 import { SessionTransport } from '@/interfaces/SessionTransport'
 import { keychainHelper } from '@/helpers/auth/native/keychainHelper'
 import { DeleteUserSessionRequest } from '@/interfaces/api/auth/DeleteUserSessionRequest'
@@ -26,9 +27,15 @@ export const sessionTransport: SessionTransport = {
     const request: RefreshTokenRequest = { refreshToken }
     const response = await client.post<LoginUserResponse>('/api/Auth/RefreshAppToken', request)
 
-    // The no-auth client resolves 4xx, so check for real tokens before saving them
-    if (response.status !== 200 || !response.data?.accessToken || !response.data?.refreshToken) {
+    if (response.status === 401) {
       return false
+    }
+
+    throwIfFailed(response)
+
+    // A Wi-Fi sign-in page can answer in the API's place, so check for real tokens before saving them
+    if (!response.data?.accessToken || !response.data?.refreshToken) {
+      throw new Error('That answer had no tokens in it')
     }
 
     await keychainHelper.setTokens(response.data.accessToken, response.data.refreshToken)

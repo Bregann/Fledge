@@ -1,14 +1,16 @@
-import { authApiClient, isUnreachableError, noAuthApiClient, resetAuthState } from '@/helpers/api/apiClient'
+import { authApiClient, isSignedOutError, noAuthApiClient, resetAuthState } from '@/helpers/api/apiClient'
+import { throwIfFailed } from '@/helpers/api/apiError'
 import { forgetAnswers } from '@/helpers/api/queryPersistence'
 import { sessionTransport } from '@/helpers/auth'
+import { rememberedUser } from '@/helpers/auth/rememberedUser'
 import { sessionEvents } from '@/helpers/auth/sessionEvents'
-import { preferenceStorage } from '@/helpers/storage'
+import { forgetDeviceTrips } from '@/helpers/trips/forgetDeviceTrips'
 import { GetCurrentUserDto } from '@/interfaces/api/auth/GetCurrentUserDto'
 import { LoginUserRequest } from '@/interfaces/api/auth/LoginUserRequest'
 import { LoginUserResponse } from '@/interfaces/api/auth/LoginUserResponse'
 import { RegisterUserRequest } from '@/interfaces/api/auth/RegisterUserRequest'
 import { useQueryClient } from '@tanstack/react-query'
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 
 interface AuthContextType {
   user: GetCurrentUserDto | null
@@ -18,6 +20,8 @@ interface AuthContextType {
   /** Creates an account and signs in to it. Resolves the same way as login */
   register: (_username: string, _email: string, _password: string) => Promise<string | null>
   logout: () => Promise<void>
+  /** Deletes everything they have, here and on the server. Resolves to an error message to show, or null when it's gone */
+  deleteAccount: () => Promise<string | null>
 }
 
 interface AuthProviderProps {
@@ -26,29 +30,14 @@ interface AuthProviderProps {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-// Who was last signed in, so the app still opens out on a reserve with no signal
-const SIGNED_IN_USER_KEY = 'fledge_signed_in_user'
-
-const rememberUser = (user: GetCurrentUserDto | null) => preferenceStorage.setItem(SIGNED_IN_USER_KEY, user === null ? '' : JSON.stringify(user))
-
-const rememberedUser = async (): Promise<GetCurrentUserDto | null> => {
-  try {
-    const saved = await preferenceStorage.getItem(SIGNED_IN_USER_KEY)
-    return saved ? JSON.parse(saved) as GetCurrentUserDto : null
-  } catch {
-    return null
-  }
-}
-
-/** The signed-in user; with no answer from the server, whoever was signed in last (a rejected session is null) */
+/** The signed-in user, or null if the server says there isn't one. With no proper answer, whoever was signed in last */
 const fetchCurrentUser = async (): Promise<GetCurrentUserDto | null> => {
   try {
     const response = await authApiClient.get<GetCurrentUserDto>('/api/Auth/GetCurrentUser', { isQuiet: true })
-    const user = response.status === 200 ? response.data : null
-    await rememberUser(user)
-    return user
+    throwIfFailed(response)
+    return response.data
   } catch (error) {
-    return isUnreachableError(error) ? rememberedUser() : null
+    return isSignedOutError(error) ? null : rememberedUser.get()
   }
 }
 
@@ -57,20 +46,44 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const [user, setUser] = useState<GetCurrentUserDto | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  // Restore the session (cookie or stored tokens) once on start
-  useEffect(() => {
-    fetchCurrentUser().then((currentUser) => {
-      setUser(currentUser)
-      setIsLoading(false)
-    })
+  // Goes up when they sign in or out, so an answer about the session before isn't used
+  const session = useRef(0)
+
+  const changeUser = useCallback(async (next: GetCurrentUserDto | null) => {
+    session.current += 1
+    setUser(next)
+    await rememberedUser.set(next)
   }, [])
 
-  // The API client signals here when a refresh fails, so every screen drops back to sign in
+  // Restore the session (cookie or stored tokens) once on start. Whoever was signed in last sees the app straight away, and the
+  // server is asked behind it: on a weak signal, that can take a while
+  useEffect(() => {
+    const restore = async () => {
+      const startedAs = session.current
+      const remembered = await rememberedUser.get()
+
+      if (remembered !== null && startedAs === session.current) {
+        setUser(remembered)
+        setIsLoading(false)
+      }
+
+      const currentUser = await fetchCurrentUser()
+
+      if (startedAs === session.current) {
+        await changeUser(currentUser)
+      }
+
+      setIsLoading(false)
+    }
+
+    void restore()
+  }, [changeUser])
+
+  // The API client signals here when a session is turned down, so every screen drops back to sign in
   useEffect(() => sessionEvents.onExpired(() => {
-    void rememberUser(null)
-    setUser(null)
+    void changeUser(null)
     void forgetAnswers(queryClient)
-  }), [queryClient])
+  }), [changeUser, queryClient])
 
   const value = useMemo<AuthContextType>(() => {
     // Signing in and creating an account answer the same way: a session, or a reason there isn't one
@@ -95,11 +108,17 @@ export function AuthProvider({ children }: AuthProviderProps) {
           return 'Signed in, but your account could not be loaded. Try again'
         }
 
-        setUser(currentUser)
+        await changeUser(currentUser)
         return null
       } catch {
         return "Can't reach Fledge. Check your connection and try again"
       }
+    }
+
+    const endSession = async () => {
+      await sessionTransport.clear()
+      await changeUser(null)
+      await forgetAnswers(queryClient)
     }
 
     return {
@@ -118,13 +137,25 @@ export function AuthProvider({ children }: AuthProviderProps) {
           // Signing out locally still matters if the server can't be reached
         }
 
-        await sessionTransport.clear()
-        await rememberUser(null)
-        setUser(null)
-        await forgetAnswers(queryClient)
+        await endSession()
+      },
+      deleteAccount: async () => {
+        try {
+          throwIfFailed(await authApiClient.delete('/api/Auth/DeleteAccount', { isQuiet: true }))
+        } catch {
+          return "Your account couldn't be deleted. Check your connection and try again"
+        }
+
+        await endSession()
+
+        if (user !== null) {
+          await forgetDeviceTrips(user.username).catch(() => {})
+        }
+
+        return null
       },
     }
-  }, [user, isLoading, queryClient])
+  }, [user, isLoading, changeUser, queryClient])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }
