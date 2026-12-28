@@ -39,7 +39,7 @@ services:
       API_BASE_URL: "http://fledgeapi:8080"
 
   postgres:
-    image: postgis/postgis:17-3.6
+    image: postgis/postgis:18-3.6
     restart: unless-stopped
     environment:
       POSTGRES_DB: fledge
