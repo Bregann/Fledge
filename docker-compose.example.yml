@@ -46,4 +46,6 @@ services:
       POSTGRES_USER: fledge
       POSTGRES_PASSWORD: change-me
     volumes:
-      - ./postgres:/var/lib/postgresql/data
+      # Postgres 18 images keep their data in a folder named after the version, under /var/lib/postgresql, so mount that
+      # (mounting /var/lib/postgresql/data, as for 17 and earlier, leaves the data outside the folder)
+      - ./postgres:/var/lib/postgresql

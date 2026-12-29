@@ -32,7 +32,7 @@ namespace Fledge.Tests
 
         private static async Task InitializeContainerAsync()
         {
-            _postgresContainer = new PostgreSqlBuilder("postgis/postgis:17-3.6")
+            _postgresContainer = new PostgreSqlBuilder("postgis/postgis:18-3.6")
                 .WithDatabase("fledge_test_db")
                 .WithUsername("test_user")
                 .WithPassword("test_password")
