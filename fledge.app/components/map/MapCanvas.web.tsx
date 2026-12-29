@@ -5,7 +5,7 @@ import { useTheme } from '@/context/themeContext'
 import { hasWebGl } from '@/helpers/ui/webGlHelper'
 import { makeBoundaryPaint, makeMapStyle } from '@/helpers/ui/mapStyle'
 import type { FeatureCollection } from 'geojson'
-import maplibregl, { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
+import { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 
@@ -42,7 +42,7 @@ export default function MapCanvas({ initialBounds, focus, boundary, interactive 
 
   const pressed = useEffectEvent(() => onPress?.())
 
-  const createMap = useEffectEvent((container: HTMLDivElement) => new maplibregl.Map({
+  const createMap = useEffectEvent((container: HTMLDivElement) => new MapLibreMap({
     container,
     style: mapStyle,
     bounds: initialBounds,
